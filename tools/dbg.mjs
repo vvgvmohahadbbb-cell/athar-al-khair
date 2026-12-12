@@ -1,30 +1,18 @@
 import { chromium } from 'playwright';
-import http from 'node:http';
-import fs from 'node:fs';
-import path from 'node:path';
-const root = '/downloads/build/athar-al-khair/dist';
-const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.ttf': 'font/ttf', '.svg': 'image/svg+xml' };
-const server = http.createServer((req, res) => {
-  let p = decodeURIComponent(req.url.split('?')[0]); if (p === '/') p = '/index.html';
-  const f = path.join(root, p);
-  if (!fs.existsSync(f) || fs.statSync(f).isDirectory()) { res.writeHead(404); res.end(); return; }
-  res.writeHead(200, { 'Content-Type': MIME[path.extname(f)] || 'application/octet-stream' });
-  fs.createReadStream(f).pipe(res);
-});
-await new Promise((r) => server.listen(0, '127.0.0.1', r));
-const base = `http://127.0.0.1:${server.address().port}/`;
-const browser = await chromium.launch({ args: ['--enable-unsafe-swiftshader','--use-gl=angle','--use-angle=swiftshader','--no-sandbox'] });
-const page = await browser.newPage({ viewport: { width: 844, height: 390 } });
-page.on('console', (m) => console.log('[' + m.type() + ']', m.text()));
-page.on('pageerror', (e) => console.log('[pageerror]', e.message, '\n', (e.stack||'').split('\n').slice(0,6).join('\n')));
-await page.goto(base, { waitUntil: 'load' });
-await page.waitForTimeout(12000);
-const st = await page.evaluate(() => ({
-  menu: !document.getElementById('screen-menu').classList.contains('hidden'),
-  loading: !document.getElementById('screen-loading').classList.contains('hidden'),
-  loadText: document.getElementById('load-text').textContent,
-  hasDebug: !!window.__ATHAR__
-}));
-console.log('STATE', JSON.stringify(st));
-await page.screenshot({ path: '/downloads/shots/debug.png' });
-await browser.close(); server.close();
+import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path';
+const root='/downloads/build/athar-al-khair/dist';
+const MIME={'.html':'text/html','.js':'text/javascript','.css':'text/css','.ttf':'font/ttf','.svg':'image/svg+xml'};
+const server=http.createServer((q,r)=>{let p=decodeURIComponent(q.url.split('?')[0]);if(p==='/')p='/index.html';const f=path.join(root,p);if(!fs.existsSync(f)){r.writeHead(404);r.end();return;}r.writeHead(200,{'Content-Type':MIME[path.extname(f)]||'application/octet-stream'});fs.createReadStream(f).pipe(r);});
+await new Promise(r=>server.listen(0,'127.0.0.1',r));
+const base=`http://127.0.0.1:${server.address().port}/`;
+const b=await chromium.launch({args:['--enable-unsafe-swiftshader','--use-gl=angle','--use-angle=swiftshader','--no-sandbox']});
+const p=await b.newPage({viewport:{width:520,height:760}});
+await p.goto(base,{waitUntil:'load'});
+await p.waitForSelector('#screen-menu:not(.hidden)',{timeout:60000});
+await p.click('#btn-new'); await p.waitForSelector('#screen-create:not(.hidden)');
+await p.click('#btn-viewer-create'); await p.waitForSelector('#screen-viewer:not(.hidden)');
+await p.waitForTimeout(1200);
+const r = await p.evaluate(()=>{ const P=window.__PREVIEW__; P.showArch('child'); const c=P.char;
+  return {h:c.height, scaleH:c.scaleH, arch:c.arch, camR:P.camR, fov:P.camera.fov, aspect:+P.camera.aspect.toFixed(2)}; });
+console.log(JSON.stringify(r));
+await b.close(); server.close();

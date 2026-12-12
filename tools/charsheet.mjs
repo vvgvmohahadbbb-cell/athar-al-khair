@@ -14,7 +14,7 @@ await page.click('#btn-new'); await page.waitForSelector('#screen-create:not(.hi
 await page.click('#btn-viewer-create'); await page.waitForSelector('#screen-viewer:not(.hidden)');
 await page.addStyleTag({content:'.viewer-stage{height:620px !important;width:440px !important;min-height:620px !important;}'});
 await page.waitForTimeout(800);
-const FRAME={child:[2.75,0.62]};
+const FRAME={child:[3.1,0.62]};
 const archs = process.argv[2] ? process.argv[2].split(',') : ['player','elder','young','woman','child','merchant','laborer'];
 for (const a of archs) {
   const [r,y] = FRAME[a] || [4.05,0.98];

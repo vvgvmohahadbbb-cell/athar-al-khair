@@ -191,7 +191,7 @@ export class CharacterPreview {
   /** معاينة شخصية من قوالب المدينة (للاختبار فقط) */
   showArch(arch) {
     if (this.char) { this.pivot.remove(this.char.group); this.char = null; }
-    this._mount(new Character({ npc: { id: 'preview', age: 30, appearance: { arch } }, isPlayer: false }));
+    this._mount(new Character({ npc: { id: 'preview', age: 30, appearance: { arch, height: arch === 'child' ? 0.62 : 1 } }, isPlayer: false }));
     this.lockRotation = true;
     this._resize();
     this.setAngle('front');
