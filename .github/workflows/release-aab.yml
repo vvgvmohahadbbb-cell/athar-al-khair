@@ -1,0 +1,77 @@
+name: بناء نسخة Release موقّعة (AAB)
+
+# يُشغَّل يدويًا من تبويب Actions بعد إضافة الأسرار (Secrets) التالية:
+#   KEYSTORE_BASE64      محتوى ملف keystore مُرمّزًا بـbase64
+#   KEYSTORE_PASSWORD    كلمة سر الـkeystore
+#   KEY_ALIAS            اسم المفتاح داخل الـkeystore
+#   KEY_PASSWORD         كلمة سر المفتاح
+# لإنشاء الـkeystore راجع README.md (قسم النشر الموقّع).
+
+on:
+  workflow_dispatch:
+    inputs:
+      version_name:
+        description: 'اسم النسخة (مثال: 1.0.0)'
+        required: false
+        default: '1.0.0'
+      version_code:
+        description: 'رقم البناء (يزيد في كل نشر)'
+        required: false
+        default: '1'
+
+permissions:
+  contents: write
+
+jobs:
+  bundle:
+    name: بناء AAB موقّع
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@v3
+      - name: إضافة منصة أندرويد إن لم تكن موجودة
+        run: |
+          if [ ! -d android ]; then npx cap add android; fi
+      - run: npx cap sync android
+      - run: node tools/patch-android.mjs
+      - name: فك تشفير الـkeystore
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+        run: |
+          if [ -z "$KEYSTORE_BASE64" ]; then echo "السر KEYSTORE_BASE64 غير مضاف"; exit 1; fi
+          echo "$KEYSTORE_BASE64" | base64 -d > android/release.keystore
+      - name: حقن إعدادات التوقيع ورقم النسخة
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: node tools/sign-android.mjs
+      - name: بناء AAB
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew bundleRelease --no-daemon
+      - uses: actions/upload-artifact@v4
+        with:
+          name: athar-al-khair-aab
+          path: android/app/build/outputs/bundle/release/app-release.aab
+          if-no-files-found: error
+      - name: نشر الـAAB في Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="aab-v${{ inputs.version_name }}-$(date -u +%Y%m%d%H%M)"
+          gh release create "$TAG" android/app/build/outputs/bundle/release/app-release.aab \
+            --title "أثر الخير — AAB v${{ inputs.version_name }}" \
+            --notes "نسخة موقّعة للنشر على Google Play." \
+            --latest

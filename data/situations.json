@@ -1,0 +1,3212 @@
+{
+ "meta": {
+  "version": 1,
+  "count": 60,
+  "note": "مواقف المدينة. كل موقف له ثلاثة خيارات: خير / تجاهل / غلط، ولكل خيار أثره ومفتاح العبارة التوجيهية."
+ },
+ "neighborhoods": {
+  "mosque": "حي المسجد",
+  "market": "حي السوق",
+  "residential": "الحي السكني",
+  "park": "الحديقة",
+  "school": "حي المدرسة",
+  "care": "دار الرعاية"
+ },
+ "situations": [
+  {
+   "id": "mq-01",
+   "neighborhood": "mosque",
+   "npc": "yusuf",
+   "virtue": "trust",
+   "title": "محفظة عند باب المسجد",
+   "text": "أنت داخل إلى المسجد فترى محفظة صغيرة على الدرج، فيها نقود وبطاقة. لا أحد حولك الآن.",
+   "story": "story-mosque-wallet",
+   "order": 1,
+   "repeatable": false,
+   "require": {
+    "goodEnergy": 0,
+    "neighborhoodLight": 0,
+    "afterSituation": null
+   },
+   "choices": [
+    {
+     "type": "good",
+     "text": "أرفعها وأسأل عنها حتى أجد صاحبها",
+     "quoteKey": "trust",
+     "neighborhoodLight": 4,
+     "goodEnergy": 3,
+     "affectedMood": 2
+    },
+    {
+     "type": "ignore",
+     "text": "أتركها مكانها، ربما يعود صاحبها",
+     "quoteKey": "trust",
+     "neighborhoodLight": 0,
+     "goodEnergy": 0,
+     "affectedMood": 0
+    },
+    {
+     "type": "wrong",
+     "text": "آخذ النقود وأترك المحفظة",
+     "quoteKey": "trust",
+     "neighborhoodLight": -5,
+     "goodEnergy": -3,
+     "affectedMood": -3,
+     "repair": {
+      "label": "أعتذر لصاحب المحفظة وأردّ له ما أخذت",
+      "light": 7,
+      "goodEnergy": 4,
+      "quoteKey": "repentance"
+     }
+    }
+   ],
+   "neighborhoodName": "حي المسجد",
+   "virtueName": "الأمانة"
+  },
+  {
+   "id": "mq-02",
+   "neighborhood": "mosque",
+   "npc": "salim",
+   "virtue": "elders",
+   "title": "الشيخ والأكياس",
+   "text": "الشيخ سليم في السبعين يحمل كيسين ثقيلين على درج المسجد، ويتوقف كل خطوة ليتنفس.",
+   "story": "story-mosque-shaykh",
+   "order": 1,
+   "repeatable": false,
+   "require": {
+    "goodEnergy": 0,
+    "neighborhoodLight": 0,
+    "afterSituation": null
+   },
+   "choices": [
+    {
+     "type": "good",
+     "text": "أحمل عنه الكيسين حتى الباب",
+     "quoteKey": "elders",
+     "neighborhoodLight": 4,
+     "goodEnergy": 3,
+     "affectedMood": 2
+    },
+    {
+     "type": "ignore",
+     "text": "أمشي بسرعة قبل أن يطلب مني",
+     "quoteKey": "elders",
+     "neighborhoodLight": 0,
+     "goodEnergy": 0,
+     "affectedMood": 0
+    },
+    {
+     "type": "wrong",
+     "text": "أسبقه على الدرج وأزحمه بكَتِفي",
+     "quoteKey": "elders",
+     "neighborhoodLight": -5,
+     "goodEnergy": -3,
+     "affectedMood": -3,
+     "repair": {
+      "label": "أعتذر منه وأحمل عنه ما بقي من أغراض",
+      "light": 7,
+      "goodEnergy": 4,
+      "quoteKey": "repentance"
+     }
+    }
+   ],
+   "neighborhoodName": "حي المسجد",
+   "virtueName": "احترام الكبير"
+  },
+  {
+   "id": "mq-03",
+   "neighborhood": "mosque",
+   "npc": "khadija",
+   "virtue": "guest",
+   "title": "زائرة لا تعرف أحدًا",
+   "text": "امرأة مسنّة تقف عند باب المسجد تسأل عن مكان الوضوء، ولا تعرف أحدًا في الحي.",
+   "story": null,
+   "order": null,
+   "repeatable": false,
+   "require": {
+    "goodEnergy": 0,
+    "neighborhoodLight": 0,
+    "afterSituation": null
+   },
+   "choices": [
+    {
+     "type": "good",
+     "text": "أدلها وأمشي معها حتى المكان",
+     "quoteKey": "guest",
+     "neighborhoodLight": 4,
+     "goodEnergy": 3,
+     "affectedMood": 2
+    },
+    {
+     "type": "ignore",
+     "text": "أشير بيدي من بعيد وأكمل طريقي",
+     "quoteKey": "guest",
+     "neighborhoodLight": 0,
+     "goodEnergy": 0,
+     "affectedMood": 0
+    },
+    {
+     "type": "wrong",
+     "text": "أضحك من سؤالها وأتركها واقفة",
+     "quoteKey": "guest",
+     "neighborhoodLight": -5,
+     "goodEnergy": -3,
+     "affectedMood": -3,
+     "repair": {
+      "label": "أعتذر منها وأوصلها إلى المكان بنفسي",
+      "light": 7,
+      "goodEnergy": 4,
+      "quoteKey": "repentance"
+     }
+    }
+   ],
+   "neighborhoodName": "حي المسجد",
+   "virtueName": "إكرام الضيف"
+  },
+  {
+   "id": "mq-04",
+   "neighborhood": "mosque",
+   "npc": "amina",
+   "virtue": "secrets",
+   "title": "سرّ في المجلس",
+   "text": "المعلمة أمينة تحدثك بثقة عن مشكلة عائلية خاصة، وتطلب ألا تخبر أحدًا.",
+   "story": null,
+   "order": null,
+   "repeatable": false,
+   "require": {
+    "goodEnergy": 0,
+    "neighborhoodLight": 0,
+    "afterSituation": null
+   },
+   "choices": [
+    {
+     "type": "good",
+     "text": "أحفظ السرّ ولا أذكره لأحد",
+     "quoteKey": "secrets",
+     "neighborhoodLight": 4,
+     "goodEnergy": 3,
+     "affectedMood": 2
+    },
+    {
+     "type": "ignore",
+     "text": "أغيّر الموضوع وأمشي",
+     "quoteKey": "secrets",
+     "neighborhoodLight": 0,
+     "goodEnergy": 0,
+     "affectedMood": 0
+    },
+    {
+     "type": "wrong",
+     "text": "أحكي ما سمعت لأصدقائي في الطريق",
+     "quoteKey": "secrets",
+     "neighborhoodLight": -5,
+     "goodEnergy": -3,
+     "affectedMood": -3,
+     "repair": {
+      "label": "أعتذر منها وأصلح ما أشعت",
+      "light": 7,
+      "goodEnergy": 4,
+      "quoteKey": "repentance"
+     }
+    }
+   ],
+   "neighborhoodName": "حي المسجد",
+   "virtueName": "حفظ الأسرار"
+  },
+  {
+   "id": "mq-05",
+   "neighborhood": "mosque",
+   "npc": "salim",
+   "virtue": "trust",
+   "title": "صاحب المحفظة يبحث",
+   "text": "الشيخ سليم يبحث بحزن قرب الباب ويسأل الناس عن محفظة صغيرة، ويقول إن فيها بطاقة لا تُعوَّض.",
+   "story": "story-mosque-wallet",
+   "order": 2,
+   "repeatable": false,
+   "require": {
+    "goodEnergy": 0,
+    "neighborhoodLight": 0,
+    "afterSituation": "mq-01"
+   },
+   "choices": [
+    {
+     "type": "good",
+     "text": "أخبره أنني وجدتها وأردّها له كاملة",
+     "quoteKey": "trust",
+     "neighborhoodLight": 4,
+     "goodEnergy": 3,
+     "affectedMood": 2
+    },
+    {
+     "type": "ignore",
+     "text": "أقول له إني لم أرَ شيئًا",
+     "quoteKey": "truth",
+     "neighborhoodLight": 0,
+     "goodEnergy": 0,
+     "affectedMood": 0
+    },
+    {
+     "type": "wrong",
+     "text": "أطلب منه مالًا مقابل أن أدله عليها",
+     "quoteKey": "trust",
+     "neighborhoodLight": -5,
+     "goodEnergy": -3,
+     "affectedMood": -3,
+     "repair": {
+      "label": "أعتذر منه وأردّ المحفظة بلا مقابل",
+      "light": 7,
+      "goodEnergy": 4,
+      "quoteKey": "repentance"
+     }
+    }
+   ],
+   "neighborhoodName": "حي المسجد",
+   "virtueName": "الأمانة"
+  },
+  {
+   "id": "mq-06",
+   "neighborhood": "mosque",
+   "npc": "yusuf",
+   "virtue": "promise",
+   "title": "موعد بعد الصلاة",
+   "text": "يوسف يطلب منك أن تعود بعد صلاة العصر لتعينه في ترتيب كتب المسجد، وقد وعدته.",
+   "story": "story-mosque-shaykh",
+   "order": 2,
+   "repeatable": false,
+   "require": {
+    "goodEnergy": 0,
+    "neighborhoodLight": 0,
+    "afterSituation": "mq-02"
+   },
+   "choices": [
+    {
+     "type": "good",
+     "text": "أعود في الموعد كما وعدت",
+     "quoteKey": "promise",
+     "neighborhoodLight": 4,
+     "goodEnergy": 3,
+     "affectedMood": 2
+    },
+    {
+     "type": "ignore",
+     "text": "أتأخر ساعة ثم أعتذر",
+     "quoteKey": "promise",
+     "neighborhoodLight": 0,
+     "goodEnergy": 0,
+     "affectedMood": 0
+    },
+    {
+     "type": "wrong",
+     "text": "لا أذهب وأقول له إنني انتظرته ولم أجده",
+     "quoteKey": "promise",
+     "neighborhoodLight": -5,
+     "goodEnergy": -3,
+     "affectedMood": -3,
+     "repair": {
+      "label": "أعتذر منه وأعيد ترتيب الكتب وحدي",
+      "light": 7,
+      "goodEnergy": 4,
+      "quoteKey": "repentance"
+     }
+    }
+   ],
+   "neighborhoodName": "حي المسجد",
+   "virtueName": "الوفاء بالوعد"
+  },
+  {
+   "id": "mq-07",
+   "neighborhood": "mosque",
+   "npc": "amina",
+   "virtue": "backbiting",
+   "title": "همس في الساحة",
+   "text": "أحد الحاضرين يبدأ يذمّ الإمام بكلام كثير وأنت جالس معه في الساحة.",
+   "story": "story-mosque-whisper",
+   "order": 1,
+   "repeatable": false,
+   "require": {
+    "goodEnergy": 0,
+    "neighborhoodLight": 0,
+    "afterSituation": null
+   },
+   "choices": [
+    {
+     "type": "good",
+     "text": "أغيّر الحديث بلطف إلى شيء نافع",
+     "quoteKey": "backbiting",
+     "neighborhoodLight": 4,
+     "goodEnergy": 3,
+     "affectedMood": 2
+    },
+    {
+     "type": "ignore",
+     "text": "أستمع وأسكت دون أن أشارك",
+     "quoteKey": "backbiting",
+     "neighborhoodLight": 0,
+     "goodEnergy": 0,
+     "affectedMood": 0
+    },
+    {
+     "type": "wrong",
+     "text": "أضيف كلامًا من عندي يزيد الذمّ",
+     "quoteKey": "backbiting",
+     "neighborhoodLight": -5,
+     "goodEnergy": -3,
+     "affectedMood": -3,
+     "repair": {
+      "label": "أعتذر للإمام عمّا قلت وأصلح بينه وبين الناس",
+      "light": 7,
+      "goodEnergy": 4,
+      "quoteKey": "repentance"
+     }
+    }
+   ],
+   "neighborhoodName": "حي المسجد",
+   "virtueName": "ترك الغيبة والنميمة"
+  },
+  {
+   "id": "mq-08",
+   "neighborhood": "mosque",
+   "npc": "abdulrahman",
+   "virtue": "truth",
+   "title": "الإمام يسأل",
+   "text": "الإمام عبد الرحمن يسألك بهدوء: هل هناك ما يزعج الناس في الحي؟ وأنت تعرف ما قيل عنه.",
+   "story": "story-mosque-whisper",
+   "order": 2,
+   "repeatable": false,
+   "require": {
+    "goodEnergy": 0,
+    "neighborhoodLight": 0,
+    "afterSituation": "mq-07"
+   },
+   "choices": [
+    {
+     "type": "good",
+     "text": "أقول الحقّ بأدب دون ذكر أسماء",
+     "quoteKey": "truth",
+     "neighborhoodLight": 4,
+     "goodEnergy": 3,
+     "affectedMood": 2
+    },
+    {
+     "type": "ignore",
+     "text": "أقول: كل شيء بخير، وأغادر",
+     "quoteKey": "truth",
+     "neighborhoodLight": 0,
+     "goodEnergy": 0,
+     "affectedMood": 0
+    },
+    {
+     "type": "wrong",
+     "text": "أنقل له الكلام كاملًا بأسماء قائليه",
+     "quoteKey": "backbiting",
+     "neighborhoodLight": -5,
+     "goodEnergy": -3,
+     "affectedMood": -3,
+     "repair": {
+      "label": "أعتذر عمّا نقلت وأصلح ما بينهم",
+      "light": 7,
+      "goodEnergy": 4,
+      "quoteKey": "repentance"
+     }
+    }
+   ],
+   "neighborhoodName": "حي المسجد",
+   "virtueName": "الصدق"
+  },
+  {
+   "id": "mq-09",
+   "neighborhood": "mosque",
+   "npc": "khadija",
+   "virtue": "guest",
+   "title": "سائل عند الباب",
+   "text": "رجل غريب يطرق الباب وقت الغروب ويسأل عن مكان يبيت فيه هذه الليلة، والمسجد على وشك الإغلاق.",
+   "story": null,
+   "order": null,
+   "repeatable": false,
+   "require": {
+    "goodEnergy": 0,
+    "neighborhoodLight": 0,
+    "afterSituation": null
+   },
+   "choices": [
+    {
+     "type": "good",
+     "text": "أدله على مكان آمن وأحضر له طعامًا",
+     "quoteKey": "guest",
+     "neighborhoodLight": 4,
+     "goodEnergy": 3,
+     "affectedMood": 2
+    },
+    {
+     "type": "ignore",
+     "text": "أقول له: لا أعرف، وأغلق الباب",
+     "quoteKey": "guest",
+     "neighborhoodLight": 0,
+     "goodEnergy": 0,
+     "affectedMood": 0
+    },
+    {
+     "type": "wrong",
+     "text": "أسخر منه وأطلب منه أن يبتعد عن الباب",
+     "quoteKey": "guest",
+     "neighborhoodLight": -5,
+     "goodEnergy": -3,
+     "affectedMood": -3,
+     "repair": {
+      "label": "أعتذر منه وأحضر له ما يحتاج",
+      "light": 7,
+      "goodEnergy": 4,
+      "quoteKey": "repentance"
+     }
+    }
+   ],
+   "neighborhoodName": "حي المسجد",
+   "virtueName": "إكرام الضيف"
+  },
+  {
+   "id": "mq-10",
+   "neighborhood": "mosque",
+   "npc": "salim",
+   "virtue": "harm_road",
+   "title": "أوراق على الدرج",
+   "text": "أوراق ومنديل ملقى على درج المسجد، والناس يتخطونه ولا يرفعه أحد.",
+   "story": null,
+   "order": null,
+   "repeatable": true,
+   "require": {
+    "goodEnergy": 0,
+    "neighborhoodLight": 0,
+    "afterSituation": null
+   },
+   "choices": [
+    {
+     "type": "good",
+     "text": "أرفعها وأرميها في المكان الصحيح",
+     "quoteKey": "harm_road",
+     "neighborhoodLight": 4,
+     "goodEnergy": 3,
+     "affectedMood": 2
+    },
+    {
+     "type": "ignore",
+     "text": "أتخطاها كما يفعل الجميع",
+     "quoteKey": "harm_road",
+     "neighborhoodLight": 0,
+     "goodEnergy": 0,
+     "affectedMood": 0
+    },
+    {
+     "type": "wrong",
+     "text": "أرمي فوقها كوبًا فارغًا",
+     "quoteKey": "harm_road",
+     "neighborhoodLight": -5,
+     "goodEnergy": -3,
+     "affectedMood": -3,
+     "repair": {
+      "label": "أنظف الدرج كاملًا وأعتذر عن الفوضى",
+      "light": 7,
+      "goodEnergy": 3,
+      "quoteKey": "repentance"
+     }
+    }
+   ],
+   "neighborhoodName": "حي المسجد",
+   "virtueName": "إماطة الأذى عن الطريق"
+  },
+  {
+   "id": "mk-01",
+   "neighborhood": "market",
+   "npc": "abusaad",
+   "virtue": "trust",
+   "title": "الباقي الزائد",
+   "text": "أبو سعيد البقال يعيد لك الباقي، وتكتشف أنه أعطاك زيادة عن حقك.",
+   "story": null,
+   "order": null,
+   "repeatable": true,
+   "require": {
+    "goodEnergy": 0,
+    "neighborhoodLight": 0,
+    "afterSituation": null
+   },
+   "choices": [
+    {
+     "type": "good",
+     "text": "أعيد له الزيادة وأخبره بالخطأ",
+     "quoteKey": "trust",
+     "neighborhoodLight": 4,
+     "goodEnergy": 3,
+     "affectedMood": 2
+    },
+    {
+     "type": "ignore",
+     "text": "أصمت وآخذ الزيادة",
+     "quoteKey": "trust",
+     "neighborhoodLight": 0,
+     "goodEnergy": 0,
+     "affectedMood": 0
+    },
+    {
+     "type": "wrong",
+     "text": "أشتري بالزيادة وأقول له إنه أعطاني أقل",
+     "quoteKey": "trust",
+     "neighborhoodLight": -5,
+     "goodEnergy": -3,
+     "affectedMood": -3,
+     "repair": {
+      "label": "أعيد الزيادة وأعتذر عن اتهامي له",
+      "light": 7,
+      "goodEnergy": 4,
+      "quoteKey": "repentance"
+     }
+    }
+   ],
+   "neighborhoodName": "حي السوق",
+   "virtueName": "الأمانة"
+  },
+  {
+   "id": "mk-02",
+   "neighborhood": "market",
+   "npc": "fadi",
+   "virtue": "promise",
+   "title": "الوعد المتأخر",
+   "text": "فادي عامل التوصيل وعدك بإيصال طلبك قبل الظهر، وقد تأخر ساعتين حتى الآن.",
+   "story": "story-market-promise",
+   "order": 1,
+   "repeatable": false,
+   "require": {
+    "goodEnergy": 0,
+    "neighborhoodLight": 0,
+    "afterSituation": null
+   },
+   "choices": [
+    {
+     "type": "good",
+     "text": "أتقبّل تأخيره وأشكره على وصوله",
+     "quoteKey": "promise",
+     "neighborhoodLight": 4,
+     "goodEnergy": 3,
+     "affectedMood": 2
+    },
+    {
+     "type": "ignore",
+     "text": "آخذ الطلب وأدخل بلا كلمة",
+     "quoteKey": "promise",
+     "neighborhoodLight": 0,
+     "goodEnergy": 0,
+     "affectedMood": 0
+    },
+    {
+     "type": "wrong",
+     "text": "أصرخ في وجهه أمام الناس وأشتمه",
+     "quoteKey": "anger",
+     "neighborhoodLight": -5,
+     "goodEnergy": -3,
+     "affectedMood": -3,
+     "repair": {
+      "label": "أعتذر منه أمام الناس وأشكره على تعبه",
+      "light": 7,
+      "goodEnergy": 4,
+      "quoteKey": "repentance"
+     }
+    }
+   ],
+   "neighborhoodName": "حي السوق",
+   "virtueName": "الوفاء بالوعد"
+  },
+  {
+   "id": "mk-03",
+   "neighborhood": "market",
+   "npc": "husam",
+   "virtue": "harm_road",
+   "title": "صندوق في وسط الرصيف",
+   "text": "صندوق ثقيل في وسط الرصيف يعيق المارّة، وكبار السن يمرّون بصعوبة.",
+   "story": "story-market-sidewalk",
+   "order": 1,
+   "repeatable": false,
+   "require": {
+    "goodEnergy": 0,
+    "neighborhoodLight": 0,
+    "afterSituation": null
+   },
+   "choices": [
+    {
+     "type": "good",
+     "text": "أزيحه إلى جانب الدكان وأتأكد أن الطريق خالٍ",
+     "quoteKey": "harm_road",
+     "neighborhoodLight": 4,
+     "goodEnergy": 3,
+     "affectedMood": 2
+    },
+    {
+     "type": "ignore",
+     "text": "أمرّ من الشارع وأتركه",
+     "quoteKey": "harm_road",
+     "neighborhoodLight": 0,
+     "goodEnergy": 0,
+     "affectedMood": 0
+    },
+    {
+     "type": "wrong",
+     "text": "أدفعه أكثر إلى وسط الطريق",
+     "quoteKey": "harm_road",
+     "neighborhoodLight": -5,
+     "goodEnergy": -3,
+     "affectedMood": -3,
+     "repair": {
+      "label": "أعيد الصندوق لمكانه وأعتذر لمن تضايق",
+      "light": 7,
+      "goodEnergy": 3,
+      "quoteKey": "repentance"
+     }
+    }
+   ],
+   "neighborhoodName": "حي السوق",
+   "virtueName": "إماطة الأذى عن الطريق"
+  },
+  {
+   "id": "mk-04",
+   "neighborhood": "market",
+   "npc": "husam",
+   "virtue": "cooperation",
+   "title": "صاحب الدكان يشكر",
+   "text": "حسام صاحب دكان الأقمشة يخرج ويقول: من أزاح الصندوق؟ ويريد أن يشكر فاعله.",
+   "story": "story-market-sidewalk",
+   "order": 2,
+   "repeatable": false,
+   "require": {
+    "goodEnergy": 0,
+    "neighborhoodLight": 0,
+    "afterSituation": "mk-03"
+   },
+   "choices": [
+    {
+     "type": "good",
+     "text": "أقول له إني أنا، وأسأله إن كان يحتاج مساعدة أخرى",
+     "quoteKey": "cooperation",
+     "neighborhoodLight": 4,
+     "goodEnergy": 3,
+     "affectedMood": 2
+    },
+    {
+     "type": "ignore",
+     "text": "أسكت وأكمل الشراء",
+     "quoteKey": "cooperation",
+     "neighborhoodLight": 0,
+     "goodEnergy": 0,
+     "affectedMood": 0
+    },
+    {
+     "type": "wrong",
+     "text": "أقول له إن جاري هو من أزاحه كي أكسب شكره",
+     "quoteKey": "lying",
+     "neighborhoodLight": -5,
+     "goodEnergy": -3,
+     "affectedMood": -3,
+     "repair": {
+      "label": "أعتذر له وأخبره بالحقيقة",
+      "light": 7,
+      "goodEnergy": 4,
+      "quoteKey": "repentance"
+     }
+    }
+   ],
+   "neighborhoodName": "حي السوق",
+   "virtueName": "التعاون"
+  },
+  {
+   "id": "mk-05",
+   "neighborhood": "market",
+   "npc": "fadi",
+   "virtue": "truth",
+   "title": "طلب منك أن تكذب",
+   "text": "فادي يطلب منك أن تقول لصاحب العمل إنه كان عندك، وهو في الحقيقة كان متأخرًا في مكان آخر.",
+   "story": "story-market-promise",
+   "order": 2,
+   "repeatable": false,
+   "require": {
+    "goodEnergy": 0,
+    "neighborhoodLight": 0,
+    "afterSituation": "mk-02"
+   },
+   "choices": [
+    {
+     "type": "good",
+     "text": "أرفض بلطف وأنصحه أن يقول الحق",
+     "quoteKey": "truth",
+     "neighborhoodLight": 4,
+     "goodEnergy": 3,
+     "affectedMood": 2
+    },
+    {
+     "type": "ignore",
+     "text": "أقول له: لا أستطيع، وأمشي",
+     "quoteKey": "truth",
+     "neighborhoodLight": 0,
+     "goodEnergy": 0,
+     "affectedMood": 0
+    },
+    {
+     "type": "wrong",
+     "text": "أكذب له أمام صاحب العمل",
+     "quoteKey": "truth",
+     "neighborhoodLight": -5,
+     "goodEnergy": -3,
+     "affectedMood": -3,
+     "repair": {
+      "label": "أعتذر لصاحب العمل وأصحّح ما قلت",
+      "light": 7,
+      "goodEnergy": 4,
+      "quoteKey": "repentance"
+     }
+    }
+   ],
+   "neighborhoodName": "حي السوق",
+   "virtueName": "الصدق"
+  },
+  {
+   "id": "mk-06",
+   "neighborhood": "market",
+   "npc": "layla",
+   "virtue": "backbiting",
+   "title": "كلام في السوق",
+   "text": "ليلى صانعة الحلويات تبدأ تحكي لك عن عيوب جارتها صاحبة المخبز بصوت عالٍ.",
+   "story": "story-market-talk",
+   "order": 1,
+   "repeatable": false,
+   "require": {
+    "goodEnergy": 0,
+    "neighborhoodLight": 0,
+    "afterSituation": null
+   },
+   "choices": [
+    {
+     "type": "good",
+     "text": "أقول لها: دعينا نتكلم في شيء آخر",
+     "quoteKey": "backbiting",
+     "neighborhoodLight": 4,
+     "goodEnergy": 3,
+     "affectedMood": 2
+    },
+    {
+     "type": "ignore",
+     "text": "أضحك وأستمع بلا تعليق",
+     "quoteKey": "backbiting",
+     "neighborhoodLight": 0,
+     "goodEnergy": 0,
+     "affectedMood": 0
+    },
+    {
+     "type": "wrong",
+     "text": "أنقل كلامها إلى صاحبة المخبز",
+     "quoteKey": "backbiting",
+     "neighborhoodLight": -5,
+     "goodEnergy": -3,
+     "affectedMood": -3,
+     "repair": {
+      "label": "أعتذر من الاثنتين وأصلح ما أفسدت",
+      "light": 7,
+      "goodEnergy": 4,
+      "quoteKey": "repentance"
+     }
+    }
+   ],
+   "neighborhoodName": "حي السوق",
+   "virtueName": "ترك الغيبة والنميمة"
+  },
+  {
+   "id": "mk-07",
+   "neighborhood": "market",
+   "npc": "samir",
+   "virtue": "truth",
+   "title": "المنافس يسأل",
+   "text": "صاحب المخبز سمير يسألك: هل قال أحد شيئًا عن خبزي اليوم؟ وأنت سمعت كلام ليلى.",
+   "story": "story-market-talk",
+   "order": 2,
+   "repeatable": false,
+   "require": {
+    "goodEnergy": 0,
+    "neighborhoodLight": 0,
+    "afterSituation": "mk-06"
+   },
+   "choices": [
+    {
+     "type": "good",
+     "text": "أقول له إن هناك من تكلم، وأذكر الخير لا الشر",
+     "quoteKey": "truth",
+     "neighborhoodLight": 4,
+     "goodEnergy": 3,
+     "affectedMood": 2
+    },
+    {
+     "type": "ignore",
+     "text": "أقول: لم أسمع شيئًا",
+     "quoteKey": "truth",
+     "neighborhoodLight": 0,
+     "goodEnergy": 0,
+     "affectedMood": 0
+    },
+    {
+     "type": "wrong",
+     "text": "أنقل له كل كلمة قيلت لتزداد المشكلة",
+     "quoteKey": "backbiting",
+     "neighborhoodLight": -5,
+     "goodEnergy": -3,
+     "affectedMood": -3,
+     "repair": {
+      "label": "أعتذر منه وأصلح بينه وبين جارته",
+      "light": 7,
+      "goodEnergy": 4,
+      "quoteKey": "repentance"
+     }
+    }
+   ],
+   "neighborhoodName": "حي السوق",
+   "virtueName": "الصدق"
+  },
+  {
+   "id": "mk-08",
+   "neighborhood": "market",
+   "npc": "nadia",
+   "virtue": "cooperation",
+   "title": "طفل تاه عن أمه",
+   "text": "طفل صغير يبكي بين الأكشاك ويقول إنه لا يجد أمه.",
+   "story": null,
+   "order": null,
+   "repeatable": true,
+   "require": {
+    "goodEnergy": 0,
+    "neighborhoodLight": 0,
+    "afterSituation": null
+   },
+   "choices": [
+    {
+     "type": "good",
+     "text": "أمسك بيده وأسأل البائعين حتى نجدها",
+     "quoteKey": "cooperation",
+     "neighborhoodLight": 4,
+     "goodEnergy": 3,
+     "affectedMood": 2
+    },
+    {
+     "type": "ignore",
+     "text": "أدله على جهة الشرطة وأكمل طريقي",
+     "quoteKey": "cooperation",
+     "neighborhoodLight": 0,
+     "goodEnergy": 0,
+     "affectedMood": 0
+    },
+    {
+     "type": "wrong",
+     "text": "أضحك عليه وأقول له: أمك تركتك",
+     "quoteKey": "kindness",
+     "neighborhoodLight": -5,
+     "goodEnergy": -3,
+     "affectedMood": -3,
+     "repair": {
+      "label": "أعتذر للطفل وأمه وأساعدهما",
+      "light": 7,
+      "goodEnergy": 3,
+      "quoteKey": "repentance"
+     }
+    }
+   ],
+   "neighborhoodName": "حي السوق",
+   "virtueName": "التعاون"
+  },
+  {
+   "id": "mk-09",
+   "neighborhood": "market",
+   "npc": "nadia",
+   "virtue": "cooperation",
+   "title": "صندوق خضار ثقيل",
+   "text": "نادية تحاول رفع صندوق خضار ثقيل إلى الطاولة، ويبدو أنها لا تستطيع.",
+   "story": null,
+   "order": null,
+   "repeatable": true,
+   "require": {
+    "goodEnergy": 0,
+    "neighborhoodLight": 0,
+    "afterSituation": null
+   },
+   "choices": [
+    {
+     "type": "good",
+     "text": "أرفعه معها وأسألها إن كان هناك غيره",
+     "quoteKey": "cooperation",
+     "neighborhoodLight": 4,
+     "goodEnergy": 3,
+     "affectedMood": 2
+    },
+    {
+     "type": "ignore",
+     "text": "أنتظر حتى يمرّ غيري",
+     "quoteKey": "cooperation",
+     "neighborhoodLight": 0,
+     "goodEnergy": 0,
+     "affectedMood": 0
+    },
+    {
+     "type": "wrong",
+     "text": "أسحب الصندوق قليلًا فيسقط بعضه وأمشي",
+     "quoteKey": "harm_road",
+     "neighborhoodLight": -5,
+     "goodEnergy": -3,
+     "affectedMood": -3,
+     "repair": {
+      "label": "أجمع ما سقط وأعتذر لها وأرفع الصندوق",
+      "light": 7,
+      "goodEnergy": 3,
+      "quoteKey": "repentance"
+     }
+    }
+   ],
+   "neighborhoodName": "حي السوق",
+   "virtueName": "التعاون"
+  },
+  {
+   "id": "mk-10",
+   "neighborhood": "market",
+   "npc": "layla",
+   "virtue": "gratitude",
+   "title": "بقايا على الأرض",
+   "text": "بقايا فاكهة على الأرض أمام دكان الحلويات، والناس تزلق عليها.",
+   "story": null,
+   "order": null,
+   "repeatable": true,
+   "require": {
+    "goodEnergy": 0,
+    "neighborhoodLight": 0,
+    "afterSituation": null
+   },
+   "choices": [
+    {
+     "type": "good",
+     "text": "أنظف المكان وأشكر البائع على يومه",
+     "quoteKey": "gratitude",
+     "neighborhoodLight": 4,
+     "goodEnergy": 3,
+     "affectedMood": 2
+    },
+    {
+     "type": "ignore",
+     "text": "أتجنبها وأمشي",
+     "quoteKey": "harm_road",
+     "neighborhoodLight": 0,
+     "goodEnergy": 0,
+     "affectedMood": 0
+    },
+    {
+     "type": "wrong",
+     "text": "أرمي بقايا أخرى بجانبها",
+     "quoteKey": "waste",
+     "neighborhoodLight": -5,
+     "goodEnergy": -3,
+     "affectedMood": -3,
+     "repair": {
+      "label": "أنظف المكان كله وأعتذر",
+      "light": 7,
+      "goodEnergy": 3,
+      "quoteKey": "repentance"
+     }
+    }
+   ],
+   "neighborhoodName": "حي السوق",
+   "virtueName": "الشكر"
+  },
+  {
+   "id": "rs-01",
+   "neighborhood": "residential",
+   "npc": "maryam",
+   "virtue": "parents",
+   "title": "أمّ تنادي من الشرفة",
+   "text": "أمك مريم تنادي عليك من الشرفة لتساعدها في حمل غسيل ثقيل، وأنت خارج مع أصدقائك.",
+   "story": "story-home-mother",
+   "order": 1,
+   "repeatable": false,
+   "require": {
+    "goodEnergy": 0,
+    "neighborhoodLight": 0,
+    "afterSituation": null
+   },
+   "choices": [
+    {
+     "type": "good",
+     "text": "أعتذر من أصدقائي وأرجع فورًا لأساعدها",
+     "quoteKey": "parents",
+     "neighborhoodLight": 4,
+     "goodEnergy": 3,
+     "affectedMood": 2
+    },
+    {
+     "type": "ignore",
+     "text": "أرفع يدي وأكمل جلستي",
+     "quoteKey": "parents",
+     "neighborhoodLight": 0,
+     "goodEnergy": 0,
+     "affectedMood": 0
+    },
+    {
+     "type": "wrong",
+     "text": "أصرخ عليها أن تنتظر وتُسكتني أمام الناس",
+     "quoteKey": "parents",
+     "neighborhoodLight": -5,
+     "goodEnergy": -3,
+     "affectedMood": -3,
+     "repair": {
+      "label": "أرجع إليها وأعتذر وأساعدها في كل شيء",
+      "light": 7,
+      "goodEnergy": 5,
+      "quoteKey": "repentance"
+     }
+    }
+   ],
+   "neighborhoodName": "الحي السكني",
+   "virtueName": "بر الوالدين"
+  },
+  {
+   "id": "rs-02",
+   "neighborhood": "residential",
+   "npc": "omar",
+   "virtue": "neighbor",
+   "title": "جار يشتكي من صوت",
+   "text": "عمر جارك في الطابق الأسفل يطرق بابك ويقول إن الصوت عالٍ في الليل وإنه لا ينام.",
+   "story": "story-home-neighbor",
+   "order": 1,
+   "repeatable": false,
+   "require": {
+    "goodEnergy": 0,
+    "neighborhoodLight": 0,
+    "afterSituation": null
+   },
+   "choices": [
+    {
+     "type": "good",
+     "text": "أعتذر وأخفّض الصوت وأسأله عن وقت مناسب",
+     "quoteKey": "neighbor",
+     "neighborhoodLight": 4,
+     "goodEnergy": 3,
+     "affectedMood": 2
+    },
+    {
+     "type": "ignore",
+     "text": "أقول له: سأحاول، وأغلق الباب",
+     "quoteKey": "neighbor",
+     "neighborhoodLight": 0,
+     "goodEnergy": 0,
+     "affectedMood": 0
+    },
+    {
+     "type": "wrong",
+     "text": "أرفع الصوت أكثر وأقول له: هذا بيتي",
+     "quoteKey": "neighbor",
+     "neighborhoodLight": -5,
+     "goodEnergy": -3,
+     "affectedMood": -3,
+     "repair": {
+      "label": "أعتذر منه وأهديه شيئًا وأحترم وقته",
+      "light": 7,
+      "goodEnergy": 4,
+      "quoteKey": "repentance"
+     }
+    }
+   ],
+   "neighborhoodName": "الحي السكني",
+   "virtueName": "حق الجار"
+  },
+  {
+   "id": "rs-03",
+   "neighborhood": "residential",
+   "npc": "suad",
+   "virtue": "reconcile",
+   "title": "خصام بين جارين",
+   "text": "عمر وسمير تخاصما منذ أسبوع، وكل واحد يتجنب الآخر في الدرج.",
+   "story": "story-home-feud",
+   "order": 1,
+   "repeatable": false,
+   "require": {
+    "goodEnergy": 0,
+    "neighborhoodLight": 0,
+    "afterSituation": null
+   },
+   "choices": [
+    {
+     "type": "good",
+     "text": "أجلس مع الاثنين وأساعدهما على الصلح",
+     "quoteKey": "reconcile",
+     "neighborhoodLight": 4,
+     "goodEnergy": 3,
+     "affectedMood": 2
+    },
+    {
+     "type": "ignore",
+     "text": "أقول: هذا ليس شأني",
+     "quoteKey": "reconcile",
+     "neighborhoodLight": 0,
+     "goodEnergy": 0,
+     "affectedMood": 0
+    },
+    {
+     "type": "wrong",
+     "text": "أنقل لكل واحد كلامًا عن الآخر ليزداد الخصام",
+     "quoteKey": "backbiting",
+     "neighborhoodLight": -5,
+     "goodEnergy": -3,
+     "affectedMood": -3,
+     "repair": {
+      "label": "أعتذر من الاثنين وأصلح بينهما بصدق",
+      "light": 7,
+      "goodEnergy": 5,
+      "quoteKey": "repentance"
+     }
+    }
+   ],
+   "neighborhoodName": "الحي السكني",
+   "virtueName": "الإصلاح بين الناس"
+  },
+  {
+   "id": "rs-04",
+   "neighborhood": "residential",
+   "npc": "omar",
+   "virtue": "backbiting",
+   "title": "طلب أن تنقل كلامًا",
+   "text": "عمر يطلب منك أن تذهب إلى سمير وتقول له كلامًا جارحًا نيابة عنه.",
+   "story": "story-home-feud",
+   "order": 2,
+   "repeatable": false,
+   "require": {
+    "goodEnergy": 0,
+    "neighborhoodLight": 0,
+    "afterSituation": "rs-03"
+   },
+   "choices": [
+    {
+     "type": "good",
+     "text": "أرفض بلطف وأقترح أن يتكلما هما مباشرة",
+     "quoteKey": "reconcile",
+     "neighborhoodLight": 4,
+     "goodEnergy": 3,
+     "affectedMood": 2
+    },
+    {
+     "type": "ignore",
+     "text": "أقول له: اذهب أنت، وأمشي",
+     "quoteKey": "reconcile",
+     "neighborhoodLight": 0,
+     "goodEnergy": 0,
+     "affectedMood": 0
+    },
+    {
+     "type": "wrong",
+     "text": "أنقل الكلام كما هو وأزيد عليه",
+     "quoteKey": "backbiting",
+     "neighborhoodLight": -5,
+     "goodEnergy": -3,
+     "affectedMood": -3,
+     "repair": {
+      "label": "أعتذر من سمير وأصحّح ما نقلت",
+      "light": 7,
+      "goodEnergy": 5,
+      "quoteKey": "repentance"
+     }
+    }
+   ],
+   "neighborhoodName": "الحي السكني",
+   "virtueName": "ترك الغيبة والنميمة"
+  },
+  {
+   "id": "rs-05",
+   "neighborhood": "residential",
+   "npc": "suad",
+   "virtue": "truth",
+   "title": "الأرملة تحتاج رأيًا صادقًا",
+   "text": "سعاد الأرملة تسألك: هل أعطي جاري المال الذي طلبه؟ وأنت تعرف أنه لا يحتاجه حقًا.",
+   "story": "story-home-neighbor",
+   "order": 2,
+   "repeatable": false,
+   "require": {
+    "goodEnergy": 0,
+    "neighborhoodLight": 0,
+    "afterSituation": "rs-02"
+   },
+   "choices": [
+    {
+     "type": "good",
+     "text": "أقول لها رأيي بصدق وبرفق",
+     "quoteKey": "truth",
+     "neighborhoodLight": 4,
+     "goodEnergy": 3,
+     "affectedMood": 2
+    },
+    {
+     "type": "ignore",
+     "text": "أقول لها: افعلي ما ترينه",
+     "quoteKey": "truth",
+     "neighborhoodLight": 0,
+     "goodEnergy": 0,
+     "affectedMood": 0
+    },
+    {
+     "type": "wrong",
+     "text": "أشجعها على الإقراض ثم آخذ جزءًا لنفسي",
+     "quoteKey": "trust",
+     "neighborhoodLight": -5,
+     "goodEnergy": -3,
+     "affectedMood": -3,
+     "repair": {
+      "label": "أردّ ما أخذت وأعتذر لها",
+      "light": 7,
+      "goodEnergy": 4,
+      "quoteKey": "repentance"
+     }
+    }
+   ],
+   "neighborhoodName": "الحي السكني",
+   "virtueName": "الصدق"
+  },
+  {
+   "id": "rs-06",
+   "neighborhood": "residential",
+   "npc": "adam",
+   "virtue": "parents",
+   "title": "أخوك الصغير يريد أن يلعب",
+   "text": "آدم أخوك الصغير يطلب منك أن تلعب معه، وأنت على وشك الخروج مع أصدقائك.",
+   "story": "story-home-mother",
+   "order": 2,
+   "repeatable": false,
+   "require": {
+    "goodEnergy": 0,
+    "neighborhoodLight": 0,
+    "afterSituation": "rs-01"
+   },
+   "choices": [
+    {
+     "type": "good",
+     "text": "أعطيه عشر دقائق وألعب معه قبل أن أخرج",
+     "quoteKey": "parents",
+     "neighborhoodLight": 4,
+     "goodEnergy": 3,
+     "affectedMood": 2
+    },
+    {
+     "type": "ignore",
+     "text": "أقول له: لاحقًا، وأخرج",
+     "quoteKey": "parents",
+     "neighborhoodLight": 0,
+     "goodEnergy": 0,
+     "affectedMood": 0
+    },
+    {
+     "type": "wrong",
+     "text": "أدفعه وأقول له إنه مزعج",
+     "quoteKey": "mercy",
+     "neighborhoodLight": -5,
+     "goodEnergy": -3,
+     "affectedMood": -3,
+     "repair": {
+      "label": "أعتذر منه وألعب معه وأشتري له حلوى",
+      "light": 7,
+      "goodEnergy": 4,
+      "quoteKey": "repentance"
+     }
+    }
+   ],
+   "neighborhoodName": "الحي السكني",
+   "virtueName": "بر الوالدين"
+  },
+  {
+   "id": "rs-07",
+   "neighborhood": "residential",
+   "npc": "suad",
+   "virtue": "charity",
+   "title": "جارة تحتاج مساعدة",
+   "text": "سعاد تحتاج من يشتري لها دواءً ولا تملك ثمنه اليوم، وقد خرجت لتوها من المستشفى.",
+   "story": "story-home-secret",
+   "order": 1,
+   "repeatable": false,
+   "require": {
+    "goodEnergy": 0,
+    "neighborhoodLight": 0,
+    "afterSituation": null
+   },
+   "choices": [
+    {
+     "type": "good",
+     "text": "أشتري لها الدواء دون أن أذكر ذلك لأحد",
+     "quoteKey": "charity",
+     "neighborhoodLight": 4,
+     "goodEnergy": 3,
+     "affectedMood": 2
+    },
+    {
+     "type": "ignore",
+     "text": "أقول لها إنني مستعجل",
+     "quoteKey": "charity",
+     "neighborhoodLight": 0,
+     "goodEnergy": 0,
+     "affectedMood": 0
+    },
+    {
+     "type": "wrong",
+     "text": "أعطها مالًا وأخبر كل الجيران أنني ساعدتها",
+     "quoteKey": "humility",
+     "neighborhoodLight": -5,
+     "goodEnergy": -3,
+     "affectedMood": -3,
+     "repair": {
+      "label": "أعتذر منها وأساعدها بلا حديث أمام الناس",
+      "light": 7,
+      "goodEnergy": 4,
+      "quoteKey": "repentance"
+     }
+    }
+   ],
+   "neighborhoodName": "الحي السكني",
+   "virtueName": "الصدقة"
+  },
+  {
+   "id": "rs-08",
+   "neighborhood": "residential",
+   "npc": "maryam",
+   "virtue": "secrets",
+   "title": "ستر الجارة",
+   "text": "تعلم أن سعاد أخذت دواءً بالدَّين، وتسمع جارة أخرى تسأل: هل عندها مال؟",
+   "story": "story-home-secret",
+   "order": 2,
+   "repeatable": false,
+   "require": {
+    "goodEnergy": 0,
+    "neighborhoodLight": 0,
+    "afterSituation": "rs-07"
+   },
+   "choices": [
+    {
+     "type": "good",
+     "text": "أغيّر الموضوع وأحفظ سرّها",
+     "quoteKey": "secrets",
+     "neighborhoodLight": 4,
+     "goodEnergy": 3,
+     "affectedMood": 2
+    },
+    {
+     "type": "ignore",
+     "text": "أقول: لا أعرف شيئًا",
+     "quoteKey": "secrets",
+     "neighborhoodLight": 0,
+     "goodEnergy": 0,
+     "affectedMood": 0
+    },
+    {
+     "type": "wrong",
+     "text": "أخبر الجميع بما أعرف",
+     "quoteKey": "secrets",
+     "neighborhoodLight": -5,
+     "goodEnergy": -3,
+     "affectedMood": -3,
+     "repair": {
+      "label": "أعتذر لسعاد وأصلح ما أشعت",
+      "light": 7,
+      "goodEnergy": 4,
+      "quoteKey": "repentance"
+     }
+    }
+   ],
+   "neighborhoodName": "الحي السكني",
+   "virtueName": "حفظ الأسرار"
+  },
+  {
+   "id": "rs-09",
+   "neighborhood": "residential",
+   "npc": "rami",
+   "virtue": "anger",
+   "title": "لحظة غضب",
+   "text": "رامي يستهزئ بلباسك أمام أصدقائك، والغضب يشتعل في صدرك.",
+   "story": null,
+   "order": null,
+   "repeatable": true,
+   "require": {
+    "goodEnergy": 0,
+    "neighborhoodLight": 0,
+    "afterSituation": null
+   },
+   "choices": [
+    {
+     "type": "good",
+     "text": "أكظم غيظي وأردّ بكلمة هادئة",
+     "quoteKey": "anger",
+     "neighborhoodLight": 4,
+     "goodEnergy": 3,
+     "affectedMood": 2
+    },
+    {
+     "type": "ignore",
+     "text": "أمشي وأتركه يتكلم وحده",
+     "quoteKey": "anger",
+     "neighborhoodLight": 0,
+     "goodEnergy": 0,
+     "affectedMood": 0
+    },
+    {
+     "type": "wrong",
+     "text": "أشتمه وأذكّر الجميع بعيوبه",
+     "quoteKey": "anger",
+     "neighborhoodLight": -5,
+     "goodEnergy": -3,
+     "affectedMood": -3,
+     "repair": {
+      "label": "أعتذر منه وأصلح ما قلت أمام الناس",
+      "light": 7,
+      "goodEnergy": 4,
+      "quoteKey": "repentance"
+     }
+    }
+   ],
+   "neighborhoodName": "الحي السكني",
+   "virtueName": "كظم الغيظ"
+  },
+  {
+   "id": "rs-10",
+   "neighborhood": "residential",
+   "npc": "suad",
+   "virtue": "cooperation",
+   "title": "مفتاح نُسي في الداخل",
+   "text": "سعاد نسيت مفتاحها في الداخل وبابها أُغلق، وهي واقفة في الممر لا تعرف ماذا تفعل.",
+   "story": null,
+   "order": null,
+   "repeatable": true,
+   "require": {
+    "goodEnergy": 0,
+    "neighborhoodLight": 0,
+    "afterSituation": null
+   },
+   "choices": [
+    {
+     "type": "good",
+     "text": "أبحث لها عن حل وأتصل بمن يفتح لها الباب",
+     "quoteKey": "cooperation",
+     "neighborhoodLight": 4,
+     "goodEnergy": 3,
+     "affectedMood": 2
+    },
+    {
+     "type": "ignore",
+     "text": "أقول لها: حظًا موفقًا، وأدخل بيتي",
+     "quoteKey": "cooperation",
+     "neighborhoodLight": 0,
+     "goodEnergy": 0,
+     "affectedMood": 0
+    },
+    {
+     "type": "wrong",
+     "text": "أضحك وأقول: نمي في الممر",
+     "quoteKey": "kindness",
+     "neighborhoodLight": -5,
+     "goodEnergy": -3,
+     "affectedMood": -3,
+     "repair": {
+      "label": "أعتذر منها وأساعدها حتى يدخل المفتاح",
+      "light": 7,
+      "goodEnergy": 3,
+      "quoteKey": "repentance"
+     }
+    }
+   ],
+   "neighborhoodName": "الحي السكني",
+   "virtueName": "التعاون"
+  },
+  {
+   "id": "pk-01",
+   "neighborhood": "park",
+   "npc": "karim",
+   "virtue": "mercy_animal",
+   "title": "قطة عطشانة",
+   "text": "قطة صغيرة تقف قرب النافورة وتنظر إلى الماء ولا تستطيع الوصول إليه.",
+   "story": "story-park-cat",
+   "order": 1,
+   "repeatable": false,
+   "require": {
+    "goodEnergy": 0,
+    "neighborhoodLight": 0,
+    "afterSituation": null
+   },
+   "choices": [
+    {
+     "type": "good",
+     "text": "أجلب لها ماءً في وعاء صغير وأتركه لها",
+     "quoteKey": "mercy_animal",
+     "neighborhoodLight": 4,
+     "goodEnergy": 3,
+     "affectedMood": 2
+    },
+    {
+     "type": "ignore",
+     "text": "أمرّ وأتركها",
+     "quoteKey": "mercy_animal",
+     "neighborhoodLight": 0,
+     "goodEnergy": 0,
+     "affectedMood": 0
+    },
+    {
+     "type": "wrong",
+     "text": "أطردها بحجارة صغيرة",
+     "quoteKey": "mercy_animal",
+     "neighborhoodLight": -5,
+     "goodEnergy": -3,
+     "affectedMood": -3,
+     "repair": {
+      "label": "أعتذر... أضع لها ماءً وطعامًا وأتركها بأمان",
+      "light": 7,
+      "goodEnergy": 5,
+      "quoteKey": "repentance"
+     }
+    }
+   ],
+   "neighborhoodName": "الحديقة",
+   "virtueName": "الرفق بالحيوان"
+  },
+  {
+   "id": "pk-02",
+   "neighborhood": "park",
+   "npc": "zain",
+   "virtue": "cooperation",
+   "title": "طفل يبكي عن كرته",
+   "text": "زين الطفل يبكي لأن كرته وقعت خلف سياج الحديقة، ولا يستطيع الوصول إليها.",
+   "story": "story-park-garden",
+   "order": 1,
+   "repeatable": false,
+   "require": {
+    "goodEnergy": 0,
+    "neighborhoodLight": 0,
+    "afterSituation": null
+   },
+   "choices": [
+    {
+     "type": "good",
+     "text": "أساعده وأجلب الكرة ببطء وحذر",
+     "quoteKey": "cooperation",
+     "neighborhoodLight": 4,
+     "goodEnergy": 3,
+     "affectedMood": 2
+    },
+    {
+     "type": "ignore",
+     "text": "أقول له: اذهب واسأل غيري",
+     "quoteKey": "cooperation",
+     "neighborhoodLight": 0,
+     "goodEnergy": 0,
+     "affectedMood": 0
+    },
+    {
+     "type": "wrong",
+     "text": "أرمي الكرة أبعد وأضحك",
+     "quoteKey": "kindness",
+     "neighborhoodLight": -5,
+     "goodEnergy": -3,
+     "affectedMood": -3,
+     "repair": {
+      "label": "أعتذر منه وأجلب كرته وألعب معه قليلًا",
+      "light": 7,
+      "goodEnergy": 4,
+      "quoteKey": "repentance"
+     }
+    }
+   ],
+   "neighborhoodName": "الحديقة",
+   "virtueName": "التعاون"
+  },
+  {
+   "id": "pk-03",
+   "neighborhood": "park",
+   "npc": "jalal",
+   "virtue": "humility",
+   "title": "مقعد الشطرنج",
+   "text": "جلال المتقاعد يجلس وحده أمام رقعة شطرنج وينظر إلى الناس يمرون.",
+   "story": "story-park-bench",
+   "order": 1,
+   "repeatable": false,
+   "require": {
+    "goodEnergy": 0,
+    "neighborhoodLight": 0,
+    "afterSituation": null
+   },
+   "choices": [
+    {
+     "type": "good",
+     "text": "أجلس معه وأطلب منه أن يعلّمني اللعب",
+     "quoteKey": "humility",
+     "neighborhoodLight": 4,
+     "goodEnergy": 3,
+     "affectedMood": 2
+    },
+    {
+     "type": "ignore",
+     "text": "أمرّ مسرعًا وأتجاهله",
+     "quoteKey": "humility",
+     "neighborhoodLight": 0,
+     "goodEnergy": 0,
+     "affectedMood": 0
+    },
+    {
+     "type": "wrong",
+     "text": "أضحك وأقول: العجائز لا يعرفون اللعب",
+     "quoteKey": "mockery",
+     "neighborhoodLight": -5,
+     "goodEnergy": -3,
+     "affectedMood": -3,
+     "repair": {
+      "label": "أعتذر منه وأجلس ألعب معه باحترام",
+      "light": 7,
+      "goodEnergy": 4,
+      "quoteKey": "repentance"
+     }
+    }
+   ],
+   "neighborhoodName": "الحديقة",
+   "virtueName": "التواضع"
+  },
+  {
+   "id": "pk-04",
+   "neighborhood": "park",
+   "npc": "zain",
+   "virtue": "mercy_animal",
+   "title": "أطفال يضايقون القطة",
+   "text": "أطفال يرمون بالقرب من القطة لتخاف وتهرب، والقطة تتقافز محاولة الاختباء.",
+   "story": "story-park-cat",
+   "order": 2,
+   "repeatable": false,
+   "require": {
+    "goodEnergy": 0,
+    "neighborhoodLight": 0,
+    "afterSituation": "pk-01"
+   },
+   "choices": [
+    {
+     "type": "good",
+     "text": "أكلّم الأطفال برفق وأصرفهم إلى لعبة أخرى",
+     "quoteKey": "mercy_animal",
+     "neighborhoodLight": 4,
+     "goodEnergy": 3,
+     "affectedMood": 2
+    },
+    {
+     "type": "ignore",
+     "text": "أمشي وأتركهم",
+     "quoteKey": "mercy_animal",
+     "neighborhoodLight": 0,
+     "goodEnergy": 0,
+     "affectedMood": 0
+    },
+    {
+     "type": "wrong",
+     "text": "أشجعهم على المزيد",
+     "quoteKey": "mercy_animal",
+     "neighborhoodLight": -5,
+     "goodEnergy": -3,
+     "affectedMood": -3,
+     "repair": {
+      "label": "أعتذر للأطفال عن تشجيعي وأعلّمهم الرفق",
+      "light": 7,
+      "goodEnergy": 5,
+      "quoteKey": "repentance"
+     }
+    }
+   ],
+   "neighborhoodName": "الحديقة",
+   "virtueName": "الرفق بالحيوان"
+  },
+  {
+   "id": "pk-05",
+   "neighborhood": "park",
+   "npc": "karim",
+   "virtue": "gratitude",
+   "title": "ورود ذابلة",
+   "text": "صف من الورود في الحديقة ذبل لأن الماء انقطع، وكريم البستاني بعيد في الجهة الأخرى.",
+   "story": "story-park-garden",
+   "order": 2,
+   "repeatable": false,
+   "require": {
+    "goodEnergy": 0,
+    "neighborhoodLight": 0,
+    "afterSituation": "pk-02"
+   },
+   "choices": [
+    {
+     "type": "good",
+     "text": "أسقي الورود وأخبر كريم بما فعلت",
+     "quoteKey": "gratitude",
+     "neighborhoodLight": 4,
+     "goodEnergy": 3,
+     "affectedMood": 2
+    },
+    {
+     "type": "ignore",
+     "text": "أقول: هذا عمل البستاني",
+     "quoteKey": "gratitude",
+     "neighborhoodLight": 0,
+     "goodEnergy": 0,
+     "affectedMood": 0
+    },
+    {
+     "type": "wrong",
+     "text": "أقطف الورود الذابلة وأرميها",
+     "quoteKey": "waste",
+     "neighborhoodLight": -5,
+     "goodEnergy": -3,
+     "affectedMood": -3,
+     "repair": {
+      "label": "أعتذر لكريم وأساعده في الزرع من جديد",
+      "light": 7,
+      "goodEnergy": 4,
+      "quoteKey": "repentance"
+     }
+    }
+   ],
+   "neighborhoodName": "الحديقة",
+   "virtueName": "الشكر"
+  },
+  {
+   "id": "pk-06",
+   "neighborhood": "park",
+   "npc": "karim",
+   "virtue": "cooperation",
+   "title": "يوم الزرع",
+   "text": "كريم يجهّز شتلات جديدة ويطلب منك أن تساعده ساعة في الزرع.",
+   "story": "story-park-garden",
+   "order": 3,
+   "repeatable": false,
+   "require": {
+    "goodEnergy": 0,
+    "neighborhoodLight": 0,
+    "afterSituation": "pk-05"
+   },
+   "choices": [
+    {
+     "type": "good",
+     "text": "أبقى وأساعده حتى ننتهي",
+     "quoteKey": "cooperation",
+     "neighborhoodLight": 4,
+     "goodEnergy": 3,
+     "affectedMood": 2
+    },
+    {
+     "type": "ignore",
+     "text": "أقول: عندي موعد، وأمشي",
+     "quoteKey": "cooperation",
+     "neighborhoodLight": 0,
+     "goodEnergy": 0,
+     "affectedMood": 0
+    },
+    {
+     "type": "wrong",
+     "text": "أزرع شتلة واحدة ثم أرمي الأخرى",
+     "quoteKey": "waste",
+     "neighborhoodLight": -5,
+     "goodEnergy": -3,
+     "affectedMood": -3,
+     "repair": {
+      "label": "أعتذر وأزرع ما أفسدت وأكثر",
+      "light": 7,
+      "goodEnergy": 4,
+      "quoteKey": "repentance"
+     }
+    }
+   ],
+   "neighborhoodName": "الحديقة",
+   "virtueName": "التعاون"
+  },
+  {
+   "id": "pk-07",
+   "neighborhood": "park",
+   "npc": "jalal",
+   "virtue": "harm_road",
+   "title": "كرسي مكسور",
+   "text": "مقعد خشبي في الحديقة مكسور وله طرف بارز قد يجرح من يجلس عليه.",
+   "story": "story-park-bench",
+   "order": 2,
+   "repeatable": false,
+   "require": {
+    "goodEnergy": 0,
+    "neighborhoodLight": 0,
+    "afterSituation": "pk-03"
+   },
+   "choices": [
+    {
+     "type": "good",
+     "text": "أضع علامة تحذير وأخبر من يصلحه",
+     "quoteKey": "harm_road",
+     "neighborhoodLight": 4,
+     "goodEnergy": 3,
+     "affectedMood": 2
+    },
+    {
+     "type": "ignore",
+     "text": "أجلس بعيدًا عنه وأتركه",
+     "quoteKey": "harm_road",
+     "neighborhoodLight": 0,
+     "goodEnergy": 0,
+     "affectedMood": 0
+    },
+    {
+     "type": "wrong",
+     "text": "أدفع الطرف البارز أكثر ليصبح أخطر",
+     "quoteKey": "harm_road",
+     "neighborhoodLight": -5,
+     "goodEnergy": -3,
+     "affectedMood": -3,
+     "repair": {
+      "label": "أصلح المقعد أو أطلب من يصلحه",
+      "light": 7,
+      "goodEnergy": 3,
+      "quoteKey": "repentance"
+     }
+    }
+   ],
+   "neighborhoodName": "الحديقة",
+   "virtueName": "إماطة الأذى عن الطريق"
+  },
+  {
+   "id": "pk-08",
+   "neighborhood": "park",
+   "npc": "jalal",
+   "virtue": "elders",
+   "title": "عجوز يتعب",
+   "text": "رجل مسنّ يقف في الحديقة يتنفس بصعوبة ولا يجد مقعدًا قريبًا، والمقاعد كلها بعيدة.",
+   "story": null,
+   "order": null,
+   "repeatable": true,
+   "require": {
+    "goodEnergy": 0,
+    "neighborhoodLight": 0,
+    "afterSituation": null
+   },
+   "choices": [
+    {
+     "type": "good",
+     "text": "أمشي معه ببطء حتى أقرب مقعد",
+     "quoteKey": "elders",
+     "neighborhoodLight": 4,
+     "goodEnergy": 3,
+     "affectedMood": 2
+    },
+    {
+     "type": "ignore",
+     "text": "أدله بيدي وأكمل طريقي",
+     "quoteKey": "elders",
+     "neighborhoodLight": 0,
+     "goodEnergy": 0,
+     "affectedMood": 0
+    },
+    {
+     "type": "wrong",
+     "text": "أجلس على المقعد القريب قبل أن يصل",
+     "quoteKey": "elders",
+     "neighborhoodLight": -5,
+     "goodEnergy": -3,
+     "affectedMood": -3,
+     "repair": {
+      "label": "أقوم له وأعتذر وأجلسه مكاني",
+      "light": 7,
+      "goodEnergy": 4,
+      "quoteKey": "repentance"
+     }
+    }
+   ],
+   "neighborhoodName": "الحديقة",
+   "virtueName": "احترام الكبير"
+  },
+  {
+   "id": "pk-09",
+   "neighborhood": "park",
+   "npc": "rami",
+   "virtue": "mockery",
+   "title": "سخرية من لباس",
+   "text": "رامي يسخر من لباس عامل النظافة في الحديقة ويضحك بصوت عالٍ.",
+   "story": null,
+   "order": null,
+   "repeatable": true,
+   "require": {
+    "goodEnergy": 0,
+    "neighborhoodLight": 0,
+    "afterSituation": null
+   },
+   "choices": [
+    {
+     "type": "good",
+     "text": "أقول له بلطف إن هذا ليس من الأدب",
+     "quoteKey": "humility",
+     "neighborhoodLight": 4,
+     "goodEnergy": 3,
+     "affectedMood": 2
+    },
+    {
+     "type": "ignore",
+     "text": "أسكت وأتظاهر أنني لم أسمع",
+     "quoteKey": "humility",
+     "neighborhoodLight": 0,
+     "goodEnergy": 0,
+     "affectedMood": 0
+    },
+    {
+     "type": "wrong",
+     "text": "أضحك معه وأزيد سخرية",
+     "quoteKey": "mockery",
+     "neighborhoodLight": -5,
+     "goodEnergy": -3,
+     "affectedMood": -3,
+     "repair": {
+      "label": "أعتذر للعامل وأصلح ما قاله رامي",
+      "light": 7,
+      "goodEnergy": 5,
+      "quoteKey": "repentance"
+     }
+    }
+   ],
+   "neighborhoodName": "الحديقة",
+   "virtueName": "ترك السخرية"
+  },
+  {
+   "id": "pk-10",
+   "neighborhood": "park",
+   "npc": "rami",
+   "virtue": "forgiveness",
+   "title": "اعتذار أمام الناس",
+   "text": "رامي يأتي ويعتذر لك أمام الناس عمّا قاله فيك أمس.",
+   "story": null,
+   "order": null,
+   "repeatable": true,
+   "require": {
+    "goodEnergy": 0,
+    "neighborhoodLight": 0,
+    "afterSituation": null
+   },
+   "choices": [
+    {
+     "type": "good",
+     "text": "أقبل اعتذاره وأصافحه",
+     "quoteKey": "forgiveness",
+     "neighborhoodLight": 4,
+     "goodEnergy": 3,
+     "affectedMood": 2
+    },
+    {
+     "type": "ignore",
+     "text": "أقول: لا بأس، وأمشي ببرود",
+     "quoteKey": "forgiveness",
+     "neighborhoodLight": 0,
+     "goodEnergy": 0,
+     "affectedMood": 0
+    },
+    {
+     "type": "wrong",
+     "text": "أعيبه أمام الناس وأرفض اعتذاره",
+     "quoteKey": "forgiveness",
+     "neighborhoodLight": -5,
+     "goodEnergy": -3,
+     "affectedMood": -3,
+     "repair": {
+      "label": "أعتذر منه وأقبل اعتذاره بصدق",
+      "light": 7,
+      "goodEnergy": 4,
+      "quoteKey": "repentance"
+     }
+    }
+   ],
+   "neighborhoodName": "الحديقة",
+   "virtueName": "العفو"
+  },
+  {
+   "id": "sc-01",
+   "neighborhood": "school",
+   "npc": "basel",
+   "virtue": "cheating",
+   "title": "ورقة الغش",
+   "text": "باسل يمدّ إليك ورقة صغيرة فيها أجوبة الاختبار، والأستاذ ينظر إلى السبورة.",
+   "story": "story-school-exam",
+   "order": 1,
+   "repeatable": false,
+   "require": {
+    "goodEnergy": 0,
+    "neighborhoodLight": 0,
+    "afterSituation": null
+   },
+   "choices": [
+    {
+     "type": "good",
+     "text": "أرفض بهدوء وأكمل وحدي",
+     "quoteKey": "cheating",
+     "neighborhoodLight": 4,
+     "goodEnergy": 3,
+     "affectedMood": 2
+    },
+    {
+     "type": "ignore",
+     "text": "أنظر إلى الورقة ولا آخذها",
+     "quoteKey": "cheating",
+     "neighborhoodLight": 0,
+     "goodEnergy": 0,
+     "affectedMood": 0
+    },
+    {
+     "type": "wrong",
+     "text": "أنسخ الأجوبة وأعطيها لغيري",
+     "quoteKey": "cheating",
+     "neighborhoodLight": -5,
+     "goodEnergy": -3,
+     "affectedMood": -3,
+     "repair": {
+      "label": "أعتذر للأستاذ وأعيد الاختبار بصدق",
+      "light": 7,
+      "goodEnergy": 5,
+      "quoteKey": "repentance"
+     }
+    }
+   ],
+   "neighborhoodName": "حي المدرسة",
+   "virtueName": "ترك الغش"
+  },
+  {
+   "id": "sc-02",
+   "neighborhood": "school",
+   "npc": "jana",
+   "virtue": "backbiting",
+   "title": "همس في الطابور",
+   "text": "جنى تبدأ تحكي لك عن عيوب زميلتها في الطابور بصوت منخفض.",
+   "story": "story-school-line",
+   "order": 1,
+   "repeatable": false,
+   "require": {
+    "goodEnergy": 0,
+    "neighborhoodLight": 0,
+    "afterSituation": null
+   },
+   "choices": [
+    {
+     "type": "good",
+     "text": "أقول لها: لن نتكلم في غيابها",
+     "quoteKey": "backbiting",
+     "neighborhoodLight": 4,
+     "goodEnergy": 3,
+     "affectedMood": 2
+    },
+    {
+     "type": "ignore",
+     "text": "أستمع وأهزّ رأسي",
+     "quoteKey": "backbiting",
+     "neighborhoodLight": 0,
+     "goodEnergy": 0,
+     "affectedMood": 0
+    },
+    {
+     "type": "wrong",
+     "text": "أزيد كلامًا وأضحك",
+     "quoteKey": "backbiting",
+     "neighborhoodLight": -5,
+     "goodEnergy": -3,
+     "affectedMood": -3,
+     "repair": {
+      "label": "أعتذر لزميلتي وأصلح ما قلت",
+      "light": 7,
+      "goodEnergy": 4,
+      "quoteKey": "repentance"
+     }
+    }
+   ],
+   "neighborhoodName": "حي المدرسة",
+   "virtueName": "ترك الغيبة والنميمة"
+  },
+  {
+   "id": "sc-03",
+   "neighborhood": "school",
+   "npc": "maher",
+   "virtue": "reconcile",
+   "title": "تلميذ يُضايق آخر",
+   "text": "تلميذ كبير يضايق تلميذًا أصغر في الساحة، والصغير يحاول أن يخفي دموعه.",
+   "story": "story-school-wall",
+   "order": 1,
+   "repeatable": false,
+   "require": {
+    "goodEnergy": 0,
+    "neighborhoodLight": 0,
+    "afterSituation": null
+   },
+   "choices": [
+    {
+     "type": "good",
+     "text": "أتدخل بهدوء وأفصل بينهما وأخبر المعلّم",
+     "quoteKey": "reconcile",
+     "neighborhoodLight": 4,
+     "goodEnergy": 3,
+     "affectedMood": 2
+    },
+    {
+     "type": "ignore",
+     "text": "أبتعد حتى لا أتورط",
+     "quoteKey": "reconcile",
+     "neighborhoodLight": 0,
+     "goodEnergy": 0,
+     "affectedMood": 0
+    },
+    {
+     "type": "wrong",
+     "text": "أضحك وأشجّع الكبير",
+     "quoteKey": "mockery",
+     "neighborhoodLight": -5,
+     "goodEnergy": -3,
+     "affectedMood": -3,
+     "repair": {
+      "label": "أعتذر للصغير وأصلح بينهما",
+      "light": 7,
+      "goodEnergy": 5,
+      "quoteKey": "repentance"
+     }
+    }
+   ],
+   "neighborhoodName": "حي المدرسة",
+   "virtueName": "الإصلاح بين الناس"
+  },
+  {
+   "id": "sc-04",
+   "neighborhood": "school",
+   "npc": "basel",
+   "virtue": "truth",
+   "title": "طلب أن تكذب على الأستاذ",
+   "text": "باسل يطلب منك أن تقول للأستاذ إنه كان معك أمس، وهو لم يكن معك.",
+   "story": "story-school-exam",
+   "order": 2,
+   "repeatable": false,
+   "require": {
+    "goodEnergy": 0,
+    "neighborhoodLight": 0,
+    "afterSituation": "sc-01"
+   },
+   "choices": [
+    {
+     "type": "good",
+     "text": "أرفض وأشجعه على قول الحق بهدوء",
+     "quoteKey": "truth",
+     "neighborhoodLight": 4,
+     "goodEnergy": 3,
+     "affectedMood": 2
+    },
+    {
+     "type": "ignore",
+     "text": "أقول له: لا أستطيع، وأمشي",
+     "quoteKey": "truth",
+     "neighborhoodLight": 0,
+     "goodEnergy": 0,
+     "affectedMood": 0
+    },
+    {
+     "type": "wrong",
+     "text": "أكذب أمام الأستاذ",
+     "quoteKey": "truth",
+     "neighborhoodLight": -5,
+     "goodEnergy": -3,
+     "affectedMood": -3,
+     "repair": {
+      "label": "أعتذر للأستاذ وأصحّح ما قلت",
+      "light": 7,
+      "goodEnergy": 4,
+      "quoteKey": "repentance"
+     }
+    }
+   ],
+   "neighborhoodName": "حي المدرسة",
+   "virtueName": "الصدق"
+  },
+  {
+   "id": "sc-05",
+   "neighborhood": "school",
+   "npc": "rana",
+   "virtue": "apology",
+   "title": "المعلّمة تسأل",
+   "text": "المعلّمة رنا تسأل: من كان يتكلم عن زميلته؟ وقد كنت حاضرًا وشاركت بضحكة.",
+   "story": "story-school-line",
+   "order": 2,
+   "repeatable": false,
+   "require": {
+    "goodEnergy": 0,
+    "neighborhoodLight": 0,
+    "afterSituation": "sc-02"
+   },
+   "choices": [
+    {
+     "type": "good",
+     "text": "أرفع يدي وأعتذر عمّا فعلت",
+     "quoteKey": "apology",
+     "neighborhoodLight": 4,
+     "goodEnergy": 3,
+     "affectedMood": 2
+    },
+    {
+     "type": "ignore",
+     "text": "أنظر إلى الأرض وأسكت",
+     "quoteKey": "apology",
+     "neighborhoodLight": 0,
+     "goodEnergy": 0,
+     "affectedMood": 0
+    },
+    {
+     "type": "wrong",
+     "text": "أنكر وأشير إلى زميل آخر",
+     "quoteKey": "lying",
+     "neighborhoodLight": -5,
+     "goodEnergy": -3,
+     "affectedMood": -3,
+     "repair": {
+      "label": "أعتذر أمام الصف كله وأصحّح اتهامي",
+      "light": 7,
+      "goodEnergy": 5,
+      "quoteKey": "repentance"
+     }
+    }
+   ],
+   "neighborhoodName": "حي المدرسة",
+   "virtueName": "الاعتذار"
+  },
+  {
+   "id": "sc-06",
+   "neighborhood": "school",
+   "npc": "basel",
+   "virtue": "harm_road",
+   "title": "كتابة على الجدار",
+   "text": "أحد التلاميذ يكتب كلامًا على جدار المدرسة بقلم عريض.",
+   "story": "story-school-wall",
+   "order": 2,
+   "repeatable": false,
+   "require": {
+    "goodEnergy": 0,
+    "neighborhoodLight": 0,
+    "afterSituation": "sc-03"
+   },
+   "choices": [
+    {
+     "type": "good",
+     "text": "أطلب منه بلطف أن يتوقف وننظف الجدار",
+     "quoteKey": "harm_road",
+     "neighborhoodLight": 4,
+     "goodEnergy": 3,
+     "affectedMood": 2
+    },
+    {
+     "type": "ignore",
+     "text": "أمرّ وأتجاهله",
+     "quoteKey": "harm_road",
+     "neighborhoodLight": 0,
+     "goodEnergy": 0,
+     "affectedMood": 0
+    },
+    {
+     "type": "wrong",
+     "text": "أكتب معه كلامًا أسوأ",
+     "quoteKey": "harm_road",
+     "neighborhoodLight": -5,
+     "goodEnergy": -3,
+     "affectedMood": -3,
+     "repair": {
+      "label": "أنظف الجدار وأعتذر للحارس",
+      "light": 7,
+      "goodEnergy": 4,
+      "quoteKey": "repentance"
+     }
+    }
+   ],
+   "neighborhoodName": "حي المدرسة",
+   "virtueName": "إماطة الأذى عن الطريق"
+  },
+  {
+   "id": "sc-07",
+   "neighborhood": "school",
+   "npc": "abukhaled",
+   "virtue": "truth",
+   "title": "اتهام ظالم",
+   "text": "الحارس أبو خالد يتهم تلميذًا بريئًا بأنه كسر زجاج النافذة، وأنت تعرف من كسره.",
+   "story": "story-school-wall",
+   "order": 3,
+   "repeatable": false,
+   "require": {
+    "goodEnergy": 0,
+    "neighborhoodLight": 0,
+    "afterSituation": "sc-06"
+   },
+   "choices": [
+    {
+     "type": "good",
+     "text": "أقول الحقّ بهدوء وأحفظ كرامة الجميع",
+     "quoteKey": "truth",
+     "neighborhoodLight": 4,
+     "goodEnergy": 3,
+     "affectedMood": 2
+    },
+    {
+     "type": "ignore",
+     "text": "أسكت وأترك الاتهام يكمل",
+     "quoteKey": "truth",
+     "neighborhoodLight": 0,
+     "goodEnergy": 0,
+     "affectedMood": 0
+    },
+    {
+     "type": "wrong",
+     "text": "أؤكد الاتهام كي لا يُتهم صديقي",
+     "quoteKey": "lying",
+     "neighborhoodLight": -5,
+     "goodEnergy": -3,
+     "affectedMood": -3,
+     "repair": {
+      "label": "أعتذر للتلميذ وأخبر الحارس بالحقيقة",
+      "light": 7,
+      "goodEnergy": 5,
+      "quoteKey": "repentance"
+     }
+    }
+   ],
+   "neighborhoodName": "حي المدرسة",
+   "virtueName": "الصدق"
+  },
+  {
+   "id": "sc-08",
+   "neighborhood": "school",
+   "npc": "jana",
+   "virtue": "cooperation",
+   "title": "كتب على الأرض",
+   "text": "جنى تسقط كتبها في الممر والناس يمرّون فوقها.",
+   "story": null,
+   "order": null,
+   "repeatable": true,
+   "require": {
+    "goodEnergy": 0,
+    "neighborhoodLight": 0,
+    "afterSituation": null
+   },
+   "choices": [
+    {
+     "type": "good",
+     "text": "أنحني وأجمعها معها",
+     "quoteKey": "cooperation",
+     "neighborhoodLight": 4,
+     "goodEnergy": 3,
+     "affectedMood": 2
+    },
+    {
+     "type": "ignore",
+     "text": "أمرّ من جانبها",
+     "quoteKey": "cooperation",
+     "neighborhoodLight": 0,
+     "goodEnergy": 0,
+     "affectedMood": 0
+    },
+    {
+     "type": "wrong",
+     "text": "أدفع كتابًا بقدمي بعيدًا",
+     "quoteKey": "harm_road",
+     "neighborhoodLight": -5,
+     "goodEnergy": -3,
+     "affectedMood": -3,
+     "repair": {
+      "label": "أجمع الكتب وأعتذر لها",
+      "light": 7,
+      "goodEnergy": 3,
+      "quoteKey": "repentance"
+     }
+    }
+   ],
+   "neighborhoodName": "حي المدرسة",
+   "virtueName": "التعاون"
+  },
+  {
+   "id": "sc-09",
+   "neighborhood": "school",
+   "npc": "jana",
+   "virtue": "secrets",
+   "title": "سرّ في الفصل",
+   "text": "جنى تخبرك بسرّها وتطلب منك ألّا تخبر أحدًا، ثم يبدأ آخرون يسألونك عنه.",
+   "story": null,
+   "order": null,
+   "repeatable": true,
+   "require": {
+    "goodEnergy": 0,
+    "neighborhoodLight": 0,
+    "afterSituation": null
+   },
+   "choices": [
+    {
+     "type": "good",
+     "text": "أقول: هذا ليس شأني، وأحفظ السرّ",
+     "quoteKey": "secrets",
+     "neighborhoodLight": 4,
+     "goodEnergy": 3,
+     "affectedMood": 2
+    },
+    {
+     "type": "ignore",
+     "text": "أقول: لا أعرف شيئًا",
+     "quoteKey": "secrets",
+     "neighborhoodLight": 0,
+     "goodEnergy": 0,
+     "affectedMood": 0
+    },
+    {
+     "type": "wrong",
+     "text": "أحكي السرّ كاملًا في الساحة",
+     "quoteKey": "secrets",
+     "neighborhoodLight": -5,
+     "goodEnergy": -3,
+     "affectedMood": -3,
+     "repair": {
+      "label": "أعتذر منها وأصلح ما أشعت",
+      "light": 7,
+      "goodEnergy": 4,
+      "quoteKey": "repentance"
+     }
+    }
+   ],
+   "neighborhoodName": "حي المدرسة",
+   "virtueName": "حفظ الأسرار"
+  },
+  {
+   "id": "sc-10",
+   "neighborhood": "school",
+   "npc": "maher",
+   "virtue": "modesty",
+   "title": "خطأ في الشرح",
+   "text": "الأستاذ ماهر يشرح قاعدة وكتاب يقول غير ما قال، وأنت متأكد.",
+   "story": null,
+   "order": null,
+   "repeatable": true,
+   "require": {
+    "goodEnergy": 0,
+    "neighborhoodLight": 0,
+    "afterSituation": null
+   },
+   "choices": [
+    {
+     "type": "good",
+     "text": "أرفع يدي وأسأله بأدب عن النقطة",
+     "quoteKey": "modesty",
+     "neighborhoodLight": 4,
+     "goodEnergy": 3,
+     "affectedMood": 2
+    },
+    {
+     "type": "ignore",
+     "text": "أسكت وأترك الخطأ يكمل",
+     "quoteKey": "modesty",
+     "neighborhoodLight": 0,
+     "goodEnergy": 0,
+     "affectedMood": 0
+    },
+    {
+     "type": "wrong",
+     "text": "أقاطعه وأقول أمام الصف إنه لا يعرف",
+     "quoteKey": "arrogance",
+     "neighborhoodLight": -5,
+     "goodEnergy": -3,
+     "affectedMood": -3,
+     "repair": {
+      "label": "أعتذر للأستاذ أمام الصف",
+      "light": 7,
+      "goodEnergy": 4,
+      "quoteKey": "repentance"
+     }
+    }
+   ],
+   "neighborhoodName": "حي المدرسة",
+   "virtueName": "الحياء"
+  },
+  {
+   "id": "cr-01",
+   "neighborhood": "care",
+   "npc": "fatima",
+   "virtue": "elders",
+   "title": "الحاجة فاطمة تنتظر",
+   "text": "الحاجة فاطمة تجلس عند الباب منذ ساعة تنتظر من يزورها، ولم يأتِ أحد.",
+   "story": "story-care-visit",
+   "order": 1,
+   "repeatable": false,
+   "require": {
+    "goodEnergy": 0,
+    "neighborhoodLight": 0,
+    "afterSituation": null
+   },
+   "choices": [
+    {
+     "type": "good",
+     "text": "أجلس معها وأستمع إلى حديثها",
+     "quoteKey": "elders",
+     "neighborhoodLight": 4,
+     "goodEnergy": 3,
+     "affectedMood": 2
+    },
+    {
+     "type": "ignore",
+     "text": "أمرّ وأقول: سيمرّ غيري",
+     "quoteKey": "elders",
+     "neighborhoodLight": 0,
+     "goodEnergy": 0,
+     "affectedMood": 0
+    },
+    {
+     "type": "wrong",
+     "text": "أضحك وأقول لها: لا أحد يريد مجيئك",
+     "quoteKey": "kindness",
+     "neighborhoodLight": -5,
+     "goodEnergy": -3,
+     "affectedMood": -3,
+     "repair": {
+      "label": "أعتذر منها وأجلس معها وقتًا أطول",
+      "light": 7,
+      "goodEnergy": 5,
+      "quoteKey": "repentance"
+     }
+    }
+   ],
+   "neighborhoodName": "دار الرعاية",
+   "virtueName": "احترام الكبير"
+  },
+  {
+   "id": "cr-02",
+   "neighborhood": "care",
+   "npc": "anas",
+   "virtue": "promise",
+   "title": "زيارة وعدت بها",
+   "text": "أنس مدير الدار يتذكّر أنك وعدت بزيارة يوم الخميس، وقد جاء الخميس وأنت مشغول.",
+   "story": "story-care-visit",
+   "order": 2,
+   "repeatable": false,
+   "require": {
+    "goodEnergy": 0,
+    "neighborhoodLight": 0,
+    "afterSituation": "cr-01"
+   },
+   "choices": [
+    {
+     "type": "good",
+     "text": "أذهب ولو لنصف ساعة كما وعدت",
+     "quoteKey": "promise",
+     "neighborhoodLight": 4,
+     "goodEnergy": 3,
+     "affectedMood": 2
+    },
+    {
+     "type": "ignore",
+     "text": "أقول: سآتي الأسبوع القادم",
+     "quoteKey": "promise",
+     "neighborhoodLight": 0,
+     "goodEnergy": 0,
+     "affectedMood": 0
+    },
+    {
+     "type": "wrong",
+     "text": "أقول إنني أتيت أمس ولم أجد أحدًا",
+     "quoteKey": "promise",
+     "neighborhoodLight": -5,
+     "goodEnergy": -3,
+     "affectedMood": -3,
+     "repair": {
+      "label": "أعتذر وأذهب اليوم وأصلح وعدي",
+      "light": 7,
+      "goodEnergy": 4,
+      "quoteKey": "repentance"
+     }
+    }
+   ],
+   "neighborhoodName": "دار الرعاية",
+   "virtueName": "الوفاء بالوعد"
+  },
+  {
+   "id": "cr-03",
+   "neighborhood": "care",
+   "npc": "samar",
+   "virtue": "gratitude",
+   "title": "شاي بارد",
+   "text": "الممرضة سمر تعمل منذ الصباح وتقدّم لك شايًا باردًا لأنها نسيت نفسها.",
+   "story": "story-care-nurse",
+   "order": 1,
+   "repeatable": false,
+   "require": {
+    "goodEnergy": 0,
+    "neighborhoodLight": 0,
+    "afterSituation": null
+   },
+   "choices": [
+    {
+     "type": "good",
+     "text": "أشكرها وأسألها إن كانت تحتاج استراحة",
+     "quoteKey": "gratitude",
+     "neighborhoodLight": 4,
+     "goodEnergy": 3,
+     "affectedMood": 2
+    },
+    {
+     "type": "ignore",
+     "text": "آخذ الشاي بلا كلمة",
+     "quoteKey": "gratitude",
+     "neighborhoodLight": 0,
+     "goodEnergy": 0,
+     "affectedMood": 0
+    },
+    {
+     "type": "wrong",
+     "text": "أرمي الشاي وأقول إنه بارد",
+     "quoteKey": "waste",
+     "neighborhoodLight": -5,
+     "goodEnergy": -3,
+     "affectedMood": -3,
+     "repair": {
+      "label": "أعتذر منها وأحضر لها شايًا ساخنًا",
+      "light": 7,
+      "goodEnergy": 4,
+      "quoteKey": "repentance"
+     }
+    }
+   ],
+   "neighborhoodName": "دار الرعاية",
+   "virtueName": "الشكر"
+  },
+  {
+   "id": "cr-04",
+   "neighborhood": "care",
+   "npc": "fatima",
+   "virtue": "reconcile",
+   "title": "سؤال عن الابن",
+   "text": "فاطمة تسألك: هل تعرف ابني؟ لم يزرني منذ شهور، وأنا لا أريد أن أشتكي.",
+   "story": "story-care-visit",
+   "order": 3,
+   "repeatable": false,
+   "require": {
+    "goodEnergy": 0,
+    "neighborhoodLight": 0,
+    "afterSituation": "cr-02"
+   },
+   "choices": [
+    {
+     "type": "good",
+     "text": "أسمعها وأعرض أن أوصل رسالة لطيفة لابنها",
+     "quoteKey": "reconcile",
+     "neighborhoodLight": 4,
+     "goodEnergy": 3,
+     "affectedMood": 2
+    },
+    {
+     "type": "ignore",
+     "text": "أقول: لا أعرفه، وأغيّر الموضوع",
+     "quoteKey": "reconcile",
+     "neighborhoodLight": 0,
+     "goodEnergy": 0,
+     "affectedMood": 0
+    },
+    {
+     "type": "wrong",
+     "text": "أقول لها إن ابنها لا يحبها",
+     "quoteKey": "kindness",
+     "neighborhoodLight": -5,
+     "goodEnergy": -3,
+     "affectedMood": -3,
+     "repair": {
+      "label": "أعتذر منها وأوصل رسالتها لابنها",
+      "light": 7,
+      "goodEnergy": 5,
+      "quoteKey": "repentance"
+     }
+    }
+   ],
+   "neighborhoodName": "دار الرعاية",
+   "virtueName": "الإصلاح بين الناس"
+  },
+  {
+   "id": "cr-05",
+   "neighborhood": "care",
+   "npc": "samar",
+   "virtue": "secrets",
+   "title": "خطأ صغير",
+   "text": "سمر أعطت مريضًا دواءً في وقت خاطئ وتطلب منك ألّا تخبر أحدًا لأنها ستخبر المدير بنفسها.",
+   "story": "story-care-nurse",
+   "order": 2,
+   "repeatable": false,
+   "require": {
+    "goodEnergy": 0,
+    "neighborhoodLight": 0,
+    "afterSituation": "cr-03"
+   },
+   "choices": [
+    {
+     "type": "good",
+     "text": "أشجعها على إخبار المدير بنفسها وأحفظ الأمر",
+     "quoteKey": "secrets",
+     "neighborhoodLight": 4,
+     "goodEnergy": 3,
+     "affectedMood": 2
+    },
+    {
+     "type": "ignore",
+     "text": "أقول: ليس شأني، وأمشي",
+     "quoteKey": "secrets",
+     "neighborhoodLight": 0,
+     "goodEnergy": 0,
+     "affectedMood": 0
+    },
+    {
+     "type": "wrong",
+     "text": "أخبر كل المتطوعين بما حدث",
+     "quoteKey": "secrets",
+     "neighborhoodLight": -5,
+     "goodEnergy": -3,
+     "affectedMood": -3,
+     "repair": {
+      "label": "أعتذر لها وأشجعها على تصحيح الأمر",
+      "light": 7,
+      "goodEnergy": 4,
+      "quoteKey": "repentance"
+     }
+    }
+   ],
+   "neighborhoodName": "دار الرعاية",
+   "virtueName": "حفظ الأسرار"
+  },
+  {
+   "id": "cr-06",
+   "neighborhood": "care",
+   "npc": "salim_old",
+   "virtue": "patience",
+   "title": "قصة تتكرر",
+   "text": "العمّ سالم يحكي لك القصة نفسها للمرة العاشرة، وقد سمعتها من قبل.",
+   "story": "story-care-story",
+   "order": 1,
+   "repeatable": false,
+   "require": {
+    "goodEnergy": 0,
+    "neighborhoodLight": 0,
+    "afterSituation": null
+   },
+   "choices": [
+    {
+     "type": "good",
+     "text": "أستمع كأنها المرة الأولى",
+     "quoteKey": "patience",
+     "neighborhoodLight": 4,
+     "goodEnergy": 3,
+     "affectedMood": 2
+    },
+    {
+     "type": "ignore",
+     "text": "أقول: سمعتها من قبل، وأمشي",
+     "quoteKey": "patience",
+     "neighborhoodLight": 0,
+     "goodEnergy": 0,
+     "affectedMood": 0
+    },
+    {
+     "type": "wrong",
+     "text": "أقاطعه وأقول إنه يكرر كلامه دائمًا",
+     "quoteKey": "elders",
+     "neighborhoodLight": -5,
+     "goodEnergy": -3,
+     "affectedMood": -3,
+     "repair": {
+      "label": "أعتذر منه وأستمع له حتى ينتهي",
+      "light": 7,
+      "goodEnergy": 4,
+      "quoteKey": "repentance"
+     }
+    }
+   ],
+   "neighborhoodName": "دار الرعاية",
+   "virtueName": "الصبر"
+  },
+  {
+   "id": "cr-07",
+   "neighborhood": "care",
+   "npc": "salim_old",
+   "virtue": "mercy",
+   "title": "دمعة عند الحديث",
+   "text": "سالم يبكي وهو يتذكر أولاده ويسألك أن تدعو له.",
+   "story": "story-care-story",
+   "order": 2,
+   "repeatable": false,
+   "require": {
+    "goodEnergy": 0,
+    "neighborhoodLight": 0,
+    "afterSituation": "cr-06"
+   },
+   "choices": [
+    {
+     "type": "good",
+     "text": "أدعو له وأمسك بيده",
+     "quoteKey": "mercy",
+     "neighborhoodLight": 4,
+     "goodEnergy": 3,
+     "affectedMood": 2
+    },
+    {
+     "type": "ignore",
+     "text": "أقول: إن شاء الله، وأنظر إلى هاتفي",
+     "quoteKey": "mercy",
+     "neighborhoodLight": 0,
+     "goodEnergy": 0,
+     "affectedMood": 0
+    },
+    {
+     "type": "wrong",
+     "text": "أضحك وأقول: لماذا تبكي؟",
+     "quoteKey": "mercy",
+     "neighborhoodLight": -5,
+     "goodEnergy": -3,
+     "affectedMood": -3,
+     "repair": {
+      "label": "أعتذر منه وأجلس معه وأدعو له",
+      "light": 7,
+      "goodEnergy": 5,
+      "quoteKey": "repentance"
+     }
+    }
+   ],
+   "neighborhoodName": "دار الرعاية",
+   "virtueName": "الرحمة"
+  },
+  {
+   "id": "cr-08",
+   "neighborhood": "care",
+   "npc": "bilal",
+   "virtue": "cooperation",
+   "title": "كرسي متحرك في الممر",
+   "text": "مقيم يحتاج من يدفع كرسيه المتحرك إلى غرفته، والممر ضيق والمتطوعون مشغولون.",
+   "story": null,
+   "order": null,
+   "repeatable": true,
+   "require": {
+    "goodEnergy": 0,
+    "neighborhoodLight": 0,
+    "afterSituation": null
+   },
+   "choices": [
+    {
+     "type": "good",
+     "text": "أدفع الكرسي ببطء وأسأله إن كان مرتاحًا",
+     "quoteKey": "cooperation",
+     "neighborhoodLight": 4,
+     "goodEnergy": 3,
+     "affectedMood": 2
+    },
+    {
+     "type": "ignore",
+     "text": "أقول: سأخبر الممرضة، وأمشي",
+     "quoteKey": "cooperation",
+     "neighborhoodLight": 0,
+     "goodEnergy": 0,
+     "affectedMood": 0
+    },
+    {
+     "type": "wrong",
+     "text": "أدفعه بسرعة وأتركه في منتصف الممر",
+     "quoteKey": "harm_road",
+     "neighborhoodLight": -5,
+     "goodEnergy": -3,
+     "affectedMood": -3,
+     "repair": {
+      "label": "أعيده إلى غرفته وأعتذر له",
+      "light": 7,
+      "goodEnergy": 4,
+      "quoteKey": "repentance"
+     }
+    }
+   ],
+   "neighborhoodName": "دار الرعاية",
+   "virtueName": "التعاون"
+  },
+  {
+   "id": "cr-09",
+   "neighborhood": "care",
+   "npc": "bilal",
+   "virtue": "charity",
+   "title": "توزيع الطعام",
+   "text": "بلال المتطوع يوزّع الطعام على المقيمين ويحتاج يدًا إضافية قبل أن يبرد.",
+   "story": null,
+   "order": null,
+   "repeatable": true,
+   "require": {
+    "goodEnergy": 0,
+    "neighborhoodLight": 0,
+    "afterSituation": null
+   },
+   "choices": [
+    {
+     "type": "good",
+     "text": "أساعده حتى ينتهي التوزيع",
+     "quoteKey": "charity",
+     "neighborhoodLight": 4,
+     "goodEnergy": 3,
+     "affectedMood": 2
+    },
+    {
+     "type": "ignore",
+     "text": "أقول: أنا زائر فقط",
+     "quoteKey": "charity",
+     "neighborhoodLight": 0,
+     "goodEnergy": 0,
+     "affectedMood": 0
+    },
+    {
+     "type": "wrong",
+     "text": "آخذ حصة لنفسي وأمشي",
+     "quoteKey": "trust",
+     "neighborhoodLight": -5,
+     "goodEnergy": -3,
+     "affectedMood": -3,
+     "repair": {
+      "label": "أعيد الحصة وأساعد في التوزيع",
+      "light": 7,
+      "goodEnergy": 4,
+      "quoteKey": "repentance"
+     }
+    }
+   ],
+   "neighborhoodName": "دار الرعاية",
+   "virtueName": "الصدقة"
+  },
+  {
+   "id": "cr-10",
+   "neighborhood": "care",
+   "npc": "anas",
+   "virtue": "guest",
+   "title": "زائر لا يعرف الأدب",
+   "text": "زائر جديد يدخل دار الرعاية ويجلس في مكان المقيمين بصوت عالٍ، ولا يعرف النظام.",
+   "story": null,
+   "order": null,
+   "repeatable": true,
+   "require": {
+    "goodEnergy": 0,
+    "neighborhoodLight": 0,
+    "afterSituation": null
+   },
+   "choices": [
+    {
+     "type": "good",
+     "text": "أشرح له بهدوء كيف يحترم المكان",
+     "quoteKey": "guest",
+     "neighborhoodLight": 4,
+     "goodEnergy": 3,
+     "affectedMood": 2
+    },
+    {
+     "type": "ignore",
+     "text": "أتركه يفعل ما يريد",
+     "quoteKey": "guest",
+     "neighborhoodLight": 0,
+     "goodEnergy": 0,
+     "affectedMood": 0
+    },
+    {
+     "type": "wrong",
+     "text": "أطرده أمام الجميع",
+     "quoteKey": "kindness",
+     "neighborhoodLight": -5,
+     "goodEnergy": -3,
+     "affectedMood": -3,
+     "repair": {
+      "label": "أعتذر له وللمقيمين وأعلّمه الأدب بلطف",
+      "light": 7,
+      "goodEnergy": 4,
+      "quoteKey": "repentance"
+     }
+    }
+   ],
+   "neighborhoodName": "دار الرعاية",
+   "virtueName": "إكرام الضيف"
+  }
+ ],
+ "stories": [
+  {
+   "id": "story-care-nurse",
+   "neighborhood": "care",
+   "steps": [
+    "cr-03",
+    "cr-05"
+   ],
+   "title": "شاي بارد",
+   "stepCount": 2
+  },
+  {
+   "id": "story-care-story",
+   "neighborhood": "care",
+   "steps": [
+    "cr-06",
+    "cr-07"
+   ],
+   "title": "قصة تتكرر",
+   "stepCount": 2
+  },
+  {
+   "id": "story-care-visit",
+   "neighborhood": "care",
+   "steps": [
+    "cr-01",
+    "cr-02",
+    "cr-04"
+   ],
+   "title": "الحاجة فاطمة تنتظر",
+   "stepCount": 3
+  },
+  {
+   "id": "story-home-feud",
+   "neighborhood": "residential",
+   "steps": [
+    "rs-03",
+    "rs-04"
+   ],
+   "title": "خصام بين جارين",
+   "stepCount": 2
+  },
+  {
+   "id": "story-home-mother",
+   "neighborhood": "residential",
+   "steps": [
+    "rs-01",
+    "rs-06"
+   ],
+   "title": "أمّ تنادي من الشرفة",
+   "stepCount": 2
+  },
+  {
+   "id": "story-home-neighbor",
+   "neighborhood": "residential",
+   "steps": [
+    "rs-02",
+    "rs-05"
+   ],
+   "title": "جار يشتكي من صوت",
+   "stepCount": 2
+  },
+  {
+   "id": "story-home-secret",
+   "neighborhood": "residential",
+   "steps": [
+    "rs-07",
+    "rs-08"
+   ],
+   "title": "جارة تحتاج مساعدة",
+   "stepCount": 2
+  },
+  {
+   "id": "story-market-promise",
+   "neighborhood": "market",
+   "steps": [
+    "mk-02",
+    "mk-05"
+   ],
+   "title": "الوعد المتأخر",
+   "stepCount": 2
+  },
+  {
+   "id": "story-market-sidewalk",
+   "neighborhood": "market",
+   "steps": [
+    "mk-03",
+    "mk-04"
+   ],
+   "title": "صندوق في وسط الرصيف",
+   "stepCount": 2
+  },
+  {
+   "id": "story-market-talk",
+   "neighborhood": "market",
+   "steps": [
+    "mk-06",
+    "mk-07"
+   ],
+   "title": "كلام في السوق",
+   "stepCount": 2
+  },
+  {
+   "id": "story-mosque-shaykh",
+   "neighborhood": "mosque",
+   "steps": [
+    "mq-02",
+    "mq-06"
+   ],
+   "title": "الشيخ والأكياس",
+   "stepCount": 2
+  },
+  {
+   "id": "story-mosque-wallet",
+   "neighborhood": "mosque",
+   "steps": [
+    "mq-01",
+    "mq-05"
+   ],
+   "title": "محفظة عند باب المسجد",
+   "stepCount": 2
+  },
+  {
+   "id": "story-mosque-whisper",
+   "neighborhood": "mosque",
+   "steps": [
+    "mq-07",
+    "mq-08"
+   ],
+   "title": "همس في الساحة",
+   "stepCount": 2
+  },
+  {
+   "id": "story-park-bench",
+   "neighborhood": "park",
+   "steps": [
+    "pk-03",
+    "pk-07"
+   ],
+   "title": "مقعد الشطرنج",
+   "stepCount": 2
+  },
+  {
+   "id": "story-park-cat",
+   "neighborhood": "park",
+   "steps": [
+    "pk-01",
+    "pk-04"
+   ],
+   "title": "قطة عطشانة",
+   "stepCount": 2
+  },
+  {
+   "id": "story-park-garden",
+   "neighborhood": "park",
+   "steps": [
+    "pk-02",
+    "pk-05",
+    "pk-06"
+   ],
+   "title": "طفل يبكي عن كرته",
+   "stepCount": 3
+  },
+  {
+   "id": "story-school-exam",
+   "neighborhood": "school",
+   "steps": [
+    "sc-01",
+    "sc-04"
+   ],
+   "title": "ورقة الغش",
+   "stepCount": 2
+  },
+  {
+   "id": "story-school-line",
+   "neighborhood": "school",
+   "steps": [
+    "sc-02",
+    "sc-05"
+   ],
+   "title": "همس في الطابور",
+   "stepCount": 2
+  },
+  {
+   "id": "story-school-wall",
+   "neighborhood": "school",
+   "steps": [
+    "sc-03",
+    "sc-06",
+    "sc-07"
+   ],
+   "title": "تلميذ يُضايق آخر",
+   "stepCount": 3
+  }
+ ]
+}

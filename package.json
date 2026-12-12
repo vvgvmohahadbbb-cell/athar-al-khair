@@ -1,0 +1,29 @@
+{
+  "name": "athar-al-khair",
+  "private": true,
+  "version": "1.0.0",
+  "description": "أثر الخير - لعبة قرارات ثلاثية الأبعاد بأسلوب المكعبات في مدينة مفتوحة",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "validate": "node tools/validate-data.mjs",
+    "test": "node tools/test-logic.mjs",
+    "check": "npm run validate && npm run test",
+    "android:add": "cap add android",
+    "android:sync": "npm run build && cap sync android",
+    "android:open": "cap open android",
+    "android:patch": "node tools/patch-android.mjs"
+  },
+  "dependencies": {
+    "three": "^0.169.0"
+  },
+  "devDependencies": {
+    "@capacitor/android": "^6.1.2",
+    "@capacitor/cli": "^6.1.2",
+    "@capacitor/core": "^6.1.2",
+    "playwright": "^1.47.2",
+    "vite": "^5.4.8"
+  }
+}

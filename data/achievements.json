@@ -1,0 +1,308 @@
+{
+ "meta": {
+  "version": 1,
+  "note": "إنجازات اللعبة"
+ },
+ "achievements": [
+  {
+   "id": "a-first",
+   "title": "الخطوة الأولى",
+   "description": "أكملت أول موقف في المدينة",
+   "icon": "footsteps",
+   "condition": {
+    "type": "choices",
+    "value": 1
+   }
+  },
+  {
+   "id": "a-good10",
+   "title": "عشرة أبواب",
+   "description": "اخترت الخير عشرة مرات",
+   "icon": "door",
+   "condition": {
+    "type": "goodChoices",
+    "value": 10
+   }
+  },
+  {
+   "id": "a-good50",
+   "title": "خمسون بابًا",
+   "description": "اخترت الخير خمسين مرة",
+   "icon": "doors",
+   "condition": {
+    "type": "goodChoices",
+    "value": 50
+   }
+  },
+  {
+   "id": "a-good150",
+   "title": "يد لا تتعب",
+   "description": "اخترت الخير مئة وخمسين مرة",
+   "icon": "hands",
+   "condition": {
+    "type": "goodChoices",
+    "value": 150
+   }
+  },
+  {
+   "id": "a-chain3",
+   "title": "أثر يمتد",
+   "description": "سلسلة أثر وصلت إلى ثلاث حلقات",
+   "icon": "ripple",
+   "condition": {
+    "type": "chainLength",
+    "value": 3
+   }
+  },
+  {
+   "id": "a-chain5",
+   "title": "أثر بعيد",
+   "description": "سلسلة أثر وصلت إلى خمس حلقات",
+   "icon": "waves",
+   "condition": {
+    "type": "chainLength",
+    "value": 5
+   }
+  },
+  {
+   "id": "a-chain8",
+   "title": "أثر في الحي كله",
+   "description": "سلسلة أثر وصلت إلى ثماني حلقات",
+   "icon": "web",
+   "condition": {
+    "type": "chainLength",
+    "value": 8
+   }
+  },
+  {
+   "id": "a-repair1",
+   "title": "رجوع",
+   "description": "أصلحت خطأً واحدًا بمبادرة منك",
+   "icon": "return",
+   "condition": {
+    "type": "repairs",
+    "value": 1
+   }
+  },
+  {
+   "id": "a-repair10",
+   "title": "عشرة رجوع",
+   "description": "أصلحت عشرة أخطاء",
+   "icon": "heart",
+   "condition": {
+    "type": "repairs",
+    "value": 10
+   }
+  },
+  {
+   "id": "a-light25",
+   "title": "أول ضوء",
+   "description": "رفعت نور حي إلى 25",
+   "icon": "lamp",
+   "condition": {
+    "type": "neighborhoodLight",
+    "value": 25
+   }
+  },
+  {
+   "id": "a-light50",
+   "title": "نصف الطريق",
+   "description": "رفعت نور حي إلى 50",
+   "icon": "sun",
+   "condition": {
+    "type": "neighborhoodLight",
+    "value": 50
+   }
+  },
+  {
+   "id": "a-light75",
+   "title": "حيّ ينبض",
+   "description": "رفعت نور حي إلى 75",
+   "icon": "glow",
+   "condition": {
+    "type": "neighborhoodLight",
+    "value": 75
+   }
+  },
+  {
+   "id": "a-light100",
+   "title": "حيّ مكتمل",
+   "description": "رفعت نور حي إلى 100",
+   "icon": "star",
+   "condition": {
+    "type": "neighborhoodLight",
+    "value": 100
+   }
+  },
+  {
+   "id": "a-all50",
+   "title": "مدينة تتنفس",
+   "description": "كل الأحياء فوق 50 نور",
+   "icon": "city",
+   "condition": {
+    "type": "allNeighborhoodsLight",
+    "value": 50
+   }
+  },
+  {
+   "id": "a-all100",
+   "title": "مدينة كاملة النور",
+   "description": "كل الأحياء بلغت 100 نور",
+   "icon": "crown",
+   "condition": {
+    "type": "allNeighborhoodsLight",
+    "value": 100
+   }
+  },
+  {
+   "id": "a-energy50",
+   "title": "طاقة خير 50",
+   "description": "وصلت طاقة الخير إلى 50",
+   "icon": "battery",
+   "condition": {
+    "type": "energy",
+    "value": 50
+   }
+  },
+  {
+   "id": "a-energy150",
+   "title": "طاقة خير 150",
+   "description": "وصلت طاقة الخير إلى 150",
+   "icon": "bolt",
+   "condition": {
+    "type": "energy",
+    "value": 150
+   }
+  },
+  {
+   "id": "a-energy300",
+   "title": "طاقة خير 300",
+   "description": "وصلت طاقة الخير إلى 300",
+   "icon": "flame",
+   "condition": {
+    "type": "energy",
+    "value": 300
+   }
+  },
+  {
+   "id": "a-streak3",
+   "title": "ثلاثة أيام",
+   "description": "ثلاثة أيام متتابعة بخير واحد",
+   "icon": "calendar",
+   "condition": {
+    "type": "streak",
+    "value": 3
+   }
+  },
+  {
+   "id": "a-streak7",
+   "title": "أسبوع كامل",
+   "description": "سبعة أيام متتابعة",
+   "icon": "calendar-week",
+   "condition": {
+    "type": "streak",
+    "value": 7
+   }
+  },
+  {
+   "id": "a-streak30",
+   "title": "شهر من الخير",
+   "description": "ثلاثون يومًا متتابعة",
+   "icon": "calendar-month",
+   "condition": {
+    "type": "streak",
+    "value": 30
+   }
+  },
+  {
+   "id": "a-proj1",
+   "title": "مشروع أول",
+   "description": "أكملت أول مشروع حي",
+   "icon": "build",
+   "condition": {
+    "type": "projects",
+    "value": 1
+   }
+  },
+  {
+   "id": "a-proj5",
+   "title": "خمسة مشاريع",
+   "description": "أكملت خمسة مشاريع",
+   "icon": "city-build",
+   "condition": {
+    "type": "projects",
+    "value": 5
+   }
+  },
+  {
+   "id": "a-proj10",
+   "title": "عشرة مشاريع",
+   "description": "أكملت كل مشاريع الأحياء",
+   "icon": "skyline",
+   "condition": {
+    "type": "projects",
+    "value": 10
+   }
+  },
+  {
+   "id": "a-stories6",
+   "title": "راوي الحكايات",
+   "description": "أتممت ست قصص متسلسلة",
+   "icon": "book",
+   "condition": {
+    "type": "stories",
+    "value": 6
+   }
+  },
+  {
+   "id": "a-stories12",
+   "title": "حكايات المدينة",
+   "description": "أتممت اثنتي عشرة قصة متسلسلة",
+   "icon": "books",
+   "condition": {
+    "type": "stories",
+    "value": 12
+   }
+  },
+  {
+   "id": "a-explore",
+   "title": "متجوّل",
+   "description": "زرت كل حي في المدينة",
+   "icon": "map",
+   "condition": {
+    "type": "neighborhoodsVisited",
+    "value": 6
+   }
+  },
+  {
+   "id": "a-cityview",
+   "title": "من فوق",
+   "description": "فتحت شاشة شوف المدينة",
+   "icon": "eye",
+   "condition": {
+    "type": "cityView",
+    "value": 1
+   }
+  },
+  {
+   "id": "a-quotes",
+   "title": "قارئ الحِكم",
+   "description": "قرأت ثلاثين عبارة توجيهية",
+   "icon": "quote",
+   "condition": {
+    "type": "quotesRead",
+    "value": 30
+   }
+  },
+  {
+   "id": "a-week1",
+   "title": "حصيلة أسبوع",
+   "description": "رأيت أول حصيلة أسبوعية",
+   "icon": "chart",
+   "condition": {
+    "type": "weeklySummary",
+    "value": 1
+   }
+  }
+ ]
+}

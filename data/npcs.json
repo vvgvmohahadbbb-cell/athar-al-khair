@@ -1,0 +1,1768 @@
+{
+ "meta": {
+  "count": 32,
+  "note": "شخصيات المدينة: لكل شخصية علاقات وروتين يومي بنقاط تنقل"
+ },
+ "npcs": [
+  {
+   "id": "abdulrahman",
+   "name": "عبد الرحمن الحلبي",
+   "age": 58,
+   "job": "إمام المسجد",
+   "neighborhood": "mosque",
+   "role": "elder",
+   "appearance": {
+    "cloth": "#e8e2d2",
+    "accent": "#3f6f5f",
+    "hair": "#d8d8d8",
+    "scarf": false,
+    "skin": 2,
+    "height": 1.0
+   },
+   "routine": [
+    {
+     "from": 7,
+     "to": 11,
+     "waypoint": "mosque_court"
+    },
+    {
+     "from": 11,
+     "to": 15,
+     "waypoint": "mosque_gate"
+    },
+    {
+     "from": 15,
+     "to": 19,
+     "waypoint": "mosque_court"
+    },
+    {
+     "from": 19,
+     "to": 7,
+     "waypoint": "mosque_plaza"
+    }
+   ],
+   "relationships": [
+    {
+     "id": "salim",
+     "type": "جار"
+    },
+    {
+     "id": "amina",
+     "type": "زميل"
+    },
+    {
+     "id": "yusuf",
+     "type": "صديق"
+    },
+    {
+     "id": "khadija",
+     "type": "جار"
+    },
+    {
+     "id": "karim",
+     "type": "جار"
+    }
+   ],
+   "greeting": "السلام عليكم"
+  },
+  {
+   "id": "amina",
+   "name": "أمينة الخطيب",
+   "age": 45,
+   "job": "معلمة تحفيظ",
+   "neighborhood": "mosque",
+   "role": "adult",
+   "appearance": {
+    "cloth": "#c9a7c7",
+    "accent": "#5d4a6b",
+    "hair": "#3b2f2a",
+    "scarf": true,
+    "skin": 1,
+    "height": 1.0
+   },
+   "routine": [
+    {
+     "from": 7,
+     "to": 12,
+     "waypoint": "mosque_gate"
+    },
+    {
+     "from": 12,
+     "to": 16,
+     "waypoint": "mosque_court"
+    },
+    {
+     "from": 16,
+     "to": 20,
+     "waypoint": "mosque_side"
+    },
+    {
+     "from": 20,
+     "to": 7,
+     "waypoint": "mosque_plaza"
+    }
+   ],
+   "relationships": [
+    {
+     "id": "abdulrahman",
+     "type": "زميل"
+    },
+    {
+     "id": "khadija",
+     "type": "قريبة"
+    },
+    {
+     "id": "rana",
+     "type": "صديقة"
+    }
+   ],
+   "greeting": "السلام عليكم"
+  },
+  {
+   "id": "salim",
+   "name": "سليم النجار",
+   "age": 63,
+   "job": "مؤذن ومتقاعد",
+   "neighborhood": "mosque",
+   "role": "elder",
+   "appearance": {
+    "cloth": "#d9d2c2",
+    "accent": "#6b6152",
+    "hair": "#cfcfcf",
+    "scarf": false,
+    "skin": 2,
+    "height": 1.0
+   },
+   "routine": [
+    {
+     "from": 7,
+     "to": 11,
+     "waypoint": "mosque_court"
+    },
+    {
+     "from": 11,
+     "to": 15,
+     "waypoint": "mosque_gate"
+    },
+    {
+     "from": 15,
+     "to": 19,
+     "waypoint": "mosque_court"
+    },
+    {
+     "from": 19,
+     "to": 7,
+     "waypoint": "mosque_plaza"
+    }
+   ],
+   "relationships": [
+    {
+     "id": "abdulrahman",
+     "type": "جار"
+    },
+    {
+     "id": "yusuf",
+     "type": "جار"
+    },
+    {
+     "id": "abusaad",
+     "type": "صديق"
+    },
+    {
+     "id": "jalal",
+     "type": "صديق"
+    }
+   ],
+   "greeting": "السلام عليكم"
+  },
+  {
+   "id": "yusuf",
+   "name": "يوسف الشامي",
+   "age": 22,
+   "job": "طالب جامعي",
+   "neighborhood": "mosque",
+   "role": "youth",
+   "appearance": {
+    "cloth": "#8fb4d6",
+    "accent": "#2f4a63",
+    "hair": "#221a16",
+    "scarf": false,
+    "skin": 1,
+    "height": 1.0
+   },
+   "routine": [
+    {
+     "from": 7,
+     "to": 13,
+     "waypoint": "mosque_court"
+    },
+    {
+     "from": 13,
+     "to": 18,
+     "waypoint": "mosque_gate"
+    },
+    {
+     "from": 18,
+     "to": 22,
+     "waypoint": "mosque_side"
+    },
+    {
+     "from": 22,
+     "to": 7,
+     "waypoint": "mosque_plaza"
+    }
+   ],
+   "relationships": [
+    {
+     "id": "abdulrahman",
+     "type": "صديق"
+    },
+    {
+     "id": "salim",
+     "type": "جار"
+    },
+    {
+     "id": "fadi",
+     "type": "صديق"
+    },
+    {
+     "id": "noor",
+     "type": "زميل"
+    }
+   ],
+   "greeting": "السلام عليكم"
+  },
+  {
+   "id": "khadija",
+   "name": "خديجة العلي",
+   "age": 70,
+   "job": "جدة كبيرة",
+   "neighborhood": "mosque",
+   "role": "elder",
+   "appearance": {
+    "cloth": "#b9a7c9",
+    "accent": "#4a3a55",
+    "hair": "#dedede",
+    "scarf": true,
+    "skin": 2,
+    "height": 1.0
+   },
+   "routine": [
+    {
+     "from": 7,
+     "to": 11,
+     "waypoint": "mosque_court"
+    },
+    {
+     "from": 11,
+     "to": 15,
+     "waypoint": "mosque_gate"
+    },
+    {
+     "from": 15,
+     "to": 19,
+     "waypoint": "mosque_court"
+    },
+    {
+     "from": 19,
+     "to": 7,
+     "waypoint": "mosque_plaza"
+    }
+   ],
+   "relationships": [
+    {
+     "id": "abdulrahman",
+     "type": "جار"
+    },
+    {
+     "id": "amina",
+     "type": "قريبة"
+    },
+    {
+     "id": "maryam",
+     "type": "قريبة"
+    },
+    {
+     "id": "fatima",
+     "type": "صديقة"
+    }
+   ],
+   "greeting": "السلام عليكم"
+  },
+  {
+   "id": "abusaad",
+   "name": "أبو سعيد البقال",
+   "age": 50,
+   "job": "صاحب بقالة",
+   "neighborhood": "market",
+   "role": "adult",
+   "appearance": {
+    "cloth": "#d9c48f",
+    "accent": "#7a6234",
+    "hair": "#2b2320",
+    "scarf": false,
+    "skin": 2,
+    "height": 1.0
+   },
+   "routine": [
+    {
+     "from": 7,
+     "to": 12,
+     "waypoint": "market_stalls"
+    },
+    {
+     "from": 12,
+     "to": 16,
+     "waypoint": "market_center"
+    },
+    {
+     "from": 16,
+     "to": 20,
+     "waypoint": "market_arcade"
+    },
+    {
+     "from": 20,
+     "to": 7,
+     "waypoint": "market_exit"
+    }
+   ],
+   "relationships": [
+    {
+     "id": "salim",
+     "type": "صديق"
+    },
+    {
+     "id": "nadia",
+     "type": "جار"
+    },
+    {
+     "id": "samir",
+     "type": "جار"
+    },
+    {
+     "id": "husam",
+     "type": "زميل"
+    }
+   ],
+   "greeting": "السلام عليكم"
+  },
+  {
+   "id": "nadia",
+   "name": "نادية الحمصي",
+   "age": 34,
+   "job": "بائعة خضار",
+   "neighborhood": "market",
+   "role": "adult",
+   "appearance": {
+    "cloth": "#a8c98f",
+    "accent": "#3f5b31",
+    "hair": "#2f2320",
+    "scarf": true,
+    "skin": 1,
+    "height": 1.0
+   },
+   "routine": [
+    {
+     "from": 7,
+     "to": 12,
+     "waypoint": "market_stalls"
+    },
+    {
+     "from": 12,
+     "to": 16,
+     "waypoint": "market_center"
+    },
+    {
+     "from": 16,
+     "to": 20,
+     "waypoint": "market_arcade"
+    },
+    {
+     "from": 20,
+     "to": 7,
+     "waypoint": "market_exit"
+    }
+   ],
+   "relationships": [
+    {
+     "id": "abusaad",
+     "type": "جار"
+    },
+    {
+     "id": "layla",
+     "type": "صديقة"
+    },
+    {
+     "id": "maryam",
+     "type": "جارة"
+    },
+    {
+     "id": "samar",
+     "type": "قريبة"
+    }
+   ],
+   "greeting": "السلام عليكم"
+  },
+  {
+   "id": "fadi",
+   "name": "فادي مرعي",
+   "age": 19,
+   "job": "عامل توصيل",
+   "neighborhood": "market",
+   "role": "youth",
+   "appearance": {
+    "cloth": "#e0b48f",
+    "accent": "#8a5a34",
+    "hair": "#1f1a17",
+    "scarf": false,
+    "skin": 1,
+    "height": 1.0
+   },
+   "routine": [
+    {
+     "from": 7,
+     "to": 13,
+     "waypoint": "market_center"
+    },
+    {
+     "from": 13,
+     "to": 18,
+     "waypoint": "market_stalls"
+    },
+    {
+     "from": 18,
+     "to": 22,
+     "waypoint": "market_arcade"
+    },
+    {
+     "from": 22,
+     "to": 7,
+     "waypoint": "market_exit"
+    }
+   ],
+   "relationships": [
+    {
+     "id": "yusuf",
+     "type": "صديق"
+    },
+    {
+     "id": "basel",
+     "type": "أخ"
+    },
+    {
+     "id": "bilal",
+     "type": "صديق"
+    },
+    {
+     "id": "bilal",
+     "type": "صديق"
+    }
+   ],
+   "greeting": "السلام عليكم"
+  },
+  {
+   "id": "samir",
+   "name": "سمير قاسم",
+   "age": 41,
+   "job": "صاحب مخبز",
+   "neighborhood": "market",
+   "role": "adult",
+   "appearance": {
+    "cloth": "#e3d3b0",
+    "accent": "#8a7340",
+    "hair": "#2a2220",
+    "scarf": false,
+    "skin": 2,
+    "height": 1.0
+   },
+   "routine": [
+    {
+     "from": 7,
+     "to": 12,
+     "waypoint": "market_stalls"
+    },
+    {
+     "from": 12,
+     "to": 16,
+     "waypoint": "market_center"
+    },
+    {
+     "from": 16,
+     "to": 20,
+     "waypoint": "market_arcade"
+    },
+    {
+     "from": 20,
+     "to": 7,
+     "waypoint": "market_exit"
+    }
+   ],
+   "relationships": [
+    {
+     "id": "abusaad",
+     "type": "جار"
+    },
+    {
+     "id": "layla",
+     "type": "جار"
+    },
+    {
+     "id": "omar",
+     "type": "صديق"
+    }
+   ],
+   "greeting": "السلام عليكم"
+  },
+  {
+   "id": "layla",
+   "name": "ليلى شاهين",
+   "age": 28,
+   "job": "صانعة حلويات",
+   "neighborhood": "market",
+   "role": "adult",
+   "appearance": {
+    "cloth": "#e8b3b3",
+    "accent": "#8a4040",
+    "hair": "#2b1f1c",
+    "scarf": true,
+    "skin": 1,
+    "height": 1.0
+   },
+   "routine": [
+    {
+     "from": 7,
+     "to": 12,
+     "waypoint": "market_stalls"
+    },
+    {
+     "from": 12,
+     "to": 16,
+     "waypoint": "market_center"
+    },
+    {
+     "from": 16,
+     "to": 20,
+     "waypoint": "market_arcade"
+    },
+    {
+     "from": 20,
+     "to": 7,
+     "waypoint": "market_exit"
+    }
+   ],
+   "relationships": [
+    {
+     "id": "nadia",
+     "type": "صديقة"
+    },
+    {
+     "id": "samir",
+     "type": "جار"
+    },
+    {
+     "id": "huda",
+     "type": "صديقة"
+    }
+   ],
+   "greeting": "السلام عليكم"
+  },
+  {
+   "id": "husam",
+   "name": "حسام الدين",
+   "age": 55,
+   "job": "تاجر أقمشة",
+   "neighborhood": "market",
+   "role": "adult",
+   "appearance": {
+    "cloth": "#b3c4d9",
+    "accent": "#42536b",
+    "hair": "#3a2e28",
+    "scarf": false,
+    "skin": 2,
+    "height": 1.0
+   },
+   "routine": [
+    {
+     "from": 7,
+     "to": 12,
+     "waypoint": "market_stalls"
+    },
+    {
+     "from": 12,
+     "to": 16,
+     "waypoint": "market_center"
+    },
+    {
+     "from": 16,
+     "to": 20,
+     "waypoint": "market_arcade"
+    },
+    {
+     "from": 20,
+     "to": 7,
+     "waypoint": "market_exit"
+    }
+   ],
+   "relationships": [
+    {
+     "id": "abusaad",
+     "type": "زميل"
+    },
+    {
+     "id": "omar",
+     "type": "زميل"
+    },
+    {
+     "id": "anas",
+     "type": "صديق"
+    }
+   ],
+   "greeting": "السلام عليكم"
+  },
+  {
+   "id": "maryam",
+   "name": "مريم الصباغ",
+   "age": 38,
+   "job": "أم لثلاثة",
+   "neighborhood": "residential",
+   "role": "adult",
+   "appearance": {
+    "cloth": "#c9b3d9",
+    "accent": "#5b4570",
+    "hair": "#241d1a",
+    "scarf": true,
+    "skin": 1,
+    "height": 1.0
+   },
+   "routine": [
+    {
+     "from": 7,
+     "to": 12,
+     "waypoint": "home_corner"
+    },
+    {
+     "from": 12,
+     "to": 16,
+     "waypoint": "home_street"
+    },
+    {
+     "from": 16,
+     "to": 20,
+     "waypoint": "home_alley"
+    },
+    {
+     "from": 20,
+     "to": 7,
+     "waypoint": "home_yard"
+    }
+   ],
+   "relationships": [
+    {
+     "id": "khadija",
+     "type": "قريبة"
+    },
+    {
+     "id": "nadia",
+     "type": "جارة"
+    },
+    {
+     "id": "adam",
+     "type": "أم"
+    },
+    {
+     "id": "lina",
+     "type": "أم"
+    },
+    {
+     "id": "omar",
+     "type": "جارة"
+    },
+    {
+     "id": "samar",
+     "type": "صديقة"
+    }
+   ],
+   "greeting": "السلام عليكم"
+  },
+  {
+   "id": "adam",
+   "name": "آدم الصباغ",
+   "age": 7,
+   "job": "تلميذ",
+   "neighborhood": "residential",
+   "role": "child",
+   "appearance": {
+    "cloth": "#f0d48f",
+    "accent": "#a07830",
+    "hair": "#2a2018",
+    "scarf": false,
+    "skin": 0,
+    "height": 0.62
+   },
+   "routine": [
+    {
+     "from": 7,
+     "to": 13,
+     "waypoint": "home_street"
+    },
+    {
+     "from": 13,
+     "to": 17,
+     "waypoint": "home_yard"
+    },
+    {
+     "from": 17,
+     "to": 20,
+     "waypoint": "home_corner"
+    },
+    {
+     "from": 20,
+     "to": 7,
+     "waypoint": "home_yard"
+    }
+   ],
+   "relationships": [
+    {
+     "id": "maryam",
+     "type": "أم"
+    },
+    {
+     "id": "lina",
+     "type": "أخ"
+    }
+   ],
+   "greeting": "أهلًا"
+  },
+  {
+   "id": "lina",
+   "name": "لينا الصباغ",
+   "age": 9,
+   "job": "تلميذة",
+   "neighborhood": "residential",
+   "role": "child",
+   "appearance": {
+    "cloth": "#f0b3c4",
+    "accent": "#a0405b",
+    "hair": "#2a2018",
+    "scarf": false,
+    "skin": 0,
+    "height": 0.62
+   },
+   "routine": [
+    {
+     "from": 7,
+     "to": 13,
+     "waypoint": "home_street"
+    },
+    {
+     "from": 13,
+     "to": 17,
+     "waypoint": "home_yard"
+    },
+    {
+     "from": 17,
+     "to": 20,
+     "waypoint": "home_corner"
+    },
+    {
+     "from": 20,
+     "to": 7,
+     "waypoint": "home_yard"
+    }
+   ],
+   "relationships": [
+    {
+     "id": "maryam",
+     "type": "أم"
+    },
+    {
+     "id": "adam",
+     "type": "أخ"
+    }
+   ],
+   "greeting": "أهلًا"
+  },
+  {
+   "id": "omar",
+   "name": "عمر الحاج",
+   "age": 47,
+   "job": "موظف بلدية",
+   "neighborhood": "residential",
+   "role": "adult",
+   "appearance": {
+    "cloth": "#9fb3a0",
+    "accent": "#44584a",
+    "hair": "#2c2420",
+    "scarf": false,
+    "skin": 2,
+    "height": 1.0
+   },
+   "routine": [
+    {
+     "from": 7,
+     "to": 12,
+     "waypoint": "home_corner"
+    },
+    {
+     "from": 12,
+     "to": 16,
+     "waypoint": "home_street"
+    },
+    {
+     "from": 16,
+     "to": 20,
+     "waypoint": "home_alley"
+    },
+    {
+     "from": 20,
+     "to": 7,
+     "waypoint": "home_yard"
+    }
+   ],
+   "relationships": [
+    {
+     "id": "samir",
+     "type": "صديق"
+    },
+    {
+     "id": "husam",
+     "type": "زميل"
+    },
+    {
+     "id": "maryam",
+     "type": "جارة"
+    },
+    {
+     "id": "suad",
+     "type": "جار"
+    }
+   ],
+   "greeting": "السلام عليكم"
+  },
+  {
+   "id": "suad",
+   "name": "سعاد النعيمي",
+   "age": 62,
+   "job": "أرملة",
+   "neighborhood": "residential",
+   "role": "elder",
+   "appearance": {
+    "cloth": "#c4b3a0",
+    "accent": "#6b5540",
+    "hair": "#d0d0d0",
+    "scarf": true,
+    "skin": 2,
+    "height": 1.0
+   },
+   "routine": [
+    {
+     "from": 7,
+     "to": 11,
+     "waypoint": "home_street"
+    },
+    {
+     "from": 11,
+     "to": 15,
+     "waypoint": "home_corner"
+    },
+    {
+     "from": 15,
+     "to": 19,
+     "waypoint": "home_street"
+    },
+    {
+     "from": 19,
+     "to": 7,
+     "waypoint": "home_yard"
+    }
+   ],
+   "relationships": [
+    {
+     "id": "omar",
+     "type": "جار"
+    },
+    {
+     "id": "rami",
+     "type": "جارة"
+    },
+    {
+     "id": "fatima",
+     "type": "صديقة"
+    }
+   ],
+   "greeting": "السلام عليكم"
+  },
+  {
+   "id": "rami",
+   "name": "رامي خليل",
+   "age": 16,
+   "job": "طالب",
+   "neighborhood": "residential",
+   "role": "youth",
+   "appearance": {
+    "cloth": "#d9a0a0",
+    "accent": "#7a3a3a",
+    "hair": "#1f1a17",
+    "scarf": false,
+    "skin": 1,
+    "height": 1.0
+   },
+   "routine": [
+    {
+     "from": 7,
+     "to": 13,
+     "waypoint": "home_street"
+    },
+    {
+     "from": 13,
+     "to": 18,
+     "waypoint": "home_corner"
+    },
+    {
+     "from": 18,
+     "to": 22,
+     "waypoint": "home_alley"
+    },
+    {
+     "from": 22,
+     "to": 7,
+     "waypoint": "home_yard"
+    }
+   ],
+   "relationships": [
+    {
+     "id": "suad",
+     "type": "جارة"
+    },
+    {
+     "id": "basel",
+     "type": "صديق"
+    },
+    {
+     "id": "jana",
+     "type": "زميل"
+    }
+   ],
+   "greeting": "السلام عليكم"
+  },
+  {
+   "id": "karim",
+   "name": "كريم البستاني",
+   "age": 44,
+   "job": "بستاني",
+   "neighborhood": "park",
+   "role": "adult",
+   "appearance": {
+    "cloth": "#a0c4a0",
+    "accent": "#3f6b3f",
+    "hair": "#2b2320",
+    "scarf": false,
+    "skin": 2,
+    "height": 1.0
+   },
+   "routine": [
+    {
+     "from": 7,
+     "to": 12,
+     "waypoint": "park_bench"
+    },
+    {
+     "from": 12,
+     "to": 16,
+     "waypoint": "park_fountain"
+    },
+    {
+     "from": 16,
+     "to": 20,
+     "waypoint": "park_lawn"
+    },
+    {
+     "from": 20,
+     "to": 7,
+     "waypoint": "park_gate"
+    }
+   ],
+   "relationships": [
+    {
+     "id": "huda",
+     "type": "جار"
+    },
+    {
+     "id": "jalal",
+     "type": "صديق"
+    },
+    {
+     "id": "zain",
+     "type": "جار"
+    },
+    {
+     "id": "abdulrahman",
+     "type": "جار"
+    }
+   ],
+   "greeting": "السلام عليكم"
+  },
+  {
+   "id": "huda",
+   "name": "هدى سلامة",
+   "age": 31,
+   "job": "مدربة رياضة",
+   "neighborhood": "park",
+   "role": "adult",
+   "appearance": {
+    "cloth": "#a0c4d9",
+    "accent": "#3f5b7a",
+    "hair": "#241d1a",
+    "scarf": true,
+    "skin": 1,
+    "height": 1.0
+   },
+   "routine": [
+    {
+     "from": 7,
+     "to": 12,
+     "waypoint": "park_bench"
+    },
+    {
+     "from": 12,
+     "to": 16,
+     "waypoint": "park_fountain"
+    },
+    {
+     "from": 16,
+     "to": 20,
+     "waypoint": "park_lawn"
+    },
+    {
+     "from": 20,
+     "to": 7,
+     "waypoint": "park_gate"
+    }
+   ],
+   "relationships": [
+    {
+     "id": "layla",
+     "type": "صديقة"
+    },
+    {
+     "id": "karim",
+     "type": "جار"
+    },
+    {
+     "id": "zain",
+     "type": "جار"
+    },
+    {
+     "id": "noor",
+     "type": "صديقة"
+    }
+   ],
+   "greeting": "السلام عليكم"
+  },
+  {
+   "id": "zain",
+   "name": "زين الكعبي",
+   "age": 6,
+   "job": "طفل",
+   "neighborhood": "park",
+   "role": "child",
+   "appearance": {
+    "cloth": "#f0c48f",
+    "accent": "#a07a30",
+    "hair": "#2a2018",
+    "scarf": false,
+    "skin": 0,
+    "height": 0.62
+   },
+   "routine": [
+    {
+     "from": 7,
+     "to": 13,
+     "waypoint": "park_fountain"
+    },
+    {
+     "from": 13,
+     "to": 17,
+     "waypoint": "park_gate"
+    },
+    {
+     "from": 17,
+     "to": 20,
+     "waypoint": "park_bench"
+    },
+    {
+     "from": 20,
+     "to": 7,
+     "waypoint": "park_gate"
+    }
+   ],
+   "relationships": [
+    {
+     "id": "karim",
+     "type": "جار"
+    },
+    {
+     "id": "huda",
+     "type": "جار"
+    }
+   ],
+   "greeting": "أهلًا"
+  },
+  {
+   "id": "jalal",
+   "name": "جلال الغريب",
+   "age": 52,
+   "job": "متقاعد",
+   "neighborhood": "park",
+   "role": "elder",
+   "appearance": {
+    "cloth": "#c4c4b3",
+    "accent": "#5b5b45",
+    "hair": "#cfcfcf",
+    "scarf": false,
+    "skin": 2,
+    "height": 1.0
+   },
+   "routine": [
+    {
+     "from": 7,
+     "to": 11,
+     "waypoint": "park_fountain"
+    },
+    {
+     "from": 11,
+     "to": 15,
+     "waypoint": "park_bench"
+    },
+    {
+     "from": 15,
+     "to": 19,
+     "waypoint": "park_fountain"
+    },
+    {
+     "from": 19,
+     "to": 7,
+     "waypoint": "park_gate"
+    }
+   ],
+   "relationships": [
+    {
+     "id": "karim",
+     "type": "صديق"
+    },
+    {
+     "id": "salim",
+     "type": "صديق"
+    },
+    {
+     "id": "abukhaled",
+     "type": "صديق"
+    },
+    {
+     "id": "abukhaled",
+     "type": "صديق"
+    }
+   ],
+   "greeting": "السلام عليكم"
+  },
+  {
+   "id": "noor",
+   "name": "نور الحسن",
+   "age": 24,
+   "job": "رسامة",
+   "neighborhood": "park",
+   "role": "youth",
+   "appearance": {
+    "cloth": "#c4a0d9",
+    "accent": "#5b3f7a",
+    "hair": "#241d1a",
+    "scarf": false,
+    "skin": 1,
+    "height": 1.0
+   },
+   "routine": [
+    {
+     "from": 7,
+     "to": 13,
+     "waypoint": "park_fountain"
+    },
+    {
+     "from": 13,
+     "to": 18,
+     "waypoint": "park_bench"
+    },
+    {
+     "from": 18,
+     "to": 22,
+     "waypoint": "park_lawn"
+    },
+    {
+     "from": 22,
+     "to": 7,
+     "waypoint": "park_gate"
+    }
+   ],
+   "relationships": [
+    {
+     "id": "yusuf",
+     "type": "زميل"
+    },
+    {
+     "id": "huda",
+     "type": "صديقة"
+    },
+    {
+     "id": "jana",
+     "type": "قريبة"
+    }
+   ],
+   "greeting": "السلام عليكم"
+  },
+  {
+   "id": "maher",
+   "name": "ماهر عبيد",
+   "age": 39,
+   "job": "مدرس رياضيات",
+   "neighborhood": "school",
+   "role": "adult",
+   "appearance": {
+    "cloth": "#9fb3c4",
+    "accent": "#3f5266",
+    "hair": "#2b2320",
+    "scarf": false,
+    "skin": 1,
+    "height": 1.0
+   },
+   "routine": [
+    {
+     "from": 7,
+     "to": 12,
+     "waypoint": "school_gate"
+    },
+    {
+     "from": 12,
+     "to": 16,
+     "waypoint": "school_yard"
+    },
+    {
+     "from": 16,
+     "to": 20,
+     "waypoint": "school_hall"
+    },
+    {
+     "from": 20,
+     "to": 7,
+     "waypoint": "school_field"
+    }
+   ],
+   "relationships": [
+    {
+     "id": "rana",
+     "type": "زميل"
+    },
+    {
+     "id": "basel",
+     "type": "معلم"
+    },
+    {
+     "id": "abukhaled",
+     "type": "زميل"
+    }
+   ],
+   "greeting": "السلام عليكم"
+  },
+  {
+   "id": "rana",
+   "name": "رنا سليمان",
+   "age": 33,
+   "job": "مدرسة لغة عربية",
+   "neighborhood": "school",
+   "role": "adult",
+   "appearance": {
+    "cloth": "#d9b3c4",
+    "accent": "#7a3f5b",
+    "hair": "#241d1a",
+    "scarf": true,
+    "skin": 1,
+    "height": 1.0
+   },
+   "routine": [
+    {
+     "from": 7,
+     "to": 12,
+     "waypoint": "school_gate"
+    },
+    {
+     "from": 12,
+     "to": 16,
+     "waypoint": "school_yard"
+    },
+    {
+     "from": 16,
+     "to": 20,
+     "waypoint": "school_hall"
+    },
+    {
+     "from": 20,
+     "to": 7,
+     "waypoint": "school_field"
+    }
+   ],
+   "relationships": [
+    {
+     "id": "amina",
+     "type": "صديقة"
+    },
+    {
+     "id": "maher",
+     "type": "زميل"
+    },
+    {
+     "id": "jana",
+     "type": "معلمة"
+    }
+   ],
+   "greeting": "السلام عليكم"
+  },
+  {
+   "id": "basel",
+   "name": "باسل العلي",
+   "age": 12,
+   "job": "تلميذ",
+   "neighborhood": "school",
+   "role": "child",
+   "appearance": {
+    "cloth": "#b3d9c4",
+    "accent": "#3f7a5b",
+    "hair": "#2a2018",
+    "scarf": false,
+    "skin": 0,
+    "height": 0.62
+   },
+   "routine": [
+    {
+     "from": 7,
+     "to": 13,
+     "waypoint": "school_yard"
+    },
+    {
+     "from": 13,
+     "to": 17,
+     "waypoint": "school_field"
+    },
+    {
+     "from": 17,
+     "to": 20,
+     "waypoint": "school_gate"
+    },
+    {
+     "from": 20,
+     "to": 7,
+     "waypoint": "school_field"
+    }
+   ],
+   "relationships": [
+    {
+     "id": "fadi",
+     "type": "أخ"
+    },
+    {
+     "id": "rami",
+     "type": "صديق"
+    },
+    {
+     "id": "maher",
+     "type": "معلم"
+    },
+    {
+     "id": "abukhaled",
+     "type": "جار"
+    }
+   ],
+   "greeting": "أهلًا"
+  },
+  {
+   "id": "jana",
+   "name": "جنى مراد",
+   "age": 11,
+   "job": "تلميذة",
+   "neighborhood": "school",
+   "role": "child",
+   "appearance": {
+    "cloth": "#d9c4b3",
+    "accent": "#7a5b3f",
+    "hair": "#2a2018",
+    "scarf": false,
+    "skin": 0,
+    "height": 0.62
+   },
+   "routine": [
+    {
+     "from": 7,
+     "to": 13,
+     "waypoint": "school_yard"
+    },
+    {
+     "from": 13,
+     "to": 17,
+     "waypoint": "school_field"
+    },
+    {
+     "from": 17,
+     "to": 20,
+     "waypoint": "school_gate"
+    },
+    {
+     "from": 20,
+     "to": 7,
+     "waypoint": "school_field"
+    }
+   ],
+   "relationships": [
+    {
+     "id": "rami",
+     "type": "زميل"
+    },
+    {
+     "id": "noor",
+     "type": "قريبة"
+    },
+    {
+     "id": "rana",
+     "type": "معلمة"
+    }
+   ],
+   "greeting": "أهلًا"
+  },
+  {
+   "id": "abukhaled",
+   "name": "أبو خالد",
+   "age": 60,
+   "job": "حارس المدرسة",
+   "neighborhood": "school",
+   "role": "elder",
+   "appearance": {
+    "cloth": "#b3b3b3",
+    "accent": "#4a4a4a",
+    "hair": "#d0d0d0",
+    "scarf": false,
+    "skin": 2,
+    "height": 1.0
+   },
+   "routine": [
+    {
+     "from": 7,
+     "to": 11,
+     "waypoint": "school_yard"
+    },
+    {
+     "from": 11,
+     "to": 15,
+     "waypoint": "school_gate"
+    },
+    {
+     "from": 15,
+     "to": 19,
+     "waypoint": "school_yard"
+    },
+    {
+     "from": 19,
+     "to": 7,
+     "waypoint": "school_field"
+    }
+   ],
+   "relationships": [
+    {
+     "id": "jalal",
+     "type": "صديق"
+    },
+    {
+     "id": "basel",
+     "type": "جار"
+    },
+    {
+     "id": "maher",
+     "type": "زميل"
+    },
+    {
+     "id": "jalal",
+     "type": "صديق"
+    }
+   ],
+   "greeting": "السلام عليكم"
+  },
+  {
+   "id": "fatima",
+   "name": "فاطمة العبد",
+   "age": 78,
+   "job": "مقيمة في الدار",
+   "neighborhood": "care",
+   "role": "elder",
+   "appearance": {
+    "cloth": "#c9b3b3",
+    "accent": "#6b4a4a",
+    "hair": "#e0e0e0",
+    "scarf": true,
+    "skin": 2,
+    "height": 1.0
+   },
+   "routine": [
+    {
+     "from": 7,
+     "to": 11,
+     "waypoint": "care_door"
+    },
+    {
+     "from": 11,
+     "to": 15,
+     "waypoint": "care_garden"
+    },
+    {
+     "from": 15,
+     "to": 19,
+     "waypoint": "care_door"
+    },
+    {
+     "from": 19,
+     "to": 7,
+     "waypoint": "care_street"
+    }
+   ],
+   "relationships": [
+    {
+     "id": "khadija",
+     "type": "صديقة"
+    },
+    {
+     "id": "salim_old",
+     "type": "صديقة"
+    },
+    {
+     "id": "anas",
+     "type": "معارفة"
+    },
+    {
+     "id": "suad",
+     "type": "صديقة"
+    }
+   ],
+   "greeting": "السلام عليكم"
+  },
+  {
+   "id": "salim_old",
+   "name": "سالم الشيخ",
+   "age": 81,
+   "job": "مقيم في الدار",
+   "neighborhood": "care",
+   "role": "elder",
+   "appearance": {
+    "cloth": "#b3c4c4",
+    "accent": "#455b5b",
+    "hair": "#e0e0e0",
+    "scarf": false,
+    "skin": 2,
+    "height": 1.0
+   },
+   "routine": [
+    {
+     "from": 7,
+     "to": 11,
+     "waypoint": "care_door"
+    },
+    {
+     "from": 11,
+     "to": 15,
+     "waypoint": "care_garden"
+    },
+    {
+     "from": 15,
+     "to": 19,
+     "waypoint": "care_door"
+    },
+    {
+     "from": 19,
+     "to": 7,
+     "waypoint": "care_street"
+    }
+   ],
+   "relationships": [
+    {
+     "id": "fatima",
+     "type": "صديقة"
+    },
+    {
+     "id": "anas",
+     "type": "معارف"
+    }
+   ],
+   "greeting": "السلام عليكم"
+  },
+  {
+   "id": "samar",
+   "name": "سمر حجازي",
+   "age": 26,
+   "job": "ممرضة",
+   "neighborhood": "care",
+   "role": "adult",
+   "appearance": {
+    "cloth": "#b3d9d9",
+    "accent": "#3f7a7a",
+    "hair": "#241d1a",
+    "scarf": false,
+    "skin": 1,
+    "height": 1.0
+   },
+   "routine": [
+    {
+     "from": 7,
+     "to": 12,
+     "waypoint": "care_garden"
+    },
+    {
+     "from": 12,
+     "to": 16,
+     "waypoint": "care_door"
+    },
+    {
+     "from": 16,
+     "to": 20,
+     "waypoint": "care_lounge"
+    },
+    {
+     "from": 20,
+     "to": 7,
+     "waypoint": "care_street"
+    }
+   ],
+   "relationships": [
+    {
+     "id": "anas",
+     "type": "زميلة"
+    },
+    {
+     "id": "bilal",
+     "type": "زميلة"
+    },
+    {
+     "id": "maryam",
+     "type": "صديقة"
+    },
+    {
+     "id": "nadia",
+     "type": "قريبة"
+    }
+   ],
+   "greeting": "السلام عليكم"
+  },
+  {
+   "id": "anas",
+   "name": "أنس درويش",
+   "age": 49,
+   "job": "مدير دار الرعاية",
+   "neighborhood": "care",
+   "role": "adult",
+   "appearance": {
+    "cloth": "#c4c9b3",
+    "accent": "#5b6045",
+    "hair": "#2b2320",
+    "scarf": false,
+    "skin": 2,
+    "height": 1.0
+   },
+   "routine": [
+    {
+     "from": 7,
+     "to": 12,
+     "waypoint": "care_garden"
+    },
+    {
+     "from": 12,
+     "to": 16,
+     "waypoint": "care_door"
+    },
+    {
+     "from": 16,
+     "to": 20,
+     "waypoint": "care_lounge"
+    },
+    {
+     "from": 20,
+     "to": 7,
+     "waypoint": "care_street"
+    }
+   ],
+   "relationships": [
+    {
+     "id": "fatima",
+     "type": "معارفة"
+    },
+    {
+     "id": "salim_old",
+     "type": "معارف"
+    },
+    {
+     "id": "samar",
+     "type": "زميلة"
+    },
+    {
+     "id": "husam",
+     "type": "صديق"
+    }
+   ],
+   "greeting": "السلام عليكم"
+  },
+  {
+   "id": "bilal",
+   "name": "بلال المتطوع",
+   "age": 20,
+   "job": "متطوع",
+   "neighborhood": "care",
+   "role": "youth",
+   "appearance": {
+    "cloth": "#a0b3d9",
+    "accent": "#3f4a7a",
+    "hair": "#1f1a17",
+    "scarf": false,
+    "skin": 1,
+    "height": 1.0
+   },
+   "routine": [
+    {
+     "from": 7,
+     "to": 13,
+     "waypoint": "care_door"
+    },
+    {
+     "from": 13,
+     "to": 18,
+     "waypoint": "care_garden"
+    },
+    {
+     "from": 18,
+     "to": 22,
+     "waypoint": "care_lounge"
+    },
+    {
+     "from": 22,
+     "to": 7,
+     "waypoint": "care_street"
+    }
+   ],
+   "relationships": [
+    {
+     "id": "fadi",
+     "type": "صديق"
+    },
+    {
+     "id": "samar",
+     "type": "زميلة"
+    },
+    {
+     "id": "fadi",
+     "type": "صديق"
+    }
+   ],
+   "greeting": "السلام عليكم"
+  }
+ ]
+}

@@ -1,0 +1,13 @@
+/* الخطوط مضمّنة داخل المشروع وتُحمّل بمسار نسبي لتعمل على أي استضافة وداخل أندرويد */
+@font-face {
+  font-family: 'CairoGame';
+  src: url('./Cairo.ttf') format('truetype');
+  font-weight: 200 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'NaskhGame';
+  src: url('./NotoNaskhArabic.ttf') format('truetype');
+  font-weight: 400 700;
+  font-display: swap;
+}

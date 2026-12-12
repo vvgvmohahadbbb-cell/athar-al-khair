@@ -1,0 +1,116 @@
+{
+ "meta": {
+  "version": 1,
+  "note": "مشاريع الأحياء الكبيرة، تُفتح بطاقة الخير وتزيد نور الحي"
+ },
+ "projects": [
+  {
+   "id": "p-mosque",
+   "neighborhood": "mosque",
+   "title": "ترميم ساحة المسجد",
+   "description": "إصلاح البلاط وزرع ظلّ وكراسٍ للناس",
+   "visual": "build_court",
+   "cost": 60,
+   "light": 10
+  },
+  {
+   "id": "p-mosque2",
+   "neighborhood": "mosque",
+   "title": "مكتبة المسجد",
+   "description": "رفوف كتب ومصاحف ومكان للقراءة",
+   "visual": "library",
+   "cost": 110,
+   "light": 12
+  },
+  {
+   "id": "p-market",
+   "neighborhood": "market",
+   "title": "سقف السوق",
+   "description": "مظلات تحمي الباعة والناس من الشمس والمطر",
+   "visual": "market_roof",
+   "cost": 80,
+   "light": 10
+  },
+  {
+   "id": "p-market2",
+   "neighborhood": "market",
+   "title": "ساحة الباعة الجديدة",
+   "description": "أكشاك مرتبة وأرضية نظيفة ومقاعد",
+   "visual": "market_square",
+   "cost": 140,
+   "light": 12
+  },
+  {
+   "id": "p-residential",
+   "neighborhood": "residential",
+   "title": "حديقة الحي السكني",
+   "description": "مساحة خضراء صغيرة بين البيوت",
+   "visual": "home_garden",
+   "cost": 90,
+   "light": 10
+  },
+  {
+   "id": "p-residential2",
+   "neighborhood": "residential",
+   "title": "إنارة الممرات",
+   "description": "أعمدة إنارة تعمل بالطاقة مع مقاعد",
+   "visual": "home_lights",
+   "cost": 150,
+   "light": 12
+  },
+  {
+   "id": "p-park",
+   "neighborhood": "park",
+   "title": "زراعة الحديقة",
+   "description": "زهور وأشجار جديدة ومسار مشي",
+   "visual": "park_plant",
+   "cost": 70,
+   "light": 10
+  },
+  {
+   "id": "p-park2",
+   "neighborhood": "park",
+   "title": "نافورة الحديقة",
+   "description": "ماء يجري ومقاعد حوله",
+   "visual": "park_fountain",
+   "cost": 160,
+   "light": 14
+  },
+  {
+   "id": "p-school",
+   "neighborhood": "school",
+   "title": "مكتبة المدرسة",
+   "description": "كتب ومقاعد ولوحات تعليمية",
+   "visual": "school_lib",
+   "cost": 100,
+   "light": 12
+  },
+  {
+   "id": "p-school2",
+   "neighborhood": "school",
+   "title": "ملعب المدرسة",
+   "description": "أرضية آمنة ومرمى وسلّم تسلق",
+   "visual": "school_field",
+   "cost": 170,
+   "light": 14
+  },
+  {
+   "id": "p-care",
+   "neighborhood": "care",
+   "title": "حديقة دار الرعاية",
+   "description": "مقاعد وظل وورود للمقيمين",
+   "visual": "care_garden",
+   "cost": 120,
+   "light": 12
+  },
+  {
+   "id": "p-care2",
+   "neighborhood": "care",
+   "title": "قاعة دار الرعاية",
+   "description": "مطبخ صغير ومكتبة وألعاب",
+   "visual": "care_hall",
+   "cost": 180,
+   "light": 14
+  }
+ ]
+}

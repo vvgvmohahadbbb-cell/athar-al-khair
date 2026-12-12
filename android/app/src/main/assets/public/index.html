@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+<meta name="theme-color" content="#0d1520" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="description" content="أثر الخير: لعبة قرارات ثلاثية الأبعاد في مدينة مفتوحة. كل عمل ينتشر في المدينة مثل الدومينو." />
+<title>أثر الخير</title>
+<link rel="icon" href="./icons/icon.svg" type="image/svg+xml" />
+<link rel="stylesheet" href="./fonts/fonts.css" />
+  <script type="module" crossorigin src="./assets/index-Dbw8AbRu.js"></script>
+  <link rel="modulepreload" crossorigin href="./assets/three-F-KhfVyf.js">
+  <link rel="stylesheet" crossorigin href="./assets/index-4jShPVkf.css">
+</head>
+<body>
+<div id="app">
+  <canvas id="scene" aria-label="مدينة أثر الخير ثلاثية الأبعاد"></canvas>
+  <div id="vignette" aria-hidden="true"></div>
+
+  <!-- ===== شريط الحالة العلوي ===== -->
+  <header id="hud" class="hidden">
+    <div class="hud-right">
+      <div class="hud-chip" id="hud-energy-chip" title="طاقة الخير">
+        <span class="hud-icon" aria-hidden="true">✦</span>
+        <span class="hud-label">طاقة الخير</span>
+        <strong id="hud-energy">0</strong>
+      </div>
+      <div class="hud-chip" id="hud-streak-chip" title="سلسلة الأيام">
+        <span class="hud-icon" aria-hidden="true">🔥</span>
+        <span class="hud-label">سلسلة</span>
+        <strong id="hud-streak">0</strong>
+      </div>
+      <div class="hud-chip" id="hud-quest-chip" title="المهمة اليومية">
+        <span class="hud-icon" aria-hidden="true">◎</span>
+        <span class="hud-label" id="hud-quest">اعمل خيرًا واحدًا اليوم</span>
+      </div>
+    </div>
+    <div class="hud-left">
+      <button class="hud-btn" id="btn-cityview" aria-label="شوف المدينة">شوف المدينة</button>
+      <button class="hud-btn" id="btn-projects" aria-label="المشاريع">المشاريع</button>
+      <button class="hud-btn" id="btn-achievements" aria-label="الإنجازات">الإنجازات</button>
+      <button class="hud-btn" id="btn-log" aria-label="سجل الأثر">السجل</button>
+      <button class="hud-btn icon" id="btn-menu" aria-label="القائمة">☰</button>
+    </div>
+  </header>
+
+  <!-- ===== التحكم باللمس ===== -->
+  <div id="controls" class="hidden">
+    <div id="stick-base" class="hidden"><div id="stick-knob"></div></div>
+    <button id="btn-interact" class="hidden" aria-label="تفاعل">تفاعل</button>
+  </div>
+
+  <!-- ===== شاشة التحميل ===== -->
+  <section id="screen-loading" class="screen">
+    <div class="loading-box">
+      <div class="loading-city" aria-hidden="true">
+        <span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+      </div>
+      <h1 class="game-title">أثر الخير</h1>
+      <p class="game-sub">كل عمل صغير يترك أثرًا في المدينة</p>
+      <div class="progress"><div id="load-bar"></div></div>
+      <p id="load-text" class="muted">جارٍ بناء المدينة…</p>
+    </div>
+  </section>
+
+  <!-- ===== القائمة الرئيسية ===== -->
+  <section id="screen-menu" class="screen hidden">
+    <div class="menu-box">
+      <h1 class="game-title">أثر الخير</h1>
+      <p class="game-sub">مدينة واحدة مفتوحة. قراراتك هي التي تُلوّنها أو تُطفئها.</p>
+      <div class="menu-actions">
+        <button class="btn primary" id="btn-new">ابدأ</button>
+        <button class="btn" id="btn-continue">أكمل</button>
+        <button class="btn" id="btn-settings">الإعدادات</button>
+        <button class="btn" id="btn-about">عن اللعبة</button>
+      </div>
+      <p class="muted small">لا موسيقى. لا إعلانات. لا إنترنت. كل شيء يُحفظ على جهازك.</p>
+    </div>
+  </section>
+
+  <!-- ===== إنشاء الشخصية ===== -->
+  <section id="screen-create" class="screen hidden">
+    <div class="panel create-panel">
+      <h2>اختر شخصيتك</h2>
+      <label class="field">
+        <span>اسمك في المدينة</span>
+        <input id="input-name" type="text" maxlength="16" value="محمد" autocomplete="off" />
+      </label>
+      <div class="field">
+        <span>لون الملابس</span>
+        <div class="swatches" id="sw-cloth"></div>
+      </div>
+      <div class="field">
+        <span>لون إضافي</span>
+        <div class="swatches" id="sw-accent"></div>
+      </div>
+      <div class="field">
+        <span>لون الشعر</span>
+        <div class="swatches" id="sw-hair"></div>
+      </div>
+      <div class="field row">
+        <label class="check"><input type="checkbox" id="chk-scarf" /> <span>غطاء رأس</span></label>
+      </div>
+      <div class="preview-wrap"><canvas id="avatar-preview" width="220" height="220" aria-label="معاينة الشخصية"></canvas></div>
+      <button class="btn primary wide" id="btn-create-start">ابدأ اللعب</button>
+    </div>
+  </section>
+
+  <!-- ===== الإعدادات ===== -->
+  <section id="screen-settings" class="screen hidden">
+    <div class="panel">
+      <h2>الإعدادات</h2>
+      <div class="setting">
+        <label for="sel-quality">جودة الرسم</label>
+        <select id="sel-quality">
+          <option value="auto">تلقائي</option>
+          <option value="low">منخفضة</option>
+          <option value="medium">متوسطة</option>
+          <option value="high">عالية</option>
+        </select>
+      </div>
+      <div class="setting">
+        <label for="rng-volume">حجم الصوت</label>
+        <input id="rng-volume" type="range" min="0" max="100" value="70" />
+      </div>
+      <div class="setting">
+        <label for="chk-mute">كتم الصوت</label>
+        <input id="chk-mute" type="checkbox" />
+      </div>
+      <div class="setting">
+        <label for="rng-buttons">حجم الأزرار</label>
+        <input id="rng-buttons" type="range" min="100" max="140" value="100" />
+      </div>
+      <div class="setting">
+        <label for="rng-camera">حساسية الكاميرا</label>
+        <input id="rng-camera" type="range" min="50" max="200" value="100" />
+      </div>
+      <div class="setting">
+        <label for="chk-motion">تقليل الحركة</label>
+        <input id="chk-motion" type="checkbox" />
+      </div>
+      <div class="setting">
+        <label for="chk-font">خط كبير</label>
+        <input id="chk-font" type="checkbox" />
+      </div>
+      <div class="setting">
+        <label for="chk-contrast">تباين عالٍ</label>
+        <input id="chk-contrast" type="checkbox" />
+      </div>
+      <div class="panel-actions">
+        <button class="btn" id="btn-tutorial-again">إعادة الجولة التعليمية</button>
+        <button class="btn danger" id="btn-reset">إعادة ضبط اللعبة</button>
+        <button class="btn primary" id="btn-settings-close">رجوع</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== عن اللعبة ===== -->
+  <section id="screen-about" class="screen hidden">
+    <div class="panel about">
+      <h2>عن اللعبة</h2>
+      <p><strong>أثر الخير</strong> لعبة قرارات ثلاثية الأبعاد بأسلوب المكعبات، في مدينة واحدة مفتوحة فيها ستة أحياء.</p>
+      <p>كل قرار يبدأ أثرًا صغيرًا ثم ينتقل بين الناس عبر علاقاتهم: من شخص إلى من يحبه، إلى من يجاوره، إلى الحي كله. الخير يُلوّن المدينة ويُنيرها، والغلط اليومي يُغيّمها. وفي كل لحظة بابٌ للتوبة والإصلاح، والإصلاح الصادق يعيد النور ويزيد.</p>
+      <p>اللعبة بلا مراحل مقفلة، وبلا إعلانات، وبلا شراء داخل التطبيق، وبلا موسيقى. كل الأصوات تُولَّد برمجيًا من الطبيعة: خطوات، رياح، طيور، ماء، وجرس لطيف عند الإنجاز.</p>
+      <p class="muted">المطوّر: <strong>قاسم الصفدي</strong></p>
+      <p class="muted small">النصوص التوجيهية في اللعبة (آيات وأحاديث وحِكم) تحتاج مراجعة شخص مختص قبل النشر. الآيات مذكورة باسم السورة ورقم الآية، والأحاديث بمصادرها ورُواتها، وما لم يتأكد مصدره ذُكر كحكمة عامة بلا نسبة.</p>
+      <button class="btn primary" id="btn-about-close">رجوع</button>
+    </div>
+  </section>
+
+  <!-- ===== الموقف / الحوار ===== -->
+  <section id="dialog" class="overlay hidden" role="dialog" aria-modal="true">
+    <div class="dialog-card">
+      <div class="dialog-head">
+        <div>
+          <h3 id="dialog-title">—</h3>
+          <p id="dialog-meta" class="muted small">—</p>
+        </div>
+        <button class="btn small ghost" id="dialog-close" aria-label="إغلاق">✕</button>
+      </div>
+      <p id="dialog-text" class="dialog-text">—</p>
+      <div id="dialog-choices" class="choices"></div>
+      <div id="dialog-result" class="hidden">
+        <p id="dialog-result-line" class="result-line"></p>
+        <blockquote id="dialog-quote" class="quote"></blockquote>
+        <p id="dialog-source" class="muted small"></p>
+        <div class="dialog-actions">
+          <button class="btn primary" id="dialog-done">تابع</button>
+          <button class="btn" id="dialog-see-chain">شوف الأثر</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== شوف المدينة ===== -->
+  <section id="screen-cityview" class="overlay hidden">
+    <div class="cityview-bar">
+      <h3>شوف المدينة</h3>
+      <button class="btn small" id="btn-cityview-exit">رجوع</button>
+    </div>
+    <div id="city-list" class="city-list"></div>
+    <div id="city-detail" class="city-detail hidden"></div>
+    <p class="hint muted small">اضغط على حي في المدينة أو من القائمة لعرض حالته، أو على حدث سابق لعرض سلسلة أثره.</p>
+  </section>
+
+  <!-- ===== سجل الأثر وشجرة السلسلة ===== -->
+  <section id="screen-chain" class="overlay hidden">
+    <div class="panel">
+      <div class="dialog-head">
+        <h2>سجل الأثر</h2>
+        <button class="btn small ghost" id="btn-chain-close" aria-label="إغلاق">✕</button>
+      </div>
+      <div class="chain-split">
+        <div id="chain-list" class="chain-list"></div>
+        <div id="chain-detail" class="chain-detail">
+          <p class="muted">اختر حدثًا من القائمة لترى كيف انتقل أثره خطوة بخطوة.</p>
+        </div>
+      </div>
+      <div class="panel-actions">
+        <button class="btn" id="btn-weekly">حصيلة الأسبوع</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== الإنجازات ===== -->
+  <section id="screen-achievements" class="overlay hidden">
+    <div class="panel">
+      <div class="dialog-head">
+        <h2>الإنجازات <span id="ach-count" class="muted small"></span></h2>
+        <button class="btn small ghost" id="btn-ach-close" aria-label="إغلاق">✕</button>
+      </div>
+      <div id="ach-list" class="ach-list"></div>
+    </div>
+  </section>
+
+  <!-- ===== المشاريع ===== -->
+  <section id="screen-projects" class="overlay hidden">
+    <div class="panel">
+      <div class="dialog-head">
+        <h2>مشاريع الأحياء</h2>
+        <button class="btn small ghost" id="btn-proj-close" aria-label="إغلاق">✕</button>
+      </div>
+      <p class="muted small">المشاريع الكبيرة تُفتح بطاقة الخير، وتزيد نور الحي وتغيّر شكله.</p>
+      <div id="proj-list" class="proj-list"></div>
+    </div>
+  </section>
+
+  <!-- ===== حصيلة الأسبوع ===== -->
+  <section id="screen-weekly" class="overlay hidden">
+    <div class="panel">
+      <div class="dialog-head">
+        <h2>حصيلة الأسبوع</h2>
+        <button class="btn small ghost" id="btn-weekly-close" aria-label="إغلاق">✕</button>
+      </div>
+      <div id="weekly-content"></div>
+    </div>
+  </section>
+
+  <!-- ===== القائمة الجانبية داخل اللعب ===== -->
+  <section id="screen-pause" class="overlay hidden">
+    <div class="panel narrow">
+      <h2>القائمة</h2>
+      <div class="panel-actions column">
+        <button class="btn primary" id="btn-resume">تابع اللعب</button>
+        <button class="btn" id="btn-pause-settings">الإعدادات</button>
+        <button class="btn" id="btn-pause-about">عن اللعبة</button>
+        <button class="btn" id="btn-pause-menu">القائمة الرئيسية</button>
+      </div>
+      <p class="muted small" id="pause-stats">—</p>
+    </div>
+  </section>
+
+  <!-- ===== الجولة التعليمية ===== -->
+  <div id="tutorial" class="tutorial hidden">
+    <div class="tutorial-card">
+      <div class="tutorial-dots" id="tutorial-dots"></div>
+      <h3 id="tutorial-title">—</h3>
+      <p id="tutorial-text">—</p>
+      <div class="tutorial-actions">
+        <button class="btn small ghost" id="btn-tutorial-skip">تخطي</button>
+        <button class="btn primary" id="btn-tutorial-next">التالي</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toasts" aria-live="polite"></div>
+  <div id="ach-pop" class="hidden" role="status">
+    <span class="ach-pop-icon">★</span>
+    <div><strong id="ach-pop-title">إنجاز</strong><br /><span id="ach-pop-desc" class="small"></span></div>
+  </div>
+</div>
+</body>
+</html>
