@@ -1,0 +1,58 @@
+import { chromium } from 'playwright';
+import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path';
+const root = '/downloads/build/athar-al-khair/dist';
+const OUT = '/downloads/final'; fs.mkdirSync(OUT, { recursive: true });
+const MIME = { '.html':'text/html','.js':'text/javascript','.css':'text/css','.ttf':'font/ttf','.svg':'image/svg+xml' };
+const server = http.createServer((req,res)=>{let p=decodeURIComponent(req.url.split('?')[0]);if(p==='/')p='/index.html';const f=path.join(root,p);if(!fs.existsSync(f)||fs.statSync(f).isDirectory()){res.writeHead(404);res.end();return;}res.writeHead(200,{'Content-Type':MIME[path.extname(f)]||'application/octet-stream'});fs.createReadStream(f).pipe(res);});
+await new Promise(r=>server.listen(0,'127.0.0.1',r));
+const base = `http://127.0.0.1:${server.address().port}/`;
+const browser = await chromium.launch({ args:['--enable-unsafe-swiftshader','--use-gl=angle','--use-angle=swiftshader','--no-sandbox'] });
+const errs=[];
+const page = await browser.newPage({ viewport:{width:844,height:390} });
+page.on('pageerror', e=>errs.push('pageerror: '+e.message));
+page.on('console', m=>{ if(m.type()==='error') errs.push('console: '+m.text()); });
+await page.goto(base,{waitUntil:'load'});
+await page.waitForSelector('#screen-menu:not(.hidden)',{timeout:60000});
+await page.click('#btn-new'); await page.waitForSelector('#screen-create:not(.hidden)');
+await page.click('#btn-viewer-create');
+await page.waitForSelector('#screen-viewer:not(.hidden)');
+await page.waitForTimeout(2200);
+for (const a of ['front','back','left','right','top']) {
+  await page.click(`#screen-viewer [data-angle="${a}"]`);
+  await page.waitForTimeout(900);
+  await page.screenshot({path:`${OUT}/p390-view-${a}.png`});
+}
+const box = await page.locator('#viewer-canvas').boundingBox();
+await page.mouse.move(box.x+box.width*0.5, box.y+box.height*0.5);
+await page.mouse.down();
+await page.mouse.move(box.x+box.width*0.5+120, box.y+box.height*0.5-30, {steps:12});
+await page.mouse.up();
+await page.waitForTimeout(700);
+await page.screenshot({path:`${OUT}/p390-view-drag.png`});
+await page.click('#btn-viewer-close');
+await page.waitForSelector('#screen-create:not(.hidden)');
+await page.click('#btn-create-start');
+await page.waitForSelector('#hud:not(.hidden)');
+await page.waitForTimeout(1500);
+await page.click('#btn-tutorial-skip').catch(()=>{});
+await page.evaluate(()=>{ window.__ATHAR__.teleport('market'); window.__ATHAR__.place(-23,4); window.__ATHAR__.setCamera(0.1,0.05,3.0); });
+await page.waitForTimeout(1200);
+await page.evaluate(()=>window.__ATHAR__.faceCamera());
+await page.waitForTimeout(2600);
+const moods = [['sad',24,'idle'],['happy',88,'idle'],['happy',88,'happy'],['greet',55,'greet']];
+for (const [tag,mv,an] of moods) {
+  await page.evaluate(([m,a])=>{ window.__ATHAR__.setMood('player',m); window.__ATHAR__.anim(a, 6); },[mv,an]);
+  await page.waitForTimeout(1100);
+  await page.screenshot({path:`${OUT}/p390-mood-${tag}-${an}.png`});
+}
+await page.evaluate(()=>window.__ATHAR__.enterCity());
+await page.waitForTimeout(2500);
+await page.screenshot({path:`${OUT}/p390-city-corners.png`});
+await page.evaluate(()=>{ window.__ATHAR__.exitCity(); });
+await page.waitForTimeout(1200);
+await page.evaluate(()=>{ window.__ATHAR__.place(60,40); window.__ATHAR__.setCamera(2.2,0.35,7.5); });
+await page.waitForTimeout(2200);
+await page.screenshot({path:`${OUT}/p390-edge.png`});
+await page.close();
+await browser.close(); server.close();
+console.log(errs.length?'ERR '+errs.slice(0,3).join(' | '):'no console errors');

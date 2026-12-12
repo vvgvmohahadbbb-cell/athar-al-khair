@@ -92,6 +92,7 @@
         <label class="check"><input type="checkbox" id="chk-scarf" /> <span>غطاء رأس</span></label>
       </div>
       <div class="preview-wrap"><canvas id="avatar-preview" width="220" height="220" aria-label="معاينة الشخصية"></canvas></div>
+      <button class="btn wide" id="btn-viewer-create">معاينة 3D من كل الجهات</button>
       <button class="btn primary wide" id="btn-create-start">ابدأ اللعب</button>
     </div>
   </section>
@@ -138,9 +139,29 @@
         <input id="chk-contrast" type="checkbox" />
       </div>
       <div class="panel-actions">
+        <button class="btn" id="btn-viewer-settings">معاينة الشخصية 3D</button>
         <button class="btn" id="btn-tutorial-again">إعادة الجولة التعليمية</button>
         <button class="btn danger" id="btn-reset">إعادة ضبط اللعبة</button>
         <button class="btn primary" id="btn-settings-close">رجوع</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== معاينة الشخصية 3D ===== -->
+  <section id="screen-viewer" class="overlay hidden">
+    <div class="panel viewer-panel">
+      <h2>معاينة الشخصية</h2>
+      <div class="viewer-stage"><canvas id="viewer-canvas" aria-label="معاينة ثلاثية الأبعاد للشخصية"></canvas></div>
+      <div class="viewer-angles">
+        <button class="btn sm" data-angle="front">أمام</button>
+        <button class="btn sm" data-angle="back">خلف</button>
+        <button class="btn sm" data-angle="right">يمين</button>
+        <button class="btn sm" data-angle="left">يسار</button>
+        <button class="btn sm" data-angle="top">أعلى</button>
+      </div>
+      <p class="muted small">اسحب بإصبعك لتدوير الشخصية، وحرّك للأعلى والأسفل لتغيير زاوية النظر.</p>
+      <div class="panel-actions">
+        <button class="btn primary" id="btn-viewer-close">رجوع</button>
       </div>
     </div>
   </section>
@@ -152,7 +173,7 @@
       <p><strong>أثر الخير</strong> لعبة قرارات ثلاثية الأبعاد بأسلوب المكعبات، في مدينة واحدة مفتوحة فيها ستة أحياء.</p>
       <p>كل قرار يبدأ أثرًا صغيرًا ثم ينتقل بين الناس عبر علاقاتهم: من شخص إلى من يحبه، إلى من يجاوره، إلى الحي كله. الخير يُلوّن المدينة ويُنيرها، والغلط اليومي يُغيّمها. وفي كل لحظة بابٌ للتوبة والإصلاح، والإصلاح الصادق يعيد النور ويزيد.</p>
       <p>اللعبة بلا مراحل مقفلة، وبلا إعلانات، وبلا شراء داخل التطبيق، وبلا موسيقى. كل الأصوات تُولَّد برمجيًا من الطبيعة: خطوات، رياح، طيور، ماء، وجرس لطيف عند الإنجاز.</p>
-      <p class="muted">المطوّر: <strong>قاسم الصفدي</strong> · النسخة 1.2</p>
+      <p class="muted">المطوّر: <strong>قاسم الصفدي</strong> · النسخة 1.3</p>
       <p class="muted small">النصوص التوجيهية في اللعبة (آيات وأحاديث وحِكم) تحتاج مراجعة شخص مختص قبل النشر. الآيات مذكورة باسم السورة ورقم الآية، والأحاديث بمصادرها ورُواتها، وما لم يتأكد مصدره ذُكر كحكمة عامة بلا نسبة.</p>
       <button class="btn primary" id="btn-about-close">رجوع</button>
     </div>
@@ -253,6 +274,7 @@
       <div class="panel-actions column">
         <button class="btn primary" id="btn-resume">تابع اللعب</button>
         <button class="btn" id="btn-pause-settings">الإعدادات</button>
+        <button class="btn" id="btn-viewer-pause">معاينة الشخصية 3D</button>
         <button class="btn" id="btn-pause-about">عن اللعبة</button>
         <button class="btn" id="btn-pause-menu">القائمة الرئيسية</button>
       </div>

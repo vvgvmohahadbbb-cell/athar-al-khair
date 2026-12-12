@@ -1,6 +1,8 @@
 /**
  * الواجهة: RTL كاملة، شاشات اللعبة، الحوار، سجل الأثر، الإنجازات، المشاريع، الإعدادات.
  */
+import { CharacterPreview } from './preview.js';
+
 const $ = (id) => document.getElementById(id);
 
 const TYPE_LABEL = { good: 'خير', ignore: 'تجاهل', wrong: 'غلط' };
@@ -49,6 +51,29 @@ export class UI {
   _emit(name, ...args) { if (this.callbacks[name]) this.callbacks[name](...args); }
 
   _bindStatic() {
+    // معاينة الشخصية 3D
+    this.preview = null;
+    this._viewerReturn = 'menu';
+    const openViewer = (from) => {
+      const app = (this.state && this.state.player && this.state.player.appearance) || this._createAppearance;
+      if (!app) return;
+      this._viewerReturn = from;
+      if (!this.preview) { this.preview = new CharacterPreview($('viewer-canvas')); window.__PREVIEW__ = this.preview; }
+      this.showScreen('viewer');
+      requestAnimationFrame(() => this.preview.show(app));
+    };
+    if ($('btn-viewer-create')) $('btn-viewer-create').addEventListener('click', () => openViewer('create'));
+    if ($('btn-viewer-settings')) $('btn-viewer-settings').addEventListener('click', () => openViewer('settings'));
+    if ($('btn-viewer-pause')) $('btn-viewer-pause').addEventListener('click', () => openViewer('pause'));
+    if ($('btn-viewer-close')) {
+      $('btn-viewer-close').addEventListener('click', () => {
+        if (this.preview) this.preview.hide();
+        this.showScreen(this._viewerReturn);
+      });
+    }
+    document.querySelectorAll('#screen-viewer [data-angle]').forEach((b) => {
+      b.addEventListener('click', () => { if (this.preview) this.preview.setAngle(b.dataset.angle); });
+    });
     $('btn-new').addEventListener('click', () => this._emit('newGame'));
     $('btn-continue').addEventListener('click', () => this._emit('continueGame'));
     $('btn-settings').addEventListener('click', () => this.openSettings());
@@ -94,7 +119,7 @@ export class UI {
 
   // ============ الشاشات ============
   showScreen(name) {
-    const screens = ['loading', 'menu', 'create', 'settings', 'about', 'game'];
+    const screens = ['loading', 'menu', 'create', 'settings', 'about', 'viewer', 'game'];
     for (const s of screens) {
       const el = $('screen-' + s);
       if (el) el.classList.toggle('hidden', s !== name);
@@ -333,13 +358,7 @@ export class UI {
       ctx.fillRect(cx - 26, H - 198, 8, 40);
       ctx.fillRect(cx + 18, H - 198, 8, 40);
     }
-    // عيون
-    ctx.fillStyle = '#2b2420';
-    ctx.fillRect(cx - 12, H - 184, 6, 6);
-    ctx.fillRect(cx + 6, H - 184, 6, 6);
-    // فم
-    ctx.fillStyle = '#7a4a44';
-    ctx.fillRect(cx - 6, H - 168, 12, 3);
+    // بلا ملامح وجه (قيد ديني): الرأس كتلة مجردة
     void u;
   }
 

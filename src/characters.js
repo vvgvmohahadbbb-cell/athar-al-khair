@@ -76,38 +76,15 @@ export class Character {
       hb.box(-hs * 0.55, hy - hs * 0.28, -0.06, 0.07, 0.44 * h, hs * 0.80, accent);
       hb.box(hs * 0.55, hy - hs * 0.28, -0.06, 0.07, 0.44 * h, hs * 0.80, accent);
     }
-    // الوجه: عيون (بياض + سواد) وحواجب وأنف
-    const eyeW = C('#f7f4ee');
-    const eyeD = C('#2b2420');
-    const ez = hs * 0.48;
-    for (const sx of [-1, 1]) {
-      hb.box(sx * hs * 0.22, hy + hs * 0.08, ez, 0.11 * h, 0.08 * h, 0.03, eyeW);
-      hb.box(sx * hs * 0.22 + sx * 0.012, hy + hs * 0.08, ez + 0.02, 0.055 * h, 0.07 * h, 0.02, eyeD);
-      hb.box(sx * hs * 0.22, hy + hs * 0.20, ez + 0.005, 0.13 * h, 0.028 * h, 0.02, hair);
-    }
-    hb.box(0, hy - hs * 0.06, ez + 0.03, 0.07 * h, 0.10 * h, 0.05, skin.clone().multiplyScalar(0.94));
-    if (look.beard) {
-      hb.box(0, hy - hs * 0.34, ez - 0.02, hs * 0.74, 0.16 * h, hs * 0.55, hair.clone().multiplyScalar(0.85));
-      hb.box(0, hy - hs * 0.24, hs * 0.30, hs * 0.86, 0.12 * h, 0.05, hair.clone().multiplyScalar(0.9));
-    }
+    // بلا ملامح وجه: الرأس كتلة مجردة، والتعبير كله في الجسد والحركة
     const headMesh = new THREE.Mesh(hb.build(), mat);
     headMesh.position.y = 0;
     this.parts.head = headMesh;
     this.group.add(headMesh);
 
-    // الفم: مكعبان يتحركان مع المزاج
-    const mouthMat = new THREE.MeshLambertMaterial({ color: '#8a4f48' });
-    const mouth = new THREE.Group();
-    const m1 = new THREE.Mesh(new THREE.BoxGeometry(0.13 * h, 0.035 * h, 0.03), mouthMat);
-    const m2 = new THREE.Mesh(new THREE.BoxGeometry(0.04 * h, 0.035 * h, 0.03), mouthMat);
-    m1.position.set(0, 0, 0);
-    m2.position.set(0.085 * h, 0, 0);
-    mouth.add(m1, m2);
-    mouth.position.set(0, hy - hs * 0.24, hs * 0.50);
-    this.parts.mouth = mouth;
-    this.parts.mouthA = m1;
-    this.parts.mouthB = m2;
-    this.group.add(mouth);
+    this.parts.mouth = null;
+    this.parts.mouthA = null;
+    this.parts.mouthB = null;
 
     // ---------- الجذع: قميص/ثوب بياقة وحاشية ----------
     const tb = new VoxBuilder();
@@ -175,13 +152,9 @@ export class Character {
     this._updateMouth();
   }
 
+  /** بلا وجه: المزاج يُترجم إلى وقفة الجسم (يُطبَّق في update) */
   _updateMouth() {
-    const { mouthA, mouthB } = this.parts;
-    if (!mouthA) return;
-    const happy = this.mood > MOOD_HAPPY;
-    const sad = this.mood < MOOD_SAD;
-    mouthA.rotation.z = happy ? 0.55 : sad ? -0.55 : 0;
-    mouthB.rotation.z = happy ? -0.55 : sad ? 0.55 : 0;
+    this.posture = this.mood > MOOD_HAPPY ? 'up' : this.mood < MOOD_SAD ? 'down' : 'mid';
   }
 
   playAnim(name, duration = 1.4) {
@@ -248,7 +221,6 @@ export class Character {
       p.armR.rotation.z = -0.05;
       p.torso.position.y = Math.abs(Math.sin(t)) * 0.045;
       p.head.position.y = Math.abs(Math.sin(t)) * 0.03;
-      p.mouth.position.y = (HEAD_Y - 0.40 * 0.24) * h + Math.abs(Math.sin(t)) * 0.03;
       p.torso.rotation.x = 0.05;
     } else {
       // تنفس ووقوف
@@ -260,7 +232,6 @@ export class Character {
       p.torso.position.y = breathe * 0.012;
       p.torso.scale.y = 1 + breathe * 0.018;
       p.head.position.y = breathe * 0.008;
-      p.mouth.position.y = (HEAD_Y - 0.40 * 0.24) * h + breathe * 0.008;
       p.torso.rotation.x *= 0.9;
       p.armL.rotation.z = 0.06 + Math.sin(t * 0.7) * 0.02;
       p.armR.rotation.z = -0.06 - Math.sin(t * 0.7) * 0.02;
@@ -272,7 +243,10 @@ export class Character {
     if (this.anim === 'greet') {
       p.armR.rotation.x = -2.1;
       p.armR.rotation.z = -0.35 + Math.sin(t * 6) * 0.28;
-      p.head.rotation.z = 0.05;
+      p.head.rotation.z = 0.07;
+      p.head.rotation.x = -0.06;
+      p.torso.rotation.x = -0.05;
+      p.armL.rotation.x = -0.12;
     } else if (this.anim === 'happy') {
       p.armL.rotation.x = -2.5;
       p.armR.rotation.x = -2.5;
@@ -295,10 +269,24 @@ export class Character {
       p.head.rotation.x = Math.sin(t * 3.4) * 0.05;
     } else if (!walking) {
       if (sad) {
-        p.head.rotation.x = 0.18;
-        p.torso.rotation.x = 0.08;
+        // حزن: رأس منخفض، ظهر منحنٍ، كتفان ساقطان، تنفس بطيء
+        p.head.rotation.x = 0.26;
+        p.head.rotation.z = 0.05;
+        p.torso.rotation.x = 0.13;
+        p.torso.scale.y = 0.975;
+        p.armL.rotation.z = 0.17;
+        p.armR.rotation.z = -0.17;
+        p.armL.rotation.x = 0.12;
+        p.armR.rotation.x = 0.12;
       } else if (happy) {
-        p.head.rotation.x = -0.05;
+        // فرح: صدر مفتوح، رأس مرفوع، تمايل خفيف، كتفان مرفوعان
+        p.head.rotation.x = -0.10;
+        p.head.rotation.z = Math.sin(t * 0.9) * 0.045;
+        p.torso.rotation.x = -0.05;
+        p.torso.scale.y = 1.015;
+        p.armL.rotation.z = -0.10 + Math.sin(t * 0.9) * 0.05;
+        p.armR.rotation.z = 0.10 - Math.sin(t * 0.9) * 0.05;
+        p.torso.position.y = (Math.sin(t * 0.5) * 0.5 + 0.5) * 0.02;
       } else {
         p.head.rotation.x *= 0.9;
         p.head.rotation.z *= 0.9;

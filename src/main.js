@@ -849,6 +849,12 @@ window.__ATHAR__ = {
   place(x, z) { if (chars.player) { chars.player.position.set(x, 0, z); world.clampToCity(chars.player.position); world.resolveCollision(chars.player.position); } },
   setCamera(yaw, pitch, dist) { rig.yaw = yaw; rig.pitch = pitch; rig.distance = dist; },
   hidePlayer(v) { if (chars.player) chars.player.group.visible = !v; },
+  renderInfo() {
+    const i = renderer.info;
+    return { calls: i.render.calls, triangles: i.render.triangles, geometries: i.memory.geometries, textures: i.memory.textures, programs: i.programs ? i.programs.length : -1 };
+  },
+  setMood(id, v) { const c = chars.get(id) || chars.player; if (c) c.setMood(v); },
+  anim(name, dur) { if (chars.player) chars.player.playAnim(name, dur || 3); },
   placeNpc(id, x, z) { const c = chars.get(id); if (c) { c.position.set(x, 0, z); c.target = null; } },
   faceNpc(id, a) { const c = chars.get(id); if (c) c.facing = a; },
   faceCamera() { if (chars.player) chars.player.facing = rig.yaw; },

@@ -423,3 +423,17 @@ body.reduce-motion * { animation: none !important; transition: none !important; 
 }
 .namelabel.player { border-color: rgba(233, 196, 106, 0.9); color: #ffe9b0; }
 .namelabel .job { color: #a9b6c6; font-weight: 400; }
+
+/* ===== معاينة الشخصية 3D ===== */
+.viewer-panel { max-width: 460px; }
+.viewer-stage {
+  position: relative; width: 100%; height: 42vh; min-height: 210px;
+  border-radius: 18px; overflow: hidden;
+  background: radial-gradient(circle at 50% 34%, #2b4257 0%, #17232f 62%, #0b131d 100%);
+  border: 1px solid var(--line);
+  touch-action: none;
+}
+#viewer-canvas { display: block; width: 100%; height: 100%; touch-action: none; cursor: grab; }
+#viewer-canvas:active { cursor: grabbing; }
+.viewer-angles { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; margin: 8px 0 4px; }
+.btn.sm { padding: 6px 12px; font-size: 13px; }
