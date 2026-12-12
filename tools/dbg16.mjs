@@ -1,0 +1,16 @@
+import { chromium } from 'playwright';
+import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path';
+const root='/downloads/build/athar-al-khair/dist';
+const MIME={'.html':'text/html','.js':'text/javascript','.css':'text/css','.ttf':'font/ttf','.svg':'image/svg+xml'};
+const server=http.createServer((q,r)=>{let p=decodeURIComponent(q.url.split('?')[0]);if(p==='/')p='/index.html';const f=path.join(root,p);if(!fs.existsSync(f)||fs.statSync(f).isDirectory()){r.writeHead(404);r.end();return;}r.writeHead(200,{'Content-Type':MIME[path.extname(f)]||'application/octet-stream'});fs.createReadStream(f).pipe(r);});
+await new Promise(r=>server.listen(0,'127.0.0.1',r));
+const base=`http://127.0.0.1:${server.address().port}/`;
+const browser=await chromium.launch({args:['--enable-unsafe-swiftshader','--use-gl=angle','--use-angle=swiftshader','--no-sandbox']});
+const page=await browser.newPage({viewport:{width:390,height:844}});
+page.on('pageerror',e=>console.log('PAGEERROR', e.message));
+page.on('console',m=>console.log('CONSOLE', m.type(), m.text().slice(0,300)));
+await page.goto(base,{waitUntil:'load'});
+await page.waitForTimeout(12000);
+console.log('menu visible', await page.isVisible('#screen-menu'));
+console.log('load text', await page.textContent('#load-text').catch(()=>'-'));
+await browser.close(); server.close();

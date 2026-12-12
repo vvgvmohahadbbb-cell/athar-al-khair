@@ -1,8 +1,8 @@
 /** الإعدادات: تطبيقها على الواجهة وعلى جودة الرسم. */
 export const QUALITY_PRESETS = {
-  low: { pixelRatio: 1, shadows: false, viewDistance: 130, fogNear: 50, particles: 0.5, npcDistance: 50 },
-  medium: { pixelRatio: 1.5, shadows: true, viewDistance: 190, fogNear: 75, particles: 0.8, npcDistance: 85 },
-  high: { pixelRatio: 2, shadows: true, viewDistance: 260, fogNear: 110, particles: 1, npcDistance: 120 }
+  low: { pixelRatio: 1, shadows: false, viewDistance: 175, fogNear: 72, particles: 0.5, npcDistance: 50 },
+  medium: { pixelRatio: 1.5, shadows: true, viewDistance: 245, fogNear: 105, particles: 0.8, npcDistance: 85 },
+  high: { pixelRatio: 2, shadows: true, viewDistance: 330, fogNear: 145, particles: 1, npcDistance: 120 }
 };
 
 export function resolveQuality(settings, autoQuality) {

@@ -76,7 +76,7 @@ function setPostFX(on) {
   if (composer || !renderer || !scene || !camera) return;
   composer = new EffectComposer(renderer);
   composer.addPass(new RenderPass(scene, camera));
-  bloomPass = new UnrealBloomPass(new THREE.Vector2(window.innerWidth, window.innerHeight), 0.22, 0.45, 0.97);
+  bloomPass = new UnrealBloomPass(new THREE.Vector2(window.innerWidth, window.innerHeight), 0.13, 0.34, 0.9);
   composer.addPass(bloomPass);
   composer.addPass(new OutputPass());
   composer.setSize(window.innerWidth, window.innerHeight);
@@ -152,7 +152,7 @@ async function boot() {
   renderer.setSize(window.innerWidth, window.innerHeight, false);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.12;
+  renderer.toneMappingExposure = 1.05;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
   scene = new THREE.Scene();
@@ -592,7 +592,7 @@ function enterCityView() {
   const vig = document.getElementById('vignette');
   if (vig) vig.style.opacity = '0.25';
   const preset = resolveQuality(state.settings, autoQuality);
-  world.setFogRange(130, 430);
+  world.setFogRange(215, 560);
   void preset;
   rig.setCityView(true, chars.player ? chars.player.position : null);
   ui.openCityView(data.neighborhoods, NB_INFO, state);
@@ -870,6 +870,11 @@ window.__ATHAR__ = {
   hidePlayer(v) { if (chars.player) chars.player.group.visible = !v; },
   setQuality(q) { state.settings.quality = q; applyQuality(); },
   setTime(t) { world.timeOfDay = t; },
+  setFov(v) { camera.fov = v; camera.updateProjectionMatrix(); },
+  setFog(near, far) { world.setFogRange(near, far); },
+  lookFrom(px, py, pz, tx, ty, tz) { rig.freeLook = { p: new THREE.Vector3(px, py, pz), t: new THREE.Vector3(tx, ty, tz) }; },
+  clearLook() { rig.freeLook = null; },
+  hideClouds(v) { if (world.cloudMesh) world.cloudMesh.visible = !v; },
   renderInfo() {
     const i = renderer.info;
     return { calls: i.render.calls, triangles: i.render.triangles, geometries: i.memory.geometries, textures: i.memory.textures, programs: i.programs ? i.programs.length : -1 };

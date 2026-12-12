@@ -185,6 +185,7 @@ export class World {
     this.waterMeshes = [];
     this.projectGroups = {};
     this.boxes = [];
+    this.footprints = [];
     this.rain = null;
     this.timeOfDay = 0.3;
     this.avgLight = 8;
@@ -208,8 +209,8 @@ export class World {
   _buildGround() {
     const b = new VoxBuilder();
     // الأرض تمتد إلى الأفق: لا حافة مرئية ولا سقوط
-    b.box(0, -0.6, 0, 520, 1.2, 520, C('#54604f'));
-    b.box(0, -0.35, 0, 300, 0.7, 300, C('#5d6a55'));
+    b.box(0, -0.6, 0, 520, 1.2, 520, C('#6b7a55'));
+    b.box(0, -0.35, 0, 300, 0.7, 300, C('#71805c'));
     // المدينة: رصف فاتح يغلب المشهد، والأسفلت شرائط ضيقة فقط
     b.box(0, -0.22, 0, 196, 0.46, 146, C('#a8a294'));
     const pave = ['#a8a294', '#ada797', '#a29c8e', '#b0aa9a', '#a49e90'];
@@ -287,25 +288,10 @@ export class World {
         b.box(x, 2.6, z, 1.2, 0.6, 0.12, C('#2f6f9f'));
       }
     }
-    // سور المدينة: يحدّ العالم بصريًا مع بوابات عند الطرق
-    const wall = C('#9a8f78');
-    const cap = C('#b6a98d');
-    const seg = (x, z, w, d) => {
-      b.box(x, 1.3, z, w, 2.6, d, wall);
-      b.box(x, 2.7, z, w + 0.3, 0.28, d + 0.3, cap);
-    };
-    for (let x = -92; x <= 92; x += 4) {
-      if (Math.abs(Math.abs(x) - 23) < 5 || Math.abs(x) < 4) continue;
-      seg(x, -66, 4, 0.9);
-      seg(x, 66, 4, 0.9);
-    }
-    for (let z = -64; z <= 64; z += 4) {
-      if (Math.abs(z) < 4) continue;
-      seg(-92, z, 0.9, 4);
-      seg(92, z, 0.9, 4);
-    }
+    // سور المدينة وبابها
+    this._buildCityWall(b);
     // ===== حقول وبساتين خارج السور: تملأ الفراغ بين السور والتلال =====
-    const soil = C('#8a7455');
+    const soil = C('#9c8560');
     for (let i = 0; i < 30; i++) {
       const side = i % 4;
       const along = -82 + Math.random() * 164;
@@ -505,6 +491,87 @@ export class World {
       b.box(x, h + 1.55, z, w * 0.16, 0.35, d * 0.16, wall2);
     }
     this.boxes.push(new THREE.Box3(new THREE.Vector3(x - w / 2, 0, z - d / 2), new THREE.Vector3(x + w / 2, h + 1, z + d / 2)));
+    this.footprints.push({ x, z, w, d });
+  }
+
+  // ============ جسم مجوّف: جدران بدل صندوق مصمت ============
+  /** يبني مبنى له جدران بسماكة وفتحة باب، وأرضية وسقف، ويسجّل مصدّات الجدران فقط */
+  _hollowShell(b, win, o) {
+    const x = o.x, z = o.z, w = o.w, d = o.d, h = o.h;
+    const t = o.t != null ? o.t : 0.9;
+    const wall = o.wall || C(MUD.wall);
+    const wall2 = o.wall2 || wall.clone().multiplyScalar(1.06);
+    const wood = C(MUD.wood), wood2 = C(MUD.wood2), wood3 = C(MUD.wood3);
+    const doorW = o.doorW != null ? o.doorW : 2.6;
+    const doorH = o.doorH != null ? o.doorH : 3.2;
+    const doorX = x + (o.doorX || 0);
+    const hw = w / 2, hd = d / 2;
+    const yb = 0.06;
+    // أرضية داخلية مرصوفة
+    b.box(x, 0.03, z, w - t, 0.06, d - t, C(MUD.stone3));
+    for (let gx = -hw + t + 1.1; gx < hw - t; gx += 2.2) b.box(x + gx, 0.062, z, 0.07, 0.02, d - t, C(MUD.stone2));
+    for (let gz = -hd + t + 1.1; gz < hd - t; gz += 2.2) b.box(x, 0.062, z + gz, w - t, 0.02, 0.07, C(MUD.stone2));
+    // قاعدة حجرية على المحيط فقط
+    const ring = (cx, cz, sx, sz) => b.sbox(cx, 0.30, cz, sx, 0.60, sz, C(MUD.stone2), 0.08);
+    ring(x, z + hd - t / 2, w + 0.3, t + 0.3);
+    ring(x, z - hd + t / 2, w + 0.3, t + 0.3);
+    ring(x - hw + t / 2, z, t + 0.3, d - t);
+    ring(x + hw - t / 2, z, t + 0.3, d - t);
+    // الجدران: أمامي بفتحة باب وعتب، وخلفي، وجانبان
+    const front = z + hd - t / 2;
+    const lw = (doorX - doorW / 2) - (x - hw);
+    const rw = (x + hw) - (doorX + doorW / 2);
+    if (lw > 0.2) b.sbox(x - hw + lw / 2, h / 2 + yb, front, lw, h, t, wall, 0.2);
+    if (rw > 0.2) b.sbox(x + hw - rw / 2, h / 2 + yb, front, rw, h, t, wall, 0.2);
+    b.box(doorX, doorH + (h - doorH) / 2 + yb, front, doorW, h - doorH, t, wall);
+    b.sbox(x, h / 2 + yb, z - hd + t / 2, w, h, t, wall, 0.2);
+    b.sbox(x - hw + t / 2, h / 2 + yb, z, t, h, d - 2 * t, wall, 0.2);
+    b.sbox(x + hw - t / 2, h / 2 + yb, z, t, h, d - 2 * t, wall, 0.2);
+    // سقف يغلق الداخل
+    b.box(x, h + 0.24 + yb, z, w + 0.5, 0.44, d + 0.5, wall2);
+    // إطار خشبي للباب
+    for (const sx of [-1, 1]) {
+      b.box(doorX + sx * (doorW / 2 + 0.14), doorH / 2 + yb, front + t / 2 + 0.04, 0.28, doorH, t + 0.14, wood2);
+    }
+    b.box(doorX, doorH + 0.16 + yb, front + t / 2 + 0.04, doorW + 0.7, 0.32, t + 0.16, wood);
+    // لوحا الباب مفتوحان إلى الداخل
+    const leafD = Math.min(doorW - 0.5, 2.4);
+    const leafZ = front - t / 2 - leafD / 2;
+    for (const sx of [-1, 1]) {
+      const px = doorX + sx * (doorW / 2 - 0.12);
+      b.box(px, doorH / 2 + yb, leafZ, 0.18, doorH - 0.16, leafD, wood2);
+      b.box(px, doorH * 0.66 + yb, leafZ, 0.24, 0.16, leafD - 0.2, wood3);
+      b.box(px, doorH * 0.3 + yb, leafZ, 0.24, 0.16, leafD - 0.2, wood3);
+    }
+    // عتبة الباب
+    b.box(doorX, 0.09, front + t / 2 + 0.1, doorW + 0.2, 0.18, t + 0.3, C(MUD.stone2));
+    // مصدّات: الجدران فقط، الباب مفتوح
+    const push = (cx, cz, sx, sz) => this.boxes.push(new THREE.Box3(
+      new THREE.Vector3(cx - sx / 2, 0, cz - sz / 2),
+      new THREE.Vector3(cx + sx / 2, h + 1, cz + sz / 2)));
+    this.footprints.push({ x, z, w, d });
+    if (lw > 0.2) push(x - hw + lw / 2, front, lw, t);
+    if (rw > 0.2) push(x + hw - rw / 2, front, rw, t);
+    push(x, z - hd + t / 2, w, t);
+    push(x - hw + t / 2, z, t, d);
+    push(x + hw - t / 2, z, t, d);
+    return { yb, backZ: z - hd + t, frontZ: front - t / 2, innerW: w - 2 * t, innerD: d - 2 * t };
+  }
+
+  /** قنديل داخلي مضيء */
+  _hangLamp(b, win, x, z, y) {
+    b.box(x, y + 0.7, z, 0.06, 1.4, 0.06, C(MUD.wood2));
+    b.box(x, y + 0.12, z, 0.5, 0.12, 0.5, C(MUD.wood3));
+    b.box(x, y - 0.12, z, 0.34, 0.3, 0.34, C(MUD.glow));
+    win.box(x, y - 0.14, z, 0.42, 0.4, 0.42, C(MUD.glow));
+  }
+
+  /** ضوء داخلي واحد للغرفة (بلا ظلال، تكلفة صغيرة) */
+  _roomLight(x, y, z, intensity = 16, dist = 20) {
+    const l = new THREE.PointLight(0xffd2a0, intensity, dist, 2);
+    l.position.set(x, y, z);
+    this.group.add(l);
+    (this.roomLights || (this.roomLights = [])).push(l);
   }
 
   _buildZone(id) {
@@ -527,7 +594,7 @@ export class World {
 
     const geo = b.build();
     const mat = new THREE.MeshLambertMaterial({ vertexColors: true });
-    mat.userData.uSat = { value: 0.2 };
+    mat.userData.uSat = { value: 0.45 };
     mat.onBeforeCompile = (shader) => {
       shader.uniforms.uSat = mat.userData.uSat;
       shader.fragmentShader = 'uniform float uSat;\n' + shader.fragmentShader.replace(
@@ -563,15 +630,91 @@ export class World {
     }
   }
 
+  // ============ سور المدينة وبابها ============
+  _buildCityWall(b) {
+    const wall = C('#e6d2a8'), wall2 = C(MUD.wall3), wallD = C('#d6bd92');
+    const stone = C(MUD.stone2), stone2 = C(MUD.stone);
+    const wood = C(MUD.wood), wood2 = C(MUD.wood2);
+    const glow = new VoxBuilder();
+    const H = 7.6, T = 1.9;
+    const X = 88, Z = 62;                 // الوجه الداخلي للسور
+    const run = (cx, cz, sx, sz, along, outX, outZ) => {
+      b.box(cx, 0.6, cz, sx + (outZ ? 0.5 : 0), 1.2, sz + (outX ? 0.5 : 0), stone);
+      b.sbox(cx, H / 2 + 0.6, cz, sx, H, sz, wall, 0.16);
+      b.box(cx, H + 0.72, cz, sx + 0.22, 0.24, sz + 0.22, wall2);
+      const n = Math.max(2, Math.round(along / 3.2));
+      for (let i = 0; i < n; i++) {
+        const f = (i + 0.5) / n - 0.5;
+        if (sx > sz) b.box(cx + f * (sx - 1.0), H + 1.12, cz, 1.15, 0.66, sz * 0.66, wall2);
+        else b.box(cx, H + 1.12, cz + f * (sz - 1.0), sx * 0.66, 0.66, 1.15, wall2);
+      }
+      const m = Math.max(1, Math.round(along / 9.6));
+      for (let i = 0; i < m; i++) {
+        const f = (i + 0.5) / m - 0.5;
+        if (sx > sz) b.box(cx + f * (sx - 2.4), H / 2, cz + outZ * (sz / 2 + 0.36), 1.3, H - 1.4, 0.72, wallD);
+        else b.box(cx + outX * (sx / 2 + 0.36), H / 2, cz + f * (sz - 2.4), 0.72, H - 1.4, 1.3, wallD);
+      }
+    };
+    const gate = 4.6;
+    const L1 = X + T - gate;
+    run(-(X + T + gate) / 2, Z + T / 2, L1, T, L1, 0, -1);
+    run((X + T + gate) / 2, Z + T / 2, L1, T, L1, 0, -1);
+    run(0, -(Z + T / 2), 2 * (X + T), T, 2 * (X + T), 0, 1);
+    run(X + T / 2, 0, T, 2 * Z, 2 * Z, -1, 0);
+    run(-(X + T / 2), 0, T, 2 * Z, 2 * Z, 1, 0);
+    // أبراج الأركان
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
+      const tx = sx * (X + T / 2), tz = sz * (Z + T / 2);
+      b.box(tx, 0.7, tz, 5.2, 1.4, 5.2, stone);
+      b.sbox(tx, (H + 1.4) / 2 + 0.7, tz, 4.6, H + 1.4, 4.6, wall, 0.18);
+      b.box(tx, H + 2.25, tz, 5.1, 0.3, 5.1, wall2);
+      for (let i = -1; i <= 1; i++) {
+        b.box(tx + i * 1.5, H + 2.65, tz - 2.1, 0.9, 0.6, 0.9, wall2);
+        b.box(tx + i * 1.5, H + 2.65, tz + 2.1, 0.9, 0.6, 0.9, wall2);
+        b.box(tx - 2.1, H + 2.65, tz + i * 1.5, 0.9, 0.6, 0.9, wall2);
+        b.box(tx + 2.1, H + 2.65, tz + i * 1.5, 0.9, 0.6, 0.9, wall2);
+      }
+    }
+    // برجا الباب
+    for (const sx of [-1, 1]) {
+      const tx = sx * (gate + 1.9), tz = Z + T / 2;
+      b.box(tx, 0.7, tz, 4.8, 1.4, 5.2, stone);
+      b.sbox(tx, (H + 2.4) / 2 + 0.7, tz, 4.2, H + 2.4, 4.6, wall2, 0.18);
+      b.box(tx, H + 3.3, tz, 4.7, 0.3, 5.1, wall2);
+      for (let i = -1; i <= 1; i++) {
+        b.box(tx + i * 1.4, H + 3.7, tz - 2.0, 0.9, 0.6, 0.9, wall2);
+        b.box(tx + i * 1.4, H + 3.7, tz + 2.0, 0.9, 0.6, 0.9, wall2);
+      }
+      glow.box(tx, 6.4, tz + 2.32, 0.8, 1.2, 0.08, C(MUD.glow));
+      glow.box(tx, 6.4, tz - 2.32, 0.8, 1.2, 0.08, C(MUD.glow));
+    }
+    // عتب حجري فوق الباب وعتبة تحته
+    b.box(0, H + 0.9, Z + T / 2, gate * 2 + 0.8, 1.1, T + 0.5, stone2);
+    b.box(0, H - 0.5, Z + T / 2, gate * 2 + 1.6, 0.5, T + 0.6, stone);
+    b.box(0, 0.14, Z + T / 2, gate * 2, 0.28, T + 1.4, stone2);
+    // لوحا الباب مفتوحان إلى الداخل
+    for (const sx of [-1, 1]) {
+      const lx = sx * (gate - 0.3);
+      const lz = Z - (gate - 1.0) / 2 + 0.3;
+      b.box(lx, 2.9, lz, 0.22, 5.8, gate - 1.0, wood2);
+      for (const ly of [1.7, 3.2, 4.6]) b.box(lx, ly, lz, 0.28, 0.2, gate - 1.2, wood);
+      b.box(lx - sx * 0.12, 2.9, lz, 0.1, 5.6, 0.1, C('#4a3a28'));
+    }
+    // أعمدة إنارة عند الباب
+    this._lamp(b, -gate - 3.2, Z - 2.4, 'residential');
+    this._lamp(b, gate + 3.2, Z - 2.4, 'residential');
+    const gm = new THREE.Mesh(glow.build(), new THREE.MeshBasicMaterial({ vertexColors: true }));
+    this.group.add(gm);
+  }
+
   _buildMosque(b, win, cx, cz, id) {
     const bx = cx, bz = cz - 11;
-    const wall = C(MUD.wall), wall2 = C(MUD.wall3), wood = C(MUD.wood), wood2 = C(MUD.wood2);
+    const wall = C(MUD.wall), wall2 = C(MUD.wall3), wood = C(MUD.wood), wood2 = C(MUD.wood2), wood3 = C(MUD.wood3);
     // صحن مرصوف
-    b.box(cx, 0.16, cz + 2, 30, 0.2, 22, C(MUD.stone3));
-    for (let i = -7; i <= 7; i++) b.box(cx + i * 2.1, 0.26, cz + 2, 0.08, 0.02, 21, C(MUD.stone2));
-    // قاعة الصلاة: جسم طيني
-    b.box(bx, 0.32, bz, 17.4, 0.64, 12.4, C(MUD.stone2));
-    b.sbox(bx, 3.6, bz, 16.5, 6.6, 11.5, wall, 0.24);
+    b.box(cx, 0.16, cz + 3.4, 30, 0.2, 16.5, C(MUD.stone3));
+    for (let i = -7; i <= 7; i++) b.box(cx + i * 2.1, 0.26, cz + 3.4, 0.08, 0.02, 16, C(MUD.stone2));
+    // قاعة الصلاة: جدران مجوّفة يمكن الدخول إليها
+    const hall = this._hollowShell(b, win, { x: bx, z: bz, w: 16.5, d: 11.5, h: 6.6, wall, wall2, doorW: 3.0, doorH: 3.6, t: 0.9 });
     b.box(bx, 7.1, bz, 17.0, 0.4, 12.0, wall2);
     // شرفات مسننة حول السطح
     for (let i = 0; i < 11; i++) {
@@ -589,16 +732,53 @@ export class World {
     b.box(bx - 8.2, 12.2, bz - 4.2, 2.9, 0.4, 2.9, wall2);
     b.box(bx - 8.2, 12.9, bz - 4.2, 2.1, 1.0, 2.1, C(MUD.wall3));
     b.box(bx - 8.2, 13.6, bz - 4.2, 1.2, 0.5, 1.2, C(MUD.wall));
-    // باب مقوّس خشبي
-    b.box(bx, 1.85, bz + 5.85, 3.0, 3.6, 0.3, C(MUD.stone2));
-    b.box(bx, 1.7, bz + 6.0, 2.3, 3.2, 0.14, wood2);
-    b.box(bx, 3.5, bz + 6.0, 2.4, 0.4, 0.18, wood);
-    for (let i = 0; i < 4; i++) b.box(bx - 1.0 + i * 0.66, 3.5 + (i === 0 || i === 3 ? 0 : 0.34), bz + 6.02, 0.1, 0.5, 0.06, C(MUD.wood3));
+    // إطار الباب المقوّس الحجري (الفتحة مفتوحة للمرور)
+    for (const sx of [-1, 1]) b.box(bx + sx * 1.75, 2.0, bz + 5.9, 0.5, 4.0, 0.42, C(MUD.stone));
+    b.box(bx, 4.15, bz + 5.9, 4.0, 0.5, 0.44, C(MUD.stone));
+    b.box(bx, 4.55, bz + 5.9, 2.4, 0.4, 0.4, C(MUD.stone2));
+    for (let i = 0; i < 3; i++) b.box(bx - 0.8 + i * 0.8, 4.6, bz + 5.94, 0.12, 0.34, 0.06, C(MUD.wood3));
     // نوافذ مقوّسة
     for (const dx of [-4.6, 4.6]) {
       b.box(bx + dx, 4.4, bz + 5.82, 1.5, 2.1, 0.2, C(MUD.dark));
       win.box(bx + dx, 4.4, bz + 5.9, 1.0, 1.5, 0.08, C(MUD.glow));
     }
+    // داخل قاعة الصلاة: محراب ومنبر وحصائر وأعمدة وقناديل
+    const ibz = bz, ibx = bx;
+    // محراب: تجويف مقوّس بسيط بلا نقوش ولا كتابة
+    const mz = hall.backZ + 0.02;
+    b.box(ibx, 1.75, mz + 0.08, 2.0, 3.5, 0.16, C(MUD.dark));
+    b.box(ibx, 1.6, mz + 0.16, 1.4, 3.0, 0.1, C('#5a5244'));
+    b.box(ibx, 3.25, mz + 0.16, 1.4, 0.5, 0.1, C('#5a5244'));
+    for (const sx of [-1, 1]) b.box(ibx + sx * 1.12, 1.75, mz + 0.2, 0.26, 3.5, 0.26, C(MUD.stone));
+    b.box(ibx, 3.62, mz + 0.2, 2.6, 0.26, 0.28, C(MUD.stone));
+    b.box(ibx, 0.12, mz + 0.6, 2.6, 0.24, 1.4, C(MUD.stone2));
+    // منبر خشبي بثلاث درجات على يمين المحراب
+    for (let i = 0; i < 3; i++) {
+      b.box(ibx + 4.2, 0.24 + i * 0.4, mz + 1.0 + i * 0.55, 1.8, 0.4, 1.6 - i * 0.3, wood);
+    }
+    b.box(ibx + 4.2, 1.9, mz + 2.0, 1.8, 0.16, 1.0, wood3);
+    for (const sx of [-1, 1]) b.box(ibx + 4.2 + sx * 0.8, 1.05, mz + 2.4, 0.16, 1.9, 0.16, wood2);
+    // حصائر مفروشة باتجاه واحد
+    for (let i = 0; i < 4; i++) {
+      const rz = ibz - 3.4 + i * 1.9;
+      b.box(ibx, 0.14, rz, 12.4, 0.08, 1.6, C(i % 2 ? '#8a6444' : '#7d5a3c'));
+      b.box(ibx, 0.19, rz + 0.76, 12.4, 0.04, 0.14, C('#5b422c'));
+      b.box(ibx, 0.19, rz - 0.76, 12.4, 0.04, 0.14, C('#5b422c'));
+    }
+    // أعمدة خشبية تحمل السقف
+    for (const px of [-4.6, 4.6]) for (const pz of [-2.6, 2.6]) {
+      b.box(ibx + px, 3.1, ibz + pz, 0.42, 6.2, 0.42, wood);
+      b.box(ibx + px, 6.1, ibz + pz, 0.72, 0.24, 0.72, wood3);
+      b.box(ibx + px, 0.22, ibz + pz, 0.72, 0.36, 0.72, C(MUD.stone2));
+    }
+    // قناديل معلّقة وضوء داخلي
+    this._hangLamp(b, win, ibx - 2.6, ibz - 1.0, 4.9);
+    this._hangLamp(b, win, ibx + 2.6, ibz - 1.0, 4.9);
+    this._hangLamp(b, win, ibx, ibz + 2.4, 4.9);
+    this._roomLight(ibx, 4.4, ibz, 11, 17);
+    // جرار عند الباب
+    this._jar(b, ibx + 3.6, ibz + 4.6, 0.9);
+    this._jar(b, ibx - 3.6, ibz + 4.6, 0.8);
     // نافورة وبئر صغير
     b.box(cx, 0.34, cz + 5, 4.4, 0.44, 4.4, C(MUD.stone));
     this._water(cx, cz + 5, 3.4, 0.58);
@@ -651,36 +831,52 @@ export class World {
   }
 
   _buildSchool(b, win, cx, cz, id) {
-    const wall = C(MUD.wall), wall2 = C(MUD.wall3), wood = C(MUD.wood), wood2 = C(MUD.wood2);
+    const wall = C(MUD.wall), wall2 = C(MUD.wall3), wood = C(MUD.wood), wood2 = C(MUD.wood2), wood3 = C(MUD.wood3);
     const bz = cz - 9;
     // باحة أمامية
     b.box(cx, 0.14, cz + 3, 30, 0.2, 18, C('#c9b78f'));
     for (let i = -6; i <= 6; i++) b.box(cx + i * 2.4, 0.24, cz + 3, 0.08, 0.02, 17, C('#bda986'));
-    // غرفتان متجاورتان
+    // غرفتان متجاورتان، لكل واحدة باب يدخل إليه
     const roomW = 11.5, gap = 1.2;
     for (const sx of [-1, 1]) {
       const rx = cx + sx * (roomW / 2 + gap / 2);
-      b.box(rx, 0.32, bz, roomW + 0.4, 0.64, 10.4, C(MUD.stone2));
-      b.sbox(rx, 3.3, bz, roomW, 6.0, 10, wall, 0.24);
+      const room = this._hollowShell(b, win, { x: rx, z: bz, w: roomW, d: 10, h: 6.0, wall, wall2, doorW: 2.4, doorH: 2.8, doorX: sx * 2.4, t: 0.9 });
       b.box(rx, 6.45, bz, roomW + 0.4, 0.4, 10.4, wall2);
       // شرفات مسننة
       for (let i = 0; i < 7; i++) {
         const cxx = rx - roomW / 2 + 0.8 + i * ((roomW - 1.6) / 6);
         for (const sz of [1, -1]) b.box(cxx, 6.9, bz + sz * 4.8, 0.7, 0.46, 0.4, wall2);
       }
-      // باب كل غرفة
-      const dx = rx + sx * 2.4;
-      b.box(dx, 1.4, bz + 5.05, 1.8, 2.8, 0.18, wall2);
-      b.box(dx, 1.3, bz + 5.14, 1.4, 2.5, 0.1, wood2);
-      b.box(dx, 2.85, bz + 5.18, 2.2, 0.2, 0.34, wood);
-      // نوافذ
+      // نوافذ خارجية + ضوء داخل من النافذة
       for (const wx of [rx - 3.4, rx + 3.4]) {
         b.box(wx, 3.1, bz + 5.0, 1.5, 1.8, 0.24, wall.clone().multiplyScalar(0.8));
         b.box(wx, 3.1, bz + 5.1, 1.1, 1.4, 0.08, wood2);
         win.box(wx, 3.1, bz + 5.13, 0.8, 1.1, 0.06, C(MUD.glow));
+        win.box(wx, 3.1, bz + 4.72, 0.9, 1.2, 0.06, C(MUD.glow));
         b.box(wx, 4.1, bz + 5.12, 1.7, 0.16, 0.36, wood);
       }
-      this.boxes.push(new THREE.Box3(new THREE.Vector3(rx - roomW / 2, 0, bz - 5), new THREE.Vector3(rx + roomW / 2, 6.6, bz + 5)));
+      // داخل الغرفة: سبورة بلا كتابة، مقاعد، رفّ، قنديل
+      const bzIn = room.backZ + 0.03;
+      b.box(rx, 2.7, bzIn, 3.6, 1.7, 0.12, C('#4c4a42'));
+      b.box(rx, 2.7, bzIn + 0.07, 3.9, 2.0, 0.06, wood);
+      b.box(rx, 1.62, bzIn + 0.14, 4.0, 0.16, 0.22, wood3);
+      for (let r = 0; r < 3; r++) {
+        const rz = bz + 1.0 - r * 1.9;
+        b.box(rx, 0.42, rz, 6.4, 0.14, 0.9, wood3);
+        for (const lx of [-2.8, 2.8]) b.box(rx + lx, 0.2, rz, 0.14, 0.42, 0.7, wood2);
+        b.box(rx, 0.72, rz - 0.55, 6.2, 0.1, 0.14, wood);
+        for (let k = 0; k < 3; k++) b.box(rx - 2.2 + k * 2.2, 0.06, rz + 0.9, 1.5, 0.03, 1.2, C('#a3866a'));
+      }
+      // رفّ كتب على الجدار الجانبي
+      const shx = rx + (sx > 0 ? 1 : -1) * (roomW / 2 - 0.9);
+      b.box(shx, 1.5, bz + 1.2, 0.3, 0.12, 3.2, wood);
+      b.box(shx, 2.2, bz + 1.2, 0.3, 0.12, 3.2, wood);
+      for (let i = 0; i < 7; i++) {
+        b.box(shx, 1.72, bz + 0.1 + i * 0.44, 0.26, 0.34, 0.3, C(['#7a5c3c', '#8f6f47', '#6b5136', '#96784e'][i % 4]));
+      }
+      this._hangLamp(b, win, rx, bz + 0.4, 4.4);
+      this._roomLight(rx, 3.8, bz + 0.6, 9, 14);
+      this._jar(b, rx - (sx > 0 ? 1 : -1) * 3.4, bz + 3.6, 0.85);
     }
     // فاصل بين الغرفتين
     b.box(cx, 2.6, bz + 4.6, gap, 4.4, 1.0, wall2);
@@ -939,7 +1135,7 @@ export class World {
   }
 
   _buildTrees() {
-    const spots = [];
+    let spots = [];
     for (let x = -74; x <= 74; x += 9) {
       for (const z of [-17.5, 17.5]) {
         if (Math.abs(Math.abs(x) - 23) < 5) continue;
@@ -956,6 +1152,8 @@ export class World {
         spots.push({ x, z: zz, nb: z.id, s: rnd(0.8, 1.2) });
       }
     }
+    const inBuilding = (x, z) => this.footprints.some((f) => Math.abs(x - f.x) < f.w / 2 + 1.4 && Math.abs(z - f.z) < f.d / 2 + 1.4);
+    spots = spots.filter((sp) => !inBuilding(sp.x, sp.z));
     const oliveSpots = spots.filter((_, i) => i % 3 !== 0);
     const pineSpots = spots.filter((_, i) => i % 3 === 0);
     const trunkGeo = new THREE.CylinderGeometry(0.2, 0.34, 2.0, 6, 1);
@@ -1046,6 +1244,7 @@ export class World {
     }
     this.group.add(clouds);
     this.cloudMesh = clouds;
+    this.cloudMesh = clouds;
   }
 
   _buildRain() {
@@ -1066,17 +1265,21 @@ export class World {
   }
 
   _buildLights() {
-    this.hemi = new THREE.HemisphereLight(0xbcd2e8, 0x4a4234, 0.9);
+    this.hemi = new THREE.HemisphereLight(0xd2e0f0, 0x9a8b6e, 0.9);
     this.scene.add(this.hemi);
-    this.sun = new THREE.DirectionalLight(0xffe0b0, 1.15);
+    this.sun = new THREE.DirectionalLight(0xffe0b0, 1.05);
     this.sun.position.set(38, 62, 26);
     this.sun.castShadow = false;
     this.scene.add(this.sun);
     // ضوء تعبئة بارد من الجهة المقابلة (ثلاثي النقاط)
-    this.fill = new THREE.DirectionalLight(0x8fa8c8, 0.35);
+    this.fill = new THREE.DirectionalLight(0x8fa8c8, 0.38);
     this.fill.position.set(-40, 30, -30);
     this.scene.add(this.fill);
-    this.ambient = new THREE.AmbientLight(0x4a5a70, 0.45);
+    // ضوء تعبئة من الشمال حتى لا يبقى وجه السور الشمالي أسود
+    this.fillN = new THREE.DirectionalLight(0xa8c0da, 0.5);
+    this.fillN.position.set(-26, 44, -74);
+    this.scene.add(this.fillN);
+    this.ambient = new THREE.AmbientLight(0x9a9488, 0.8);
     this.scene.add(this.ambient);
   }
 
@@ -1206,6 +1409,12 @@ export class World {
 
   // ============ الجودة ============
   setQuality(q) {
+    if (this.roomLights) {
+      for (const l of this.roomLights) {
+        if (q === 'low') { if (l.parent) l.parent.remove(l); }
+        else if (!l.parent) this.group.add(l);
+      }
+    }
     this.quality = q;
     const p = this.qualityPreset;
     this.viewDistance = p ? p.viewDistance : 160;
@@ -1438,8 +1647,8 @@ export class World {
   }
 
   clampToCity(v) {
-    v.x = Math.max(-88, Math.min(88, v.x));
-    v.z = Math.max(-62, Math.min(62, v.z));
+    v.x = Math.max(-87.1, Math.min(87.1, v.x));
+    v.z = Math.max(-61.1, Math.min(61.1, v.z));
     return v;
   }
 

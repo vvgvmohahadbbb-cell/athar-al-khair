@@ -7,8 +7,8 @@ const root = path.resolve(import.meta.dirname, '..');
 const read = (f) => JSON.parse(fs.readFileSync(path.join(root, 'data', f), 'utf8'));
 
 let errors = 0;
-const fail = (m) => { console.error('✗ ' + m); errors++; };
-const ok = (m) => console.log('✓ ' + m);
+const fail = (m) => { console.error('FAIL ' + m); errors++; };
+const ok = (m) => console.log('OK ' + m);
 
 const sit = read('situations.json');
 const quotes = read('quotes.json');

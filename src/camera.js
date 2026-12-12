@@ -44,7 +44,7 @@ export class CameraRig {
     };
     const target = new THREE.Vector3(0, 0, 0);
     const to = on
-      ? { pos: new THREE.Vector3(focus ? focus.x * 0.1 : 0, 58, focus ? focus.z * 0.1 + 74 : 74), look: target }
+      ? { pos: new THREE.Vector3(focus ? focus.x * 0.08 : 0, 96, focus ? focus.z * 0.08 + 126 : 126), look: target }
       : { pos: null, look: null };
     this.mode = on ? 'city' : 'third';
     if (on) {
@@ -64,6 +64,11 @@ export class CameraRig {
   }
 
   update(dt, targetPos, opts = {}) {
+    if (this.freeLook) {
+      this.camera.position.copy(this.freeLook.p);
+      this.camera.lookAt(this.freeLook.t);
+      return;
+    }
     if (this.mode === 'city') {
       if (this.transition) {
         this.transition.t += dt / this.transition.dur;
