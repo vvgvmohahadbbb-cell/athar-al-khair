@@ -155,6 +155,17 @@ const C = (hex) => new THREE.Color(hex);
 const rnd = (a, b) => a + Math.random() * (b - a);
 const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
 
+
+// ألوان القرية من لوحة التصميم: طين، حجر، خشب، قماش
+const MUD = {
+  wall: '#d8b98c', wall2: '#cfae86', wall3: '#e2cfa8', dark: '#b8935f',
+  stone: '#c9c2b0', stone2: '#b4ad9c', stone3: '#d5cec0',
+  wood: '#8a6440', wood2: '#6b4a2e', wood3: '#a9784a',
+  cloth: '#efe6d0', cloth2: '#d9b98c', cloth3: '#c9a06a',
+  leaf: '#6f7f4f', leaf2: '#55693c', leaf3: '#7f8f5a', trunk: '#6d5138',
+  clay: '#b5714f', clay2: '#9a5b3f', glow: '#ffd98a'
+};
+
 export class World {
   constructor(scene, renderer, { quality = 'medium', seed = 1 } = {}) {
     this.scene = scene;
@@ -406,79 +417,92 @@ export class World {
   }
 
   _building(b, win, x, z, w, d, h, color, floors, opts = {}) {
-    const roof = opts.roof || 'flat';
-    const trim = color.clone().multiplyScalar(1.14);
-    const base = color.clone().multiplyScalar(0.68);
-    const apron = C('#8d8878');
-    // ظل تلامس مع الأرض (إيهام Ambient Occlusion)
-    b.box(x, 0.05, z, w + 0.9, 0.12, d + 0.9, apron);
-    // قاعدة أغمق بحواف ناعمة
-    b.sbox(x, 0.28, z, w + 0.24, 0.56, d + 0.24, base, 0.1);
-    // الجسم: حواف مشطوفة بدل الزوايا الحادة
-    b.sbox(x, h / 2 + 0.3, z, w, h, d, color, 0.22);
-    // إفريز أعلى
-    b.sbox(x, h + 0.42, z, w + 0.5, 0.3, d + 0.5, trim, 0.08);
-
-    // السقف
-    if (roof === 'gable') {
-      const steps = 4;
-      for (let i = 0; i < steps; i++) {
-        const k = 1 - i / steps;
-        b.sbox(x, h + 0.62 + i * 0.42, z, w * k + 0.5, 0.42, d * k + 0.5, C('#a8694a'), 0.07);
-      }
-      b.box(x, h + 0.62 + steps * 0.42, z, 0.5, 0.3, 0.5, trim);
-    } else if (roof === 'dome') {
-      b.sbox(x, h + 0.62, z, w * 0.62, 0.5, d * 0.62, trim, 0.1);
-      b.sbox(x, h + 1.05, z, w * 0.52, 0.7, d * 0.52, C('#5f8f7d'), 0.16);
-      b.sbox(x, h + 1.62, z, w * 0.34, 0.6, d * 0.34, C('#74b09a'), 0.14);
-      b.box(x, h + 2.2, z, 0.35, 0.5, 0.35, C('#e9c46a'));
-    } else {
-      b.sbox(x, h + 0.66, z, w + 0.2, 0.22, d + 0.2, C('#8d8676'), 0.06);
-      if (opts.tank) {
-        b.box(x + w * 0.28, h + 1.35, z - d * 0.22, 1.5, 1.5, 1.5, C('#8fa3ad'));
-        b.box(x + w * 0.28, h + 0.85, z - d * 0.22, 0.3, 0.5, 0.3, C('#6c7c85'));
-      }
+    const wall = color || C(MUD.wall);
+    const wall2 = wall.clone().multiplyScalar(1.06);
+    const dark = wall.clone().multiplyScalar(0.8);
+    const wood = C(MUD.wood), wood2 = C(MUD.wood2), wood3 = C(MUD.wood3);
+    // ظل تلامس مع الأرض
+    b.box(x, 0.05, z, w + 0.8, 0.1, d + 0.8, C('#b39c78'));
+    // قاعدة حجرية
+    b.sbox(x, 0.30, z, w + 0.28, 0.60, d + 0.28, C(MUD.stone2), 0.1);
+    // جسم طيني بحواف مشطوفة
+    b.sbox(x, h / 2 + 0.32, z, w, h, d, wall, 0.26);
+    // شريط علوي أفتح
+    b.sbox(x, h + 0.2, z, w + 0.24, 0.3, d + 0.24, wall2, 0.08);
+    // سور السطح المسنن
+    const cn = Math.max(3, Math.round(w / 1.5));
+    for (let i = 0; i < cn; i++) {
+      const cxx = x - w / 2 + (w / (cn - 1)) * i;
+      for (const sz of [1, -1]) b.box(cxx, h + 0.6, z + sz * (d / 2 - 0.15), 0.8, 0.52, 0.44, wall2);
     }
-
-    // نوافذ بإطارات
-    const n = Math.max(1, floors);
-    for (let f = 0; f < n; f++) {
-      const wy = 1.9 + f * (h - 1.6) / n;
-      if (wy > h - 0.6) break;
-      const cols = Math.max(1, Math.floor(w / 2.6));
+    const cnz = Math.max(2, Math.round(d / 1.7));
+    for (let i = 0; i < cnz; i++) {
+      const czz = z - d / 2 + (d / (cnz - 1 || 1)) * i;
+      for (const sx of [1, -1]) b.box(x + sx * (w / 2 - 0.15), h + 0.6, czz, 0.44, 0.52, 0.8, wall2);
+    }
+    // أطراف عوارض خشبية بارزة تحت السطح
+    const beams = Math.max(3, Math.round(w / 2.4));
+    for (let i = 0; i < beams; i++) {
+      const bx = x - w / 2 + 0.9 + (i * (w - 1.8)) / Math.max(1, beams - 1);
+      for (const sz of [1, -1]) b.box(bx, h - 0.3, z + sz * (d / 2 + 0.1), 0.2, 0.2, 0.42, wood);
+    }
+    // باب خشبي بعتبة
+    const doorX = opts.doorX != null ? x + opts.doorX : x;
+    b.box(doorX, 1.2, z + d / 2 + 0.05, 1.6, 2.4, 0.16, wall2);
+    b.box(doorX, 1.1, z + d / 2 + 0.13, 1.2, 2.1, 0.08, wood2);
+    b.box(doorX, 1.95, z + d / 2 + 0.16, 1.3, 0.12, 0.06, wood);
+    b.box(doorX, 2.5, z + d / 2 + 0.16, 2.0, 0.2, 0.34, wood2);
+    // نوافذ صغيرة بعمق وأبواب خشبية مفتوحة قليلًا
+    const rows = Math.max(1, floors | 0 || 1);
+    for (let f = 0; f < rows; f++) {
+      const wy = 2.0 + (f * (h - 2.0)) / rows;
+      if (wy > h - 0.8) break;
+      const cols = Math.max(1, Math.floor(w / 3.4));
       for (let i = 0; i < cols; i++) {
         const wx = x - w / 2 + (w / cols) * (i + 0.5);
+        if (f === 0 && Math.abs(wx - doorX) < 1.6) continue;
         for (const sz of [1, -1]) {
-          const zz = z + sz * (d / 2 + 0.07);
-          b.box(wx, wy, zz, 1.25, 1.35, 0.1, trim);
-          b.box(wx, wy - 0.06, zz + sz * 0.05, 1.05, 1.2, 0.08, C('#f0e9d6'));
-          win.box(wx, wy + 0.2, zz + sz * 0.07, 0.86, 0.62, 0.08, C('#b9cdd8'));
-          win.box(wx, wy - 0.28, zz + sz * 0.07, 0.86, 0.5, 0.08, C('#8ea4b1'));
-          win.box(wx, wy - 0.02, zz + sz * 0.09, 0.06, 1.14, 0.06, C('#e8dfc8'));
+          const zz = z + sz * (d / 2 + 0.01);
+          b.box(wx, wy, zz, 1.1, 1.2, 0.22, dark);
+          b.box(wx, wy, zz + sz * 0.09, 0.78, 0.88, 0.08, wood2);
+          win.box(wx, wy, zz + sz * 0.11, 0.56, 0.66, 0.06, C(MUD.glow));
+          b.box(wx, wy + 0.68, zz + sz * 0.1, 1.34, 0.14, 0.34, wood);
         }
       }
     }
-    // باب
-    b.box(x + w * 0.16, 1.15, z + d / 2 + 0.08, 1.2, 2.3, 0.12, C('#6b4a2e'));
-    b.box(x + w * 0.16, 2.36, z + d / 2 + 0.1, 1.5, 0.16, 0.16, trim);
-
-    // تفاصيل اختيارية
-    if (opts.awning) {
-      b.box(x - w * 0.14, 2.35, z + d / 2 + 0.55, w * 0.55, 0.12, 1.3, C(opts.awning));
-      b.box(x - w * 0.14, 2.1, z + d / 2 + 1.1, w * 0.55, 0.5, 0.1, C(opts.awning).multiplyScalar(0.9));
-    }
-    if (opts.balcony) {
-      b.box(x - w * 0.18, 3.1, z + d / 2 + 0.45, w * 0.42, 0.16, 1.1, C('#b5a68a'));
-      b.box(x - w * 0.18, 3.5, z + d / 2 + 0.95, w * 0.42, 0.7, 0.1, C('#8a7c62'));
-    }
-    if (opts.ac) {
-      for (let i = 0; i < 2; i++) b.box(x - w * 0.3 + i * 1.6, 3.4 + i * 1.9, z + d / 2 + 0.22, 0.8, 0.55, 0.35, C('#b9c0c4'));
-    }
-    if (opts.sign) {
-      b.box(x + w * 0.18, 3.2, z + d / 2 + 0.2, w * 0.34, 0.85, 0.14, C(opts.sign));
-    }
+    // سلّم خارجي (بيت من طابقين)
     if (opts.stairs) {
-      for (let i = 0; i < 4; i++) b.box(x - w * 0.34, 0.2 + i * 0.28, z + d / 2 + 0.6 + i * 0.3, 1.4, 0.28, 0.3, C('#b0a893'));
+      const sx2 = x + w / 2 - 0.6;
+      for (let i = 0; i < 7; i++) {
+        b.box(sx2, 0.35 + i * 0.34, z + d / 2 + 0.9 - i * 0.42, 1.5, 0.34, 0.5, C(MUD.stone2));
+      }
+      b.box(sx2, h * 0.55, z + d / 2 + 0.6, 0.16, h * 0.9, 0.16, wood);
+    }
+    // فناء بسور منخفض
+    if (opts.courtyard) {
+      const cw = w + 3.2, cd = 4.2;
+      for (const sz of [1]) {
+        b.box(x, 0.85, z + d / 2 + cd, cw, 1.7, 0.4, wall.clone().multiplyScalar(0.94));
+        b.box(x - cw / 2, 0.85, z + d / 2 + cd / 2, 0.4, 1.7, cd, wall.clone().multiplyScalar(0.94));
+        b.box(x + cw / 2, 0.85, z + d / 2 + cd / 2, 0.4, 1.7, cd, wall.clone().multiplyScalar(0.94));
+      }
+      b.box(x - cw / 2 + 1.2, 0.85, z + d / 2 + cd, 1.6, 1.7, 0.42, wood2);
+    }
+    // مظلة قماشية (دكان)
+    if (opts.awning) {
+      const aw = w * 0.8;
+      for (let i = 0; i < 6; i++) {
+        b.box(x - aw / 2 + (aw / 6) * (i + 0.5), 2.75, z + d / 2 + 0.85, aw / 6, 0.1, 1.7, C(i % 2 ? MUD.cloth2 : MUD.cloth));
+      }
+      for (const dx of [-aw / 2 + 0.2, aw / 2 - 0.2]) b.box(x + dx, 1.4, z + d / 2 + 1.6, 0.16, 2.8, 0.16, wood);
+      b.box(x, 1.05, z + d / 2 + 0.75, w * 0.72, 0.18, 0.9, wood3);   // منضدة
+      b.box(x, 0.62, z + d / 2 + 0.75, w * 0.66, 0.9, 0.7, wood2);
+    }
+    // قباب صغيرة اختيارية
+    if (opts.dome) {
+      b.box(x, h + 0.75, z, w * 0.4, 0.35, d * 0.4, wall2);
+      b.box(x, h + 1.15, z, w * 0.3, 0.5, d * 0.3, C(MUD.wall3));
+      b.box(x, h + 1.55, z, w * 0.16, 0.35, d * 0.16, wall2);
     }
     this.boxes.push(new THREE.Box3(new THREE.Vector3(x - w / 2, 0, z - d / 2), new THREE.Vector3(x + w / 2, h + 1, z + d / 2)));
   }
@@ -541,92 +565,138 @@ export class World {
 
   _buildMosque(b, win, cx, cz, id) {
     const bx = cx, bz = cz - 11;
-    b.box(bx, 0.05, bz, 17, 0.1, 12, C('#3d4650'));
-    b.box(bx, 3.5, bz, 16, 6.8, 11, C('#e2d8c2'));
-    b.box(bx, 0.4, bz, 16.3, 0.8, 11.3, C('#c4b696'));
-    for (const sx of [-1, 1]) for (const sz of [-1, 1]) b.box(bx + sx * 7.7, 3.5, bz + sz * 5.2, 0.5, 6.8, 0.5, C('#efe7d3'));
-    b.box(bx, 7.05, bz, 16.8, 0.5, 11.8, C('#c8b998'));
-    b.box(bx, 7.55, bz, 6.4, 0.6, 6.4, C('#5f8f7d'));
-    b.box(bx, 8.2, bz, 5, 0.8, 5, C('#69a08b'));
-    b.box(bx, 9, bz, 3.4, 0.9, 3.4, C('#74b09a'));
-    b.box(bx, 9.8, bz, 1.6, 0.8, 1.6, C('#e9c46a'));
-    b.box(bx - 9, 6.5, bz - 4, 2.6, 13, 2.6, C('#e8dfca'));
-    b.box(bx - 9, 13.5, bz - 4, 3.4, 0.8, 3.4, C('#5f8f7d'));
-    b.box(bx - 9, 14.5, bz - 4, 1.2, 1.6, 1.2, C('#e9c46a'));
-    b.box(bx, 1.6, bz + 5.6, 2.8, 3.2, 0.4, C('#6b5230'));
-    win.box(bx, 2.4, bz + 5.85, 2, 2.2, 0.2, C('#a8bfcc'));
-    for (let i = -1; i <= 1; i += 2) win.box(bx + i * 5, 4.6, bz + 5.65, 1.6, 2.4, 0.2, C('#a8bfcc'));
-    // ساحة ونافورة صغيرة
-    b.box(cx, 0.2, cz + 4, 24, 0.14, 13, C('#d5cbb4'));
-    b.box(cx, 0.32, cz + 5, 4.6, 0.45, 4.6, C('#cfc6b0'));
-    b.box(cx, 0.5, cz + 5, 3.6, 0.24, 3.6, C('#8fb6c9'));
-    this._water(cx, cz + 5, 3.4, 0.56);
-    this._bench(b, cx - 6, cz + 8);
-    this._bench(b, cx + 6, cz + 8);
-    this._bush(b, cx - 10, cz + 3); this._bush(b, cx + 10, cz + 3);
-    this._building(b, win, cx - 13, cz + 9, 9, 6, 8, C('#d9c9a8'), 2, { roof: 'gable', balcony: true, ac: true });
-    this._building(b, win, cx + 13, cz + 9, 9, 6, 9.5, C('#e6d7b4'), 2, { roof: 'flat', tank: true, awning: '#c96f5a' });
+    const wall = C(MUD.wall), wall2 = C(MUD.wall3), wood = C(MUD.wood), wood2 = C(MUD.wood2);
+    // صحن مرصوف
+    b.box(cx, 0.16, cz + 2, 30, 0.2, 22, C(MUD.stone3));
+    for (let i = -7; i <= 7; i++) b.box(cx + i * 2.1, 0.26, cz + 2, 0.08, 0.02, 21, C(MUD.stone2));
+    // قاعة الصلاة: جسم طيني
+    b.box(bx, 0.32, bz, 17.4, 0.64, 12.4, C(MUD.stone2));
+    b.sbox(bx, 3.6, bz, 16.5, 6.6, 11.5, wall, 0.24);
+    b.box(bx, 7.1, bz, 17.0, 0.4, 12.0, wall2);
+    // شرفات مسننة حول السطح
+    for (let i = 0; i < 11; i++) {
+      const cxx = bx - 7.6 + i * 1.52;
+      for (const sz of [1, -1]) b.box(cxx, 7.6, bz + sz * 5.5, 0.8, 0.5, 0.44, wall2);
+    }
+    // قبة
+    b.box(bx, 7.6, bz, 6.6, 0.4, 6.6, wall2);
+    b.box(bx, 8.1, bz, 5.6, 0.6, 5.6, C(MUD.wall));
+    b.box(bx, 8.85, bz, 4.6, 0.9, 4.6, C(MUD.wall3));
+    b.box(bx, 9.55, bz, 3.4, 0.5, 3.4, C(MUD.wall));
+    b.box(bx, 9.95, bz, 1.8, 0.35, 1.8, C(MUD.stone));
+    // مئذنة قصيرة
+    b.box(bx - 8.2, 6.0, bz - 4.2, 2.4, 12.0, 2.4, wall);
+    b.box(bx - 8.2, 12.2, bz - 4.2, 2.9, 0.4, 2.9, wall2);
+    b.box(bx - 8.2, 12.9, bz - 4.2, 2.1, 1.0, 2.1, C(MUD.wall3));
+    b.box(bx - 8.2, 13.6, bz - 4.2, 1.2, 0.5, 1.2, C(MUD.wall));
+    // باب مقوّس خشبي
+    b.box(bx, 1.85, bz + 5.85, 3.0, 3.6, 0.3, C(MUD.stone2));
+    b.box(bx, 1.7, bz + 6.0, 2.3, 3.2, 0.14, wood2);
+    b.box(bx, 3.5, bz + 6.0, 2.4, 0.4, 0.18, wood);
+    for (let i = 0; i < 4; i++) b.box(bx - 1.0 + i * 0.66, 3.5 + (i === 0 || i === 3 ? 0 : 0.34), bz + 6.02, 0.1, 0.5, 0.06, C(MUD.wood3));
+    // نوافذ مقوّسة
+    for (const dx of [-4.6, 4.6]) {
+      b.box(bx + dx, 4.4, bz + 5.82, 1.5, 2.1, 0.2, C(MUD.dark));
+      win.box(bx + dx, 4.4, bz + 5.9, 1.0, 1.5, 0.08, C(MUD.glow));
+    }
+    // نافورة وبئر صغير
+    b.box(cx, 0.34, cz + 5, 4.4, 0.44, 4.4, C(MUD.stone));
+    this._water(cx, cz + 5, 3.4, 0.58);
+    this._wellFrame(b, cx, cz + 5);
+    this._bench(b, cx - 6.5, cz + 8); this._bench(b, cx + 6.5, cz + 8);
+    this._jar(b, cx - 9, cz + 8); this._jar(b, cx - 8.2, cz + 8.6, 0.8);
+    // بيوت طينية حول المسجد
+    this._building(b, win, cx - 13, cz + 9, 9, 6.4, 6.2, C(MUD.wall2), 2, { stairs: true, courtyard: true });
+    this._building(b, win, cx + 13, cz + 9, 9, 6.4, 7.0, C(MUD.wall3), 2, { courtyard: true, doorX: -1.4 });
     this._lamp(b, cx - 8, cz + 1, id); this._lamp(b, cx + 8, cz + 1, id); this._lamp(b, cx, cz + 9, id);
-    this._bin(b, cx - 3, cz + 9); this._bin(b, cx + 3, cz + 9);
+    this._washLine(b, cx - 11, cz + 6);
   }
 
   _buildMarket(b, win, cx, cz, id) {
-    const colors = ['#c96f5a', '#5a8fc9', '#c9a95a', '#6fa06f', '#b06fa0'];
+    const wood = C(MUD.wood), wood2 = C(MUD.wood2), wood3 = C(MUD.wood3);
+    // أرض السوق
+    b.box(cx, 0.14, cz, 34, 0.2, 20, C('#cbb894'));
     for (let i = 0; i < 5; i++) {
-      const x = cx - 15 + i * 7.4;
-      const z = cz - 3 + (i % 2 === 0 ? 0 : 2.2);
-      b.box(x, 0.06, z, 7, 0.12, 4.2, C('#3d4650'));
-      b.box(x, 1.1, z, 6.2, 2.2, 3.2, C('#e0d3b8'));
-      b.box(x, 2.35, z, 7.4, 0.35, 4.4, C(colors[i % colors.length]));
-      b.box(x, 2.1, z + 2.1, 7.4, 0.6, 0.25, C(colors[i % colors.length]).multiplyScalar(0.85));
-      for (const dz of [-1.5, 1.5]) for (const dx of [-2.9, 2.9]) b.box(x + dx, 1.2, z + dz, 0.16, 2.4, 0.16, C('#8a7f66'));
-      win.box(x, 1.15, z + 1.65, 5.2, 1.1, 0.1, C('#9db4c2'));
-      b.box(x - 1.6, 0.75, z + 1.9, 1.2, 0.5, 0.9, C(i % 2 ? '#c96f5a' : '#e8d070'));
-      b.box(x + 1.4, 0.75, z + 1.9, 1.2, 0.5, 0.9, C('#a8c98f'));
-      this._crate(b, x + 3.2, z + 2.2);
+      const x = cx - 13 + i * 6.6;
+      const z = cz - 3 + (i % 2 === 0 ? 0 : 1.6);
+      // منصة خشبية
+      b.box(x, 0.24, z, 5.6, 0.36, 3.6, wood3);
+      // أربعة أعمدة
+      for (const dx of [-2.4, 2.4]) for (const dz of [-1.5, 1.5]) b.box(x + dx, 1.5, z + dz, 0.2, 2.6, 0.2, wood);
+      // مظلة مخططة
+      for (let k = 0; k < 6; k++) {
+        b.box(x - 2.6 + (5.2 / 6) * (k + 0.5), 2.85, z, 5.2 / 6, 0.12, 3.8, C(k % 2 ? MUD.cloth2 : MUD.cloth));
+      }
+      b.box(x, 3.0, z - 1.95, 5.6, 0.2, 0.2, wood2);
+      // منضدة عرض وخضار
+      b.box(x, 0.85, z + 1.1, 4.6, 0.16, 1.1, wood);
+      b.box(x, 0.55, z + 1.1, 4.2, 0.5, 0.9, wood2);
+      for (let j = 0; j < 5; j++) {
+        const px = x - 1.8 + j * 0.9;
+        b.box(px, 1.02, z + 1.1, 0.55, 0.3, 0.6, C(['#c9772f', '#8f9a4a', '#a83f34', '#d9b64a', '#6f8f4a'][j % 5]));
+      }
+      this._crate(b, x + 2.0, z + 1.8);
+      this._sacks(b, x - 2.2, z + 1.9);
     }
-    this._building(b, win, cx - 14, cz + 10, 10, 7, 9, C('#d9c8a4'), 3, { awning: '#c96f5a', sign: '#e9c46a', ac: true });
-    this._building(b, win, cx + 14, cz + 10, 10, 7, 11, C('#cdb894'), 3, { roof: 'flat', tank: true, balcony: true, sign: '#5a8fc9' });
-    this._building(b, win, cx, cz + 11.5, 9, 6, 13, C('#c2ad8a'), 4, { roof: 'dome', ac: true });
-    this._building(b, win, cx - 16, cz - 9, 8, 6, 7, C('#d3c3a0'), 2, { roof: 'gable' });
-    this._building(b, win, cx + 16, cz - 9, 8, 6, 8, C('#dcc9a6'), 2, { awning: '#6fa06f' });
-    for (let i = 0; i < 4; i++) this._crate(b, cx - 12 + i * 7, cz + 6);
-    this._car(b, cx - 18, cz - 4, '#8a6f6f'); this._car(b, cx + 18, cz - 4, '#5d7180');
-    this._car(b, cx - 4, cz + 7.5, '#7d8b96');
+    this._building(b, win, cx - 15, cz + 10, 10, 7, 7.2, C(MUD.wall), 2, { awning: true, doorX: -1.2 });
+    this._building(b, win, cx + 15, cz + 10, 10, 7, 8.4, C(MUD.wall2), 2, { stairs: true, courtyard: true });
+    this._building(b, win, cx - 17, cz - 9, 8, 6, 6.4, C(MUD.wall3), 2, { courtyard: true });
+    this._building(b, win, cx + 17, cz - 9, 8, 6, 6.8, C(MUD.wall), 2, { awning: true });
+    this._cart(b, cx + 2, cz + 7);
+    this._jar(b, cx - 20, cz + 3); this._jar(b, cx + 20, cz + 2, 0.85);
+    this._barrel(b, cx - 8, cz + 8); this._basin(b, cx + 9, cz + 8);
+    this._hen(b, cx - 5, cz + 7.4); this._hen(b, cx - 3.4, cz + 8.2, true);
     this._lamp(b, cx - 17, cz + 2, id); this._lamp(b, cx + 17, cz + 2, id); this._lamp(b, cx, cz - 8, id);
-    this._bin(b, cx - 9, cz + 7); this._bin(b, cx + 9, cz + 7);
-    this._bush(b, cx - 6, cz + 8); this._bush(b, cx + 6, cz + 8);
+    this._washLine(b, cx + 6, cz + 12);
   }
 
   _buildSchool(b, win, cx, cz, id) {
-    b.box(cx, 0.05, cz - 9, 25, 0.1, 11, C('#3d4650'));
-    b.box(cx, 3.7, cz - 9, 24, 7.2, 10, C('#dfd3b4'));
-    b.box(cx, 0.45, cz - 9, 24.4, 0.9, 10.4, C('#bfb494'));
-    for (const sx of [-1, 1]) for (const sz of [-1, 1]) b.box(cx + sx * 11.8, 3.7, cz - 9 + sz * 4.8, 0.5, 7.2, 0.5, C('#efe8d6'));
-    b.box(cx, 7.5, cz - 9, 24.8, 0.5, 10.8, C('#c0b494'));
-    b.box(cx, 7.9, cz - 9, 10, 0.35, 6, C('#a8b39a'));
-    for (let i = 0; i < 5; i++) {
-      for (const f of [0, 1]) {
-        win.box(cx - 9 + i * 4.5, 2.4 + f * 2.6, cz - 3.9, 2.2, 1.4, 0.12, C('#a8bfcc'));
-        b.box(cx - 9 + i * 4.5, 2.4 + f * 2.6, cz - 3.96, 2.5, 1.7, 0.08, C('#f0ead8'));
+    const wall = C(MUD.wall), wall2 = C(MUD.wall3), wood = C(MUD.wood), wood2 = C(MUD.wood2);
+    const bz = cz - 9;
+    // باحة أمامية
+    b.box(cx, 0.14, cz + 3, 30, 0.2, 18, C('#c9b78f'));
+    for (let i = -6; i <= 6; i++) b.box(cx + i * 2.4, 0.24, cz + 3, 0.08, 0.02, 17, C('#bda986'));
+    // غرفتان متجاورتان
+    const roomW = 11.5, gap = 1.2;
+    for (const sx of [-1, 1]) {
+      const rx = cx + sx * (roomW / 2 + gap / 2);
+      b.box(rx, 0.32, bz, roomW + 0.4, 0.64, 10.4, C(MUD.stone2));
+      b.sbox(rx, 3.3, bz, roomW, 6.0, 10, wall, 0.24);
+      b.box(rx, 6.45, bz, roomW + 0.4, 0.4, 10.4, wall2);
+      // شرفات مسننة
+      for (let i = 0; i < 7; i++) {
+        const cxx = rx - roomW / 2 + 0.8 + i * ((roomW - 1.6) / 6);
+        for (const sz of [1, -1]) b.box(cxx, 6.9, bz + sz * 4.8, 0.7, 0.46, 0.4, wall2);
       }
+      // باب كل غرفة
+      const dx = rx + sx * 2.4;
+      b.box(dx, 1.4, bz + 5.05, 1.8, 2.8, 0.18, wall2);
+      b.box(dx, 1.3, bz + 5.14, 1.4, 2.5, 0.1, wood2);
+      b.box(dx, 2.85, bz + 5.18, 2.2, 0.2, 0.34, wood);
+      // نوافذ
+      for (const wx of [rx - 3.4, rx + 3.4]) {
+        b.box(wx, 3.1, bz + 5.0, 1.5, 1.8, 0.24, wall.clone().multiplyScalar(0.8));
+        b.box(wx, 3.1, bz + 5.1, 1.1, 1.4, 0.08, wood2);
+        win.box(wx, 3.1, bz + 5.13, 0.8, 1.1, 0.06, C(MUD.glow));
+        b.box(wx, 4.1, bz + 5.12, 1.7, 0.16, 0.36, wood);
+      }
+      this.boxes.push(new THREE.Box3(new THREE.Vector3(rx - roomW / 2, 0, bz - 5), new THREE.Vector3(rx + roomW / 2, 6.6, bz + 5)));
     }
-    b.box(cx, 1.6, cz - 3.85, 3.2, 3.2, 0.4, C('#6b5230'));
-    b.box(cx, 0.18, cz + 5, 27, 0.14, 14, C('#c2bca4'));
-    // ملعب
-    b.box(cx + 6, 0.16, cz + 6, 12, 0.12, 8, C('#8f9a72'));
-    for (const dx of [-5, 5]) { b.box(cx + 6 + dx, 1.1, cz + 6, 0.2, 2.2, 0.2, C('#dcdcdc')); b.box(cx + 6 + dx, 2.2, cz + 6, 0.2, 0.2, 3.4, C('#dcdcdc')); }
-    // سارية علم
-    b.box(cx - 10, 3.4, cz + 8, 0.24, 6.8, 0.24, C('#b9bfc4'));
-    b.box(cx - 10, 6.6, cz + 8.1, 0.9, 1.6, 0.08, C('#c96f5a'));
-    // سياج
-    for (let i = -13; i <= 13; i += 2) b.box(cx + i, 0.7, cz + 12, 0.16, 1.4, 0.16, C('#8d9188'));
-    b.box(cx, 1.35, cz + 12, 27, 0.12, 0.12, C('#8d9188'));
-    this._building(b, win, cx - 15, cz + 1, 8, 6, 7, C('#d8cdb2'), 2, { roof: 'gable', ac: true });
-    this._building(b, win, cx + 16, cz - 2, 7, 6, 6, C('#cfc4a8'), 2, { awning: '#5a8fc9' });
-    this._bench(b, cx - 5, cz + 8); this._bench(b, cx + 5, cz + 8);
-    this._lamp(b, cx - 11, cz + 4, id); this._lamp(b, cx + 11, cz + 4, id);
-    this._bin(b, cx - 2, cz + 11); this._bush(b, cx - 8, cz + 10); this._bush(b, cx + 8, cz + 10);
+    // فاصل بين الغرفتين
+    b.box(cx, 2.6, bz + 4.6, gap, 4.4, 1.0, wall2);
+    // سور الباحة
+    for (const sx of [-1, 1]) b.box(cx + sx * 14.6, 0.8, cz + 3, 0.5, 1.6, 17, wall.clone().multiplyScalar(0.95));
+    b.box(cx, 0.8, cz + 11.5, 30, 1.6, 0.5, wall.clone().multiplyScalar(0.95));
+    b.box(cx - 9, 0.8, cz + 11.5, 2.4, 1.6, 0.55, wood2);
+    // بئر صغير في الباحة
+    b.box(cx + 9, 0.4, cz + 7, 2.6, 0.7, 2.6, C(MUD.stone));
+    this._wellFrame(b, cx + 9, cz + 7, 0.8);
+    this._bench(b, cx - 4, cz + 7); this._bench(b, cx + 3, cz + 7);
+    this._rugFrame(b, cx - 11, cz + 5);
+    this._jar(b, cx + 5.6, cz + 9.4); this._jar(b, cx + 6.4, cz + 9.8, 0.8);
+    this._building(b, win, cx - 18, cz + 12, 8, 6, 6.2, C(MUD.wall2), 2, { courtyard: true });
+    this._building(b, win, cx + 18, cz + 12, 7.5, 6, 5.8, C(MUD.wall), 2, { stairs: true });
+    this._lamp(b, cx - 11, cz + 9, id); this._lamp(b, cx + 11, cz + 9, id);
   }
 
   _buildCare(b, win, cx, cz, id) {
@@ -652,8 +722,7 @@ export class World {
   }
 
   _buildHouses(b, win, cx, cz, id) {
-    const palette = ['#d9c4a0', '#c9a68a', '#b9c2ab', '#d6cdb4', '#b8c4cc', '#cfae8a', '#c8b48f', '#a9b49a'];
-    const roofs = ['gable', 'flat', 'gable', 'flat', 'dome', 'gable'];
+    const palette = ['#d8b98c', '#cfae86', '#c9a67e', '#e2cfa8', '#d3b087', '#c49f76', '#dcc39b', '#caa980'];
     const cols = [-13.5, -4.5, 4.5, 13.5];
     for (let r = 0; r < 2; r++) {
       const z = cz + (r === 0 ? -10 : 10);
@@ -662,12 +731,10 @@ export class World {
         const h = 5.2 + ((i + r) % 3) * 1.7;
         const w = 7.4 + ((i + r) % 2) * 0.9;
         this._building(b, win, cx + cols[i], z, w, 6.4, h, C(palette[idx]), 2, {
-          roof: roofs[idx],
-          balcony: (i + r) % 3 === 0,
-          ac: (i + r) % 4 === 1,
-          tank: (i + r) % 5 === 2,
-          awning: (i + r) % 4 === 3 ? '#c96f5a' : null,
-          stairs: (i + r) % 6 === 0
+          stairs: (i + r) % 3 === 0,
+          courtyard: (i + r) % 4 === 1,
+          awning: (i + r) % 5 === 2,
+          doorX: ((i + r) % 2 ? 1.3 : -1.3)
         });
         // حديقة صغيرة أمام البيت
         if ((i + r) % 2 === 0) {
@@ -766,23 +833,117 @@ export class World {
   }
 
   _car(b, x, z, color) {
-    b.box(x, 0.05, z, 4, 0.1, 2.2, C('#8d8878'));
-    b.sbox(x, 0.62, z, 3.6, 0.9, 1.8, C(color), 0.14);
-    b.sbox(x - 0.1, 1.25, z, 2, 0.66, 1.62, C('#9fb3bd'), 0.12);
-    b.box(x - 0.1, 1.62, z, 1.7, 0.1, 1.5, C(color).multiplyScalar(0.85));
-    for (const dx of [-1.1, 1.1]) for (const dz of [-0.85, 0.85]) b.box(x + dx, 0.28, z + dz, 0.5, 0.5, 0.3, C('#2b2f33'));
+    // في القرية: عربة خشبية بدل السيارة
+    void color;
+    this._cart(b, x, z);
+  }
+
+
+  // ================= أدوات القرية الصغيرة =================
+  _jar(b, x, z, s = 1) {
+    const clay = C(MUD.clay), clay2 = C(MUD.clay2);
+    b.sbox(x, 0.34 * s, z, 0.72 * s, 0.68 * s, 0.72 * s, clay, 0.16);
+    b.sbox(x, 0.74 * s, z, 0.5 * s, 0.2 * s, 0.5 * s, clay2, 0.08);
+    b.box(x, 0.86 * s, z, 0.3 * s, 0.1 * s, 0.3 * s, clay);
+  }
+
+  _sacks(b, x, z) {
+    const c1 = C('#d9c9a4'), c2 = C('#c4b08a');
+    for (let i = 0; i < 2; i++) {
+      b.sbox(x + i * 0.9, 0.42, z + (i % 2) * 0.5, 0.9, 0.84, 0.9, i ? c1 : c2, 0.18);
+      b.box(x + i * 0.9, 0.88, z + (i % 2) * 0.5, 0.36, 0.14, 0.36, C(MUD.wood2));
+    }
+  }
+
+  _barrel(b, x, z) {
+    const w = C(MUD.wood3), d = C(MUD.wood2);
+    b.sbox(x, 0.6, z, 1.1, 1.2, 1.1, w, 0.18);
+    b.box(x, 0.25, z, 1.16, 0.1, 1.16, d);
+    b.box(x, 0.95, z, 1.16, 0.1, 1.16, d);
+    b.box(x, 1.16, z, 0.9, 0.08, 0.9, C('#7fb2d6'));
+  }
+
+  _basin(b, x, z) {
+    const st = C(MUD.stone);
+    b.sbox(x, 0.34, z, 1.7, 0.68, 1.3, st, 0.14);
+    b.box(x, 0.62, z, 1.3, 0.14, 0.9, C('#9aa6a0'));
+  }
+
+  _cart(b, x, z) {
+    const w = C(MUD.wood3), d = C(MUD.wood2);
+    b.box(x, 0.62, z, 3.0, 0.16, 1.5, w);
+    b.box(x, 0.95, z - 0.7, 3.0, 0.5, 0.14, d);
+    b.box(x, 0.95, z + 0.7, 3.0, 0.5, 0.14, d);
+    b.box(x - 1.5, 0.95, z, 0.14, 0.5, 1.5, d);
+    for (const dx of [-0.9, 0.9]) for (const dz of [-0.82, 0.82]) {
+      b.box(x + dx, 0.42, z + dz, 0.9, 0.9, 0.14, C('#8a6440'));
+      b.box(x + dx, 0.42, z + dz * 1.1, 0.16, 0.16, 0.1, d);
+    }
+    b.box(x + 1.7, 0.75, z, 1.2, 0.14, 0.14, d);
+  }
+
+  _wellFrame(b, x, z, s = 1) {
+    const w = C(MUD.wood), d = C(MUD.wood2);
+    for (const dx of [-1.0 * s, 1.0 * s]) b.box(x + dx, 1.0 * s, z, 0.18, 2.0 * s, 0.18, w);
+    b.box(x, 2.0 * s, z, 2.3 * s, 0.16, 0.18, d);
+    b.box(x, 1.55 * s, z, 0.1, 0.9 * s, 0.1, C('#c9b48a'));
+    b.box(x, 1.05 * s, z, 0.42 * s, 0.4 * s, 0.42 * s, C('#8a6440'));
+  }
+
+  _rugFrame(b, x, z) {
+    const w = C(MUD.wood), d = C(MUD.wood2);
+    for (const dx of [-1.4, 1.4]) b.box(x + dx, 1.15, z, 0.18, 2.3, 0.18, w);
+    b.box(x, 2.2, z, 3.0, 0.16, 0.16, d);
+    b.box(x, 1.25, z, 2.6, 1.6, 0.08, C('#9c3f36'));
+    b.box(x, 1.25, z + 0.06, 1.9, 0.9, 0.06, C('#c9a06a'));
+    b.box(x, 1.25, z + 0.1, 0.9, 0.42, 0.05, C('#7e2c33'));
+  }
+
+  _washLine(b, x, z) {
+    const w = C(MUD.wood);
+    for (const dx of [-2.2, 2.2]) b.box(x + dx, 1.3, z, 0.16, 2.6, 0.16, w);
+    b.box(x, 2.5, z, 4.4, 0.06, 0.06, C('#d9c9a4'));
+    b.box(x - 1.1, 1.95, z, 1.1, 1.1, 0.06, C(MUD.cloth));
+    b.box(x + 1.0, 1.9, z, 0.95, 1.2, 0.06, C('#8fa8c4'));
+  }
+
+  _hen(b, x, z, rooster = false) {
+    const body = rooster ? C('#a8543a') : C('#c08a54');
+    b.box(x, 0.42, z, 0.5, 0.44, 0.62, body);
+    b.box(x, 0.7, z + 0.24, 0.26, 0.3, 0.26, body.clone().multiplyScalar(1.1));
+    b.box(x, 0.78, z + 0.36, 0.1, 0.14, 0.12, C('#b8452f'));
+    if (rooster) b.box(x, 0.82, z - 0.06, 0.16, 0.26, 0.3, C('#3f5b3f'));
+    for (const dx of [-0.14, 0.14]) b.box(x + dx, 0.1, z, 0.08, 0.2, 0.08, C('#c9a06a'));
+  }
+
+  _cat(b, x, z, lying = false) {
+    const c = C('#c98f5a');
+    if (lying) {
+      b.box(x, 0.18, z, 0.6, 0.28, 0.9, c);
+      b.box(x, 0.3, z + 0.5, 0.3, 0.26, 0.28, c.clone().multiplyScalar(1.08));
+    } else {
+      b.box(x, 0.36, z, 0.34, 0.5, 0.62, c);
+      b.box(x, 0.72, z + 0.28, 0.28, 0.28, 0.26, c.clone().multiplyScalar(1.08));
+      b.box(x, 0.86, z + 0.12, 0.1, 0.2, 0.1, c);
+    }
+  }
+
+  _donkey(b, x, z) {
+    const c = C('#8f8377'), c2 = C('#7a6f64');
+    b.box(x, 0.95, z, 0.8, 0.7, 1.7, c);
+    b.box(x, 1.25, z + 0.95, 0.42, 0.9, 0.5, c);
+    b.box(x, 1.5, z + 1.25, 0.34, 0.34, 0.6, c2);
+    for (const dx of [-0.3, 0.3]) for (const dz of [-0.6, 0.6]) b.box(x + dx, 0.35, z + dz, 0.16, 0.7, 0.16, c2);
+    b.box(x, 1.0, z - 0.95, 0.12, 0.5, 0.12, c2);
+    b.box(x, 0.35, z + 1.6, 0.1, 0.3, 0.1, C(MUD.wood2));
   }
 
   _buildTrees() {
-    const trunkGeo = new THREE.CylinderGeometry(0.17, 0.26, 2.2, 6, 1);
-    const canopyGeo = new THREE.IcosahedronGeometry(1.45, 1);
-    const trunkMat = new THREE.MeshLambertMaterial({ color: '#6d5138' });
-    const canopyMat = new THREE.MeshLambertMaterial({ color: '#5f8f4f' });
     const spots = [];
     for (let x = -74; x <= 74; x += 9) {
       for (const z of [-17.5, 17.5]) {
         if (Math.abs(Math.abs(x) - 23) < 5) continue;
-        spots.push({ x: x + rnd(-1.2, 1.2), z: z + rnd(-1, 1), nb: 'street', s: rnd(0.85, 1.2) });
+        spots.push({ x: x + rnd(-1.2, 1.2), z: z + rnd(-1, 1), nb: 'street', s: rnd(0.85, 1.15) });
       }
     }
     const zoneCenters = NEIGHBORHOODS.map((id) => ({ id, ...NB_INFO[id] }));
@@ -792,26 +953,56 @@ export class World {
         const x = z.cx + rnd(-ZONE_W / 2 + 2, ZONE_W / 2 - 2);
         const zz = z.cz + rnd(-ZONE_D / 2 + 2, ZONE_D / 2 - 2);
         if (Math.abs(x - z.cx) < 9 && Math.abs(zz - z.cz) < 7) continue;
-        spots.push({ x, z: zz, nb: z.id, s: rnd(0.8, 1.25) });
+        spots.push({ x, z: zz, nb: z.id, s: rnd(0.8, 1.2) });
       }
     }
+    const oliveSpots = spots.filter((_, i) => i % 3 !== 0);
+    const pineSpots = spots.filter((_, i) => i % 3 === 0);
+    const trunkGeo = new THREE.CylinderGeometry(0.2, 0.34, 2.0, 6, 1);
+    const trunkMat = new THREE.MeshLambertMaterial({ color: MUD.trunk });
+    const lobeGeo = new THREE.IcosahedronGeometry(1.15, 0);
+    const lobeMat = new THREE.MeshLambertMaterial({ color: MUD.leaf });
     const trunks = new THREE.InstancedMesh(trunkGeo, trunkMat, spots.length);
-    const canopies = new THREE.InstancedMesh(canopyGeo, canopyMat, spots.length);
-    trunks.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
-    canopies.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+    const lobes = new THREE.InstancedMesh(lobeGeo, lobeMat, oliveSpots.length * 4);
     const m = new THREE.Matrix4();
+    const q = new THREE.Quaternion();
+    const v = new THREE.Vector3();
     spots.forEach((sp, i) => {
-      m.makeTranslation(sp.x, 1.1 * sp.s, sp.z);
+      m.makeTranslation(sp.x, 1.0 * sp.s, sp.z);
       m.scale(new THREE.Vector3(sp.s, sp.s, sp.s));
       trunks.setMatrixAt(i, m);
-      m.makeTranslation(sp.x, 2.6 * sp.s, sp.z);
-      m.scale(new THREE.Vector3(sp.s, sp.s, sp.s));
-      canopies.setMatrixAt(i, m);
-      this.treeData.push(sp);
     });
-    this.group.add(trunks, canopies);
+    let li = 0;
+    oliveSpots.forEach((sp) => {
+      for (let k = 0; k < 4; k++) {
+        const a2 = (k / 4) * Math.PI * 2 + sp.x * 0.3;
+        const rr = k === 3 ? 0 : 1.0;
+        v.set(sp.x + Math.cos(a2) * rr * 0.95, 2.55 * sp.s + (k === 3 ? 0.55 : 0), sp.z + Math.sin(a2) * rr * 0.95);
+        q.setFromEuler(new THREE.Euler(sp.x * 0.2, sp.z * 0.3 + k, sp.x * 0.1));
+        const sc = (k === 3 ? 1.25 : 1.0) * sp.s * rnd(0.9, 1.15);
+        m.compose(v, q, new THREE.Vector3(sc, sc * 0.8, sc));
+        lobes.setMatrixAt(li++, m);
+      }
+    });
+    const pb = new VoxBuilder();
+    for (let i = 0; i < 4; i++) {
+      const w = 2.7 - i * 0.52;
+      pb.box(0, 2.2 + i * 0.95, 0, w, 0.8, w, C(i % 2 ? MUD.leaf2 : MUD.leaf));
+    }
+    pb.box(0, 2.0, 0, 0.95, 0.9, 0.95, C(MUD.leaf2));
+    const pineGeo = pb.build();
+    const pineMat = new THREE.MeshLambertMaterial({ vertexColors: true });
+    const pines = new THREE.InstancedMesh(pineGeo, pineMat, pineSpots.length);
+    pineSpots.forEach((sp, i) => {
+      q.setFromEuler(new THREE.Euler(0, sp.x * 0.4, 0));
+      m.compose(new THREE.Vector3(sp.x, 0, sp.z), q, new THREE.Vector3(sp.s, sp.s * 1.05, sp.s));
+      pines.setMatrixAt(i, m);
+    });
+    this.group.add(trunks, lobes, pines);
     this.trunkMesh = trunks;
-    this.canopyMesh = canopies;
+    this.canopyMesh = lobes;
+    this.pineMesh = pines;
+    for (const sp of spots) this.treeData.push(sp);
   }
 
   _buildFlowers() {

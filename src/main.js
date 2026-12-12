@@ -869,6 +869,7 @@ window.__ATHAR__ = {
   setCamera(yaw, pitch, dist) { rig.yaw = yaw; rig.pitch = pitch; rig.distance = dist; },
   hidePlayer(v) { if (chars.player) chars.player.group.visible = !v; },
   setQuality(q) { state.settings.quality = q; applyQuality(); },
+  setTime(t) { world.timeOfDay = t; },
   renderInfo() {
     const i = renderer.info;
     return { calls: i.render.calls, triangles: i.render.triangles, geometries: i.memory.geometries, textures: i.memory.textures, programs: i.programs ? i.programs.length : -1 };
