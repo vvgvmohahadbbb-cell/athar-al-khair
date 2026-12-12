@@ -83,11 +83,12 @@ export class CharacterPreview {
   }
 
   _placeCamera() {
-    const r = 3.3;
-    const y = 1.0 + Math.sin(this.el) * r;
+    const r = this.camR || 3.3;
+    const ly = this.lookY || 1.0;
+    const y = ly + Math.sin(this.el) * r;
     const flat = Math.cos(this.el) * r;
     this.camera.position.set(Math.sin(this.az) * flat, Math.max(0.55, y), Math.cos(this.az) * flat);
-    this.camera.lookAt(0, 1.0, 0);
+    this.camera.lookAt(0, this.lookY || 1.0, 0);
   }
 
   _bindDrag() {
@@ -130,15 +131,19 @@ export class CharacterPreview {
       this.pivot.remove(this.char.group);
       this.char = null;
     }
-    this.char = new Character({ appearance, isPlayer: true });
+    this._mount(new Character({ appearance, isPlayer: true }));
+  }
+
+  _mount(ch) {
+    this.char = ch;
     // الشخصية تُبنى بإزاحة ساحة اللعب، فنصفّرها هنا لتقف على المنصة
-    this.char.group.position.set(0, 0, 0);
-    this.char.group.rotation.set(0, 0, 0);
-    if ('facing' in this.char) this.char.facing = 0;
-    this.char.group.traverse((o) => {
+    ch.group.position.set(0, 0, 0);
+    ch.group.rotation.set(0, 0, 0);
+    if ('facing' in ch) ch.facing = 0;
+    ch.group.traverse((o) => {
       if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; }
     });
-    this.pivot.add(this.char.group);
+    this.pivot.add(ch.group);
   }
 
   show(appearance) {
@@ -166,10 +171,36 @@ export class CharacterPreview {
     this.last = now;
     this.t += dt;
     if (this.char && this.char.update) this.char.update(dt, this.t || 0);
-    if (!this.dragging) this.pivot.rotation.y += dt * 0.12;
+    if (!this.dragging && !this.lockRotation) this.pivot.rotation.y += dt * 0.12;
     this.renderer.render(this.scene, this.camera);
     this.raf = requestAnimationFrame(this._loop);
   };
+
+  /** إطار الكاميرا (للاختبار): نصف القطر وارتفاع النظر */
+  frame(r, y) {
+    this.camR = r;
+    this.lookY = y == null ? 1.0 : y;
+    this._placeCamera();
+  }
+
+  /** وقفة المشي (للاختبار) */
+  setWalk(v) {
+    if (this.char) this.char.moving = !!v;
+  }
+
+  /** معاينة شخصية من قوالب المدينة (للاختبار فقط) */
+  showArch(arch) {
+    if (this.char) { this.pivot.remove(this.char.group); this.char = null; }
+    this._mount(new Character({ npc: { id: 'preview', age: 30, appearance: { arch } }, isPlayer: false }));
+    this.lockRotation = true;
+    this._resize();
+    this.setAngle('front');
+    if (!this.running) {
+      this.running = true;
+      this.last = performance.now();
+      this._loop();
+    }
+  }
 
   hide() {
     this.running = false;

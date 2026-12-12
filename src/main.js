@@ -213,7 +213,7 @@ const nextFrame = () => new Promise((r) => requestAnimationFrame(() => r()));
 function wireUi() {
   ui.on('newGame', () => {
     const appearance = {
-      name: 'محمد', cloth: '#8fb4d6', accent: '#2f4a63', hair: '#221a16', scarf: false, skin: 1
+      name: 'محمد', cloth: '#ece2c8', accent: '#8b4a2b', hair: '#e6dcc2', scarf: false, skin: 1
     };
     ui.openCreate(appearance);
     setMode('create');

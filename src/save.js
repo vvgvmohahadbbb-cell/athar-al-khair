@@ -22,7 +22,7 @@ export function defaultState() {
     seed: Math.floor(Math.random() * 1e9),
     player: {
       name: 'محمد',
-      appearance: { cloth: '#8fb4d6', accent: '#2f4a63', hair: '#221a16', scarf: false, skin: 1 }
+      appearance: { cloth: '#ece2c8', accent: '#8b4a2b', hair: '#e6dcc2', scarf: false, skin: 1 }
     },
     energy: 0,
     neighborhoods: nb,

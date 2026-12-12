@@ -11,6 +11,37 @@ const C = (h) => new THREE.Color(h);
 const MOOD_HAPPY = 66;
 const MOOD_SAD = 34;
 
+
+// لوحات ألوان الشخصيات الست من لوحة التصميم (بيت شامي)
+const ARCH = {
+  player: { head: 'keffiyeh', skin: 1, shirt: '#ece2c8', shirt2: '#ded2b4', sash: '#8b4a2b', sash2: '#6f3a22',
+            pants: '#414636', pants2: '#4b5140', boot: '#6b4226', wrap: '#e6dcc2', wrapPat: '#b08a5a', sleeve: 'long' },
+  elder: { head: 'wrap', skin: 2, shirt: '#e9e0cb', shirt2: '#d8cdb4', sash: '#8a3b2a', pants: '#4a4640', pants2: '#565049',
+           boot: '#5c4432', wrap: '#efeae0', wrapPat: '#cfc7b8', vest: '#6b4a34', vest2: '#573b29', cane: true, sleeve: 'long' },
+  young: { head: 'keffiyeh', skin: 1, shirt: '#efe7d2', shirt2: '#e0d6bc', sash: '#a2472f', sash2: '#873825',
+           pants: '#6e7452', pants2: '#787e5c', boot: '#7a4f2c', wrap: '#d8cbb0', wrapPat: '#8a6a44', sleeve: 'long' },
+  woman: { head: 'scarf', skin: 1, dress: '#232b3e', dress2: '#1b2232', trim: '#7e2c33', belt: '#c8a870',
+           scarf: '#f0ede6', shoe: '#3a2f2a', sleeve: 'long' },
+  child: { head: 'cap', skin: 0, tunic: '#b9c6d4', tunic2: '#a8b6c6', belt: '#8b6b47', shorts: '#5a4a3a',
+           shoe: '#8a6a4a', cap: '#c9b79b', capBrim: '#b3a186', sleeve: 'short' },
+  merchant: { head: 'turban', skin: 2, robe: '#e8dcc0', robeStripe: '#c3a97f', sash: '#8b6a3f', sash2: '#73552f',
+              turban: '#e3d6b8', turbanBand: '#a5763f', bag: '#8b5a2b', pants: '#5b5044', boot: '#6b4a2e', sleeve: 'long' },
+  laborer: { head: 'wrap', skin: 1, shirt: '#c0a98a', shirt2: '#b09a7c', sash: '#6d5637', pants: '#4a5560', pants2: '#55606c',
+             boot: '#5a4632', wrap: '#d9cdb4', wrapPat: '#b8a888', crate: true, sleeve: 'short' }
+};
+
+function deriveArch(npc, look) {
+  const age = npc && npc.age ? npc.age : 30;
+  if (age <= 13) return 'child';
+  if (look && look.scarf) return 'woman';
+  if (age >= 55) return 'elder';
+  if (age <= 24) return 'young';
+  const id = (npc && npc.id) || '';
+  let sum = 0;
+  for (let i = 0; i < id.length; i++) sum = (sum + id.charCodeAt(i) * (i + 3)) % 97;
+  return sum % 3 === 0 ? 'merchant' : sum % 3 === 1 ? 'laborer' : 'young';
+}
+
 const HEAD_Y = 1.60;      // مركز الرأس
 const NECK_Y = 1.33;      // قاعدة الرقبة (محور الإيماء)
 const SHOULDER_Y = 1.24;
@@ -34,8 +65,8 @@ export class Character {
     this.group = new THREE.Group();
     this.parts = {};
     const look = isPlayer
-      ? { ...appearance, height: 1, beard: false }
-      : { ...npc.appearance, beard: npc.age >= 50 };
+      ? { ...appearance, height: 1, arch: 'player' }
+      : { ...npc.appearance, arch: (npc.appearance && npc.appearance.arch) || deriveArch(npc, npc.appearance) };
     this.look = look;
     this._build(look);
     if (isPlayer) this.group.position.set(0, 0, 6);
@@ -43,93 +74,241 @@ export class Character {
   }
 
   _build(look) {
-    const skinHex = SKIN[Math.min(SKIN.length - 1, Math.max(0, look.skin | 0))] || SKIN[0];
-    const skin = C(skinHex);
-    const cloth = C(look.cloth);
-    const accent = C(look.accent);
-    const hair = C(look.hair);
     const h = look.height || 1;
-    const dark = C('#2f2a26');
-    const shoe = C('#3b3230');
+    const arch = look.arch || 'young';
+    const A = ARCH[arch] || ARCH.young;
+    const sk = SKIN[Math.min(SKIN.length - 1, Math.max(0, look.skin != null ? look.skin : A.skin))] || SKIN[1];
+    const skin = C(sk);
+    const skin2 = skin.clone().multiplyScalar(0.93);
+    // قماش الشخصية: ألوان اللوحة، وتُلوَّن بلون اللاعب إن اختار لونًا آخر
+    const gHex = (arch === 'player' && look.cloth) ? look.cloth
+      : (A.shirt || A.robe || A.tunic || A.dress || '#e8e2d2');
+    const garment = C(gHex);
+    const garment2 = C(A.shirt2 || A.robeStripe || A.tunic2 || A.dress2 || gHex).clone();
+    if (arch === 'player' && look.cloth) garment2.copy(garment).multiplyScalar(0.92);
+    const sashHex = (arch === 'player' && look.accent) ? look.accent : (A.sash || '#8b4a2b');
+    const sashC = C(sashHex);
+    const sashC2 = C(A.sash2 || sashHex).clone();
+    if (arch === 'player' && look.accent) sashC2.copy(sashC).multiplyScalar(0.86);
+    const pantsC = C(A.pants || '#414636');
+    const pantsC2 = C(A.pants2 || A.pants || '#4b5140');
+    const bootC = C(A.boot || '#5b4632');
+    const hairC = C(A.wrap || A.turban || A.cap || A.scarf || '#e6dcc2');
 
-    const mat = new THREE.MeshLambertMaterial({ vertexColors: true });
+    const mat = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide });
     this.material = mat;
 
-    // ---------- الرأس: رأس + رقبة + شعر + غطاء + وجه ----------
+    // ================= الرأس (محوره أعلى الرقبة) =================
+    const HY = 1.44 * h;           // محور الرأس
     const hb = new VoxBuilder();
-    const hy = HEAD_Y * h;
-    const hs = 0.40 * h; // عرض الرأس
-    hb.box(0, hy, 0, hs, hs, hs * 0.95, skin);                        // الرأس
-    hb.box(0, hy - hs * 0.62, 0, hs * 0.42, 0.10 * h, hs * 0.42, skin); // الرقبة
-    // أذنان صغيرتان
-    hb.box(-hs * 0.53, hy + 0.01, 0, 0.05, 0.12 * h, 0.10 * h, skin);
-    hb.box(hs * 0.53, hy + 0.01, 0, 0.05, 0.12 * h, 0.10 * h, skin);
-    // شعر: قمة + خلف + جانبان
-    hb.box(0, hy + hs * 0.47, 0, hs * 1.03, 0.09 * h, hs * 0.98, hair);
-    hb.box(0, hy + hs * 0.16, -hs * 0.47, hs * 1.0, hs * 0.62, 0.07, hair);
-    hb.box(-hs * 0.49, hy + hs * 0.30, -0.02, 0.05, 0.26 * h, hs * 0.86, hair);
-    hb.box(hs * 0.49, hy + hs * 0.30, -0.02, 0.05, 0.26 * h, hs * 0.86, hair);
-    if (look.scarf) {
-      // غطاء رأس: قمة عريضة وأطراف على الكتفين
-      hb.box(0, hy + hs * 0.50, 0, hs * 1.12, 0.10 * h, hs * 1.06, accent);
-      hb.box(0, hy + hs * 0.20, -hs * 0.50, hs * 1.10, hs * 0.80, 0.08, accent);
-      hb.box(-hs * 0.55, hy - hs * 0.28, -0.06, 0.07, 0.44 * h, hs * 0.80, accent);
-      hb.box(hs * 0.55, hy - hs * 0.28, -0.06, 0.07, 0.44 * h, hs * 0.80, accent);
+    const HW = 0.34, HD = 0.32, HH = 0.36;
+    hb.box(0, HH * 0.5, 0, HW, HH, HD, skin);                    // كتلة الرأس بلا ملامح
+    hb.box(0, HH * 0.5, -0.004, HW * 1.005, HH * 0.96, HD * 0.5, skin); // تعميق خلفي بسيط
+    const headType = A.head;
+    if (headType === 'keffiyeh') {
+      hb.box(0, 0.34, 0, HW * 1.16, 0.13, HD * 1.14, hairC);            // قمة الكوفية
+      hb.box(-0.195, 0.10, 0.01, 0.045, 0.40, HD * 1.06, hairC);        // طرف أيسر
+      hb.box(0.195, 0.10, 0.01, 0.045, 0.40, HD * 1.06, hairC);         // طرف أيمن
+      hb.box(0, 0.06, -0.19, HW * 1.10, 0.50, 0.05, hairC);             // ذيل خلفي
+      const pat = C(A.wrapPat || '#b08a5a');
+      // نقش محبك: شبكة مربعات صغيرة على قمة الكوفية وحاشية أمامية وأطراف جانبية
+      for (let i = -1; i <= 1; i++) {
+        for (let j = -1; j <= 1; j++) {
+          if ((i + j) % 2 !== 0) continue;
+          hb.box(i * 0.105, 0.408, j * 0.105, 0.055, 0.012, 0.055, pat);
+        }
+      }
+      for (let i = -1; i <= 1; i++) hb.box(i * 0.11, 0.408, -0.16, 0.05, 0.012, 0.05, pat);
+      hb.box(0, 0.30, HD * 0.575, HW * 1.12, 0.035, 0.02, pat);
+      hb.box(0, 0.37, HD * 0.565, HW * 1.10, 0.03, 0.02, pat);
+      hb.box(-0.06, 0.335, HD * 0.57, 0.05, 0.05, 0.02, pat);
+      hb.box(0.06, 0.335, HD * 0.57, 0.05, 0.05, 0.02, pat);
+      hb.box(0, -0.10, -0.218, HW * 0.9, 0.045, 0.02, pat);
+      hb.box(0, -0.02, -0.218, HW * 0.9, 0.02, 0.02, pat);
+      hb.box(-0.198, 0.06, HD * 0.55, 0.05, 0.32, 0.02, pat);
+      hb.box(0.198, 0.06, HD * 0.55, 0.05, 0.32, 0.02, pat);
+    } else if (headType === 'turban') {
+      const tb = C(A.turban || '#e3d6b8');
+      hb.box(0, 0.33, 0, HW * 1.18, 0.12, HD * 1.14, tb);
+      hb.box(0, 0.42, 0, HW * 1.28, 0.10, HD * 1.22, tb);
+      hb.box(0, 0.50, 0, HW * 1.08, 0.09, HD * 1.04, tb);
+      hb.box(0, 0.42, HD * 0.62, HW * 1.24, 0.055, 0.02, C(A.turbanBand || '#a5763f'));
+    } else if (headType === 'wrap') {
+      const wb = C(A.wrap || '#efeae0');
+      hb.box(0, 0.34, 0, HW * 1.16, 0.14, HD * 1.14, wb);
+      hb.box(0, 0.25, 0, HW * 1.10, 0.09, HD * 1.10, wb);
+      hb.box(0, 0.06, -0.18, HW * 0.72, 0.42, 0.05, wb);
+      if (arch === 'elder') hb.box(0.13, -0.10, -0.20, 0.10, 0.34, 0.04, wb);
+    } else if (headType === 'scarf') {
+      const sc = C(A.scarf || '#f0ede6');
+      hb.box(0, 0.325, 0, HW * 1.12, 0.085, HD * 1.10, sc);
+      hb.box(0, 0.11, -0.185, HW * 1.04, 0.44, 0.05, sc);
+      hb.box(-0.185, 0.10, 0.01, 0.04, 0.42, HD * 1.08, sc);
+      hb.box(0.185, 0.10, 0.01, 0.04, 0.42, HD * 1.08, sc);
+      hb.box(0, -0.01, 0.04, HW * 1.06, 0.08, HD * 0.98, sc);
+      hb.box(0, -0.28, 0.11, 0.30, 0.42, 0.06, sc);
+      hb.box(0, -0.50, 0.11, 0.24, 0.18, 0.05, sc);
+    } else if (headType === 'cap') {
+      const cc = C(A.cap || '#c9b79b');
+      hb.box(0, 0.36, 0, HW * 1.08, 0.10, HD * 1.08, cc);
+      hb.box(0, 0.41, 0, HW * 0.92, 0.05, HD * 0.92, cc);
+      hb.box(0, 0.33, HD * 0.66, HW * 1.0, 0.05, 0.13, C(A.capBrim || '#b3a186'));
     }
-    // بلا ملامح وجه: الرأس كتلة مجردة، والتعبير كله في الجسد والحركة
     const headMesh = new THREE.Mesh(hb.build(), mat);
-    headMesh.position.y = 0;
+    headMesh.position.y = HY;
     this.parts.head = headMesh;
     this.group.add(headMesh);
+    this.headBaseY = HY;
+    this.parts.mouth = this.parts.mouthA = this.parts.mouthB = null;
 
-    this.parts.mouth = null;
-    this.parts.mouthA = null;
-    this.parts.mouthB = null;
-
-    // ---------- الجذع: قميص/ثوب بياقة وحاشية ----------
+    // ================= الجذع (محوره عند الحوض) =================
+    const TY = 0.80 * h;
     const tb = new VoxBuilder();
-    tb.box(0, 1.06 * h, 0, 0.50 * h, 0.48 * h, 0.28 * h, cloth);          // الصدر
-    tb.box(0, 1.28 * h, 0, 0.56 * h, 0.10 * h, 0.30 * h, cloth.clone().multiplyScalar(1.06)); // كتفان
-    tb.box(0, 0.84 * h, 0, 0.54 * h, 0.10 * h, 0.30 * h, accent);          // حزام
-    tb.box(0, 0.66 * h, 0, 0.58 * h, 0.30 * h, 0.32 * h, cloth);           // حاشية الثوب
-    tb.box(0, 1.24 * h, 0.14 * h, 0.16 * h, 0.08 * h, 0.04, skin);         // فتحة الياقة
+    tb.box(0, 0.62, 0, 0.15, 0.14, 0.15, skin2);                        // رقبة
+    if (arch === 'woman') {
+      const trim = C(A.trim);
+      tb.box(0, 0.34, 0, 0.44, 0.52, 0.26, garment);                    // صدر الفستان
+      tb.box(0, 0.56, 0, 0.40, 0.12, 0.25, garment);
+      tb.box(0, -0.18, 0, 0.44, 0.58, 0.29, garment);                   // تنورة
+      tb.box(0, -0.52, 0, 0.48, 0.32, 0.33, garment);
+      tb.box(0, -0.70, 0, 0.49, 0.07, 0.34, trim);                      // حاشية حمراء
+      tb.box(-0.095, 0.12, 0.142, 0.035, 0.50, 0.02, trim);             // شريطان أماميان
+      tb.box(0.095, 0.12, 0.142, 0.035, 0.50, 0.02, trim);
+      tb.box(0, 0.45, 0.146, 0.22, 0.03, 0.02, trim);                   // إطار تطريز الصدر
+      tb.box(0, 0.31, 0.146, 0.22, 0.03, 0.02, trim);
+      tb.box(-0.10, 0.38, 0.146, 0.03, 0.17, 0.02, trim);
+      tb.box(0.10, 0.38, 0.146, 0.03, 0.17, 0.02, trim);
+      tb.box(0, 0.38, 0.146, 0.05, 0.05, 0.02, trim);
+      tb.box(0, 0.03, 0, 0.465, 0.075, 0.315, C(A.belt || '#c8a870'));  // حزام حبل
+    } else if (arch === 'merchant') {
+      tb.box(0, 0.34, 0, 0.46, 0.52, 0.27, garment);                    // ثوب مخطط
+      tb.box(0, 0.56, 0, 0.50, 0.12, 0.28, garment);
+      tb.box(0, -0.22, 0, 0.46, 0.60, 0.29, garment);
+      tb.box(0, -0.50, 0, 0.48, 0.20, 0.31, garment);
+      const st = C(A.robeStripe || '#c3a97f');
+      const st2 = st.clone().multiplyScalar(0.82);
+      for (let i = -3; i <= 3; i++) {
+        tb.box(i * 0.062, 0.10, 0.152, 0.026, 0.96, 0.02, i % 2 ? st2 : st);
+        tb.box(i * 0.062, 0.10, -0.152, 0.026, 0.96, 0.02, i % 2 ? st2 : st);
+      }
+      // خطوط على الأكمام
+      tb.box(0.0, 0.30, 0.155, 0.30, 0.02, 0.02, st2);
+      tb.box(0.0, 0.46, 0.155, 0.30, 0.02, 0.02, st2);
+      tb.box(0, 0.06, 0, 0.48, 0.09, 0.31, sashC);
+      // حمالة الكتف والحقيبة
+      const strap = C(A.sash2 || '#73552f');
+      for (let i = 0; i < 6; i++) tb.box(-0.16 + i * 0.062, 0.20 + i * 0.07, 0.148, 0.06, 0.10, 0.02, strap);
+      tb.box(0.22, -0.02, 0.10, 0.16, 0.17, 0.10, C(A.bag || '#8b5a2b'));
+    } else if (arch === 'child') {
+      tb.box(0, 0.34, 0, 0.42, 0.50, 0.25, garment);                    // تونيك فاتح
+      tb.box(0, 0.56, 0, 0.38, 0.10, 0.24, garment);
+      tb.box(0, 0.06, 0, 0.44, 0.08, 0.27, C(A.belt || '#8b6b47'));
+      tb.box(0, -0.06, 0, 0.42, 0.16, 0.26, garment2);
+    } else if (arch === 'laborer') {
+      tb.box(0, 0.34, 0, 0.46, 0.50, 0.27, garment);
+      tb.box(0, 0.56, 0, 0.50, 0.12, 0.28, garment);
+      tb.box(0, 0.06, 0, 0.48, 0.10, 0.30, sashC);                      // حزام قماش
+      tb.box(0, -0.06, 0, 0.44, 0.16, 0.27, garment2);
+      const crateC = C('#a8793f');
+      tb.box(0.40, 0.52, 0, 0.30, 0.22, 0.26, crateC);                  // صندوق على الكتف بعيدًا عن الرأس
+      tb.box(0.40, 0.60, 0.132, 0.30, 0.05, 0.02, crateC.clone().multiplyScalar(0.8));
+      tb.box(0.40, 0.60, -0.132, 0.30, 0.05, 0.02, crateC.clone().multiplyScalar(0.8));
+      tb.box(0.40, 0.44, 0.132, 0.30, 0.05, 0.02, crateC.clone().multiplyScalar(0.7));
+    } else {
+      // لاعب / شاب / كبير السن: قميص بيج
+      tb.box(0, 0.34, 0, 0.46, 0.50, 0.27, garment);
+      tb.box(0, 0.56, 0, 0.50, 0.12, 0.28, garment);
+      tb.box(0, -0.04, 0, 0.44, 0.14, 0.26, garment2);
+      tb.box(0, 0.60, 0.10, 0.14, 0.10, 0.10, garment2);                // فتحة الياقة
+      tb.box(0, 0.06, 0, 0.48, 0.11, 0.30, sashC);                      // حزام الخصر
+      tb.box(0, 0.10, 0.152, 0.10, 0.09, 0.02, sashC2);
+      if (A.vest) {
+        const vc = C(A.vest), vc2 = C(A.vest2 || A.vest);
+        tb.box(-0.14, 0.36, 0.145, 0.15, 0.46, 0.03, vc);
+        tb.box(0.14, 0.36, 0.145, 0.15, 0.46, 0.03, vc);
+        tb.box(0, 0.36, -0.148, 0.44, 0.48, 0.03, vc2);
+        tb.box(0, 0.60, 0, 0.20, 0.05, 0.20, vc2);
+      }
+      if (A.cane) {
+        tb.box(0.35, -0.34, 0.10, 0.045, 0.92, 0.045, C('#7a5b3a'));
+        tb.box(0.35, 0.13, 0.10, 0.06, 0.06, 0.14, C('#6b4e30'));
+      }
+    }
     const torso = new THREE.Mesh(tb.build(), mat);
+    torso.position.y = TY;
     this.parts.torso = torso;
     this.group.add(torso);
+    this.torsoBaseY = TY;
 
-    // ---------- الذراعان: كم + ساعد + كف ----------
+    // ================= الذراعان (محورهما الكتف) =================
+    const sleeveLong = A.sleeve !== 'short';
     const armGeo = (side) => {
       const ab = new VoxBuilder();
-      ab.box(0, -0.11 * h, 0, 0.16 * h, 0.24 * h, 0.17 * h, cloth);        // كم
-      ab.box(0, -0.32 * h, 0, 0.135 * h, 0.24 * h, 0.145 * h, cloth.clone().multiplyScalar(0.94)); // ساعد
-      ab.box(0, -0.50 * h, 0, 0.145 * h, 0.14 * h, 0.15 * h, skin);        // كف
-      void side;
+      if (arch === 'laborer' && side > 0) {
+        ab.box(0, -0.14, 0, 0.16, 0.30, 0.19, garment);                 // كم مرفوع
+        ab.box(0.07, 0.04, 0.01, 0.145, 0.26, 0.16, skin2);             // ساعد مرفوع
+        ab.box(0.10, 0.19, 0.01, 0.15, 0.09, 0.17, skin);               // كف تحت الصندوق
+        return ab.build();
+      }
+      ab.box(0, -0.16, 0, arch === 'merchant' ? 0.185 : 0.165, 0.32, 0.19, garment); // كتف وكم
+      if (arch === 'merchant') {
+        const st = C(A.robeStripe || '#c3a97f');
+        ab.box(-0.045, -0.20, 0.098, 0.022, 0.34, 0.02, st);
+        ab.box(0.045, -0.20, 0.098, 0.022, 0.34, 0.02, st);
+      }
+      if (sleeveLong) {
+        ab.box(0, -0.38, 0, 0.155, 0.16, 0.175, garment2);
+        ab.box(0, -0.47, 0, 0.175, 0.06, 0.195, garment.clone().multiplyScalar(1.06)); // كُم مطوي
+        ab.box(0, -0.56, 0, 0.145, 0.16, 0.165, skin2);
+      } else {
+        ab.box(0, -0.34, 0, 0.155, 0.08, 0.175, garment2);
+        ab.box(0, -0.48, 0, 0.145, 0.24, 0.165, skin2);
+      }
+      ab.box(0, -0.66, 0, 0.15, 0.12, 0.17, skin);                      // كف
       return ab.build();
     };
     const armL = new THREE.Mesh(armGeo(-1), mat);
     const armR = new THREE.Mesh(armGeo(1), mat);
-    armL.position.set(-0.30 * h, SHOULDER_Y * h, 0);
-    armR.position.set(0.30 * h, SHOULDER_Y * h, 0);
+    const shoulderX = 0.29 * h;
+    armL.position.set(-shoulderX, 1.32 * h, 0);
+    armR.position.set(shoulderX, 1.32 * h, 0);
     this.parts.armL = armL;
     this.parts.armR = armR;
     this.group.add(armL, armR);
 
-    // ---------- الساقان: بنطال + حذاء ----------
+    // ================= الساقان =================
     const legGeo = () => {
       const lb = new VoxBuilder();
-      lb.box(0, -0.26 * h, 0, 0.175 * h, 0.52 * h, 0.185 * h, accent);
-      lb.box(0, -0.55 * h, 0.01, 0.185 * h, 0.10 * h, 0.26 * h, shoe);
+      if (arch === 'woman') {
+        lb.box(0, -0.34, 0, 0.17, 0.64, 0.18, garment);
+        lb.box(0, -0.735, 0.01, 0.17, 0.05, 0.23, C(A.shoe || '#3a2f2a'));
+        return lb.build();
+      }
+      const pantsA = arch === 'child' ? C(A.shorts || '#5a4a3a') : pantsC;
+      const pantsB = arch === 'child' ? pantsA : pantsC2;
+      lb.box(0, -0.34, 0, 0.18, 0.64, 0.19, pantsA);                    // بنطال
+      lb.box(0, -0.20, 0, 0.20, 0.28, 0.21, pantsB);                    // انتفاخ الفخذ
+      if (arch === 'child') {
+        lb.box(0, -0.60, 0, 0.17, 0.10, 0.18, skin2);                   // ساق مكشوفة
+        lb.box(0, -0.74, 0.02, 0.18, 0.06, 0.24, C(A.shoe || '#8a6a4a'));
+      } else {
+        lb.box(0, -0.66, 0, 0.185, 0.14, 0.20, pantsB);
+        lb.box(0, -0.755, 0.015, 0.19, 0.11, 0.27, bootC);              // حذاء
+        lb.box(0, -0.70, 0.02, 0.185, 0.06, 0.25, bootC.clone().multiplyScalar(0.9));
+      }
       return lb.build();
     };
     const legL = new THREE.Mesh(legGeo(), mat);
     const legR = new THREE.Mesh(legGeo(), mat);
-    legL.position.set(-0.13 * h, HIP_Y * h, 0);
-    legR.position.set(0.13 * h, HIP_Y * h, 0);
+    const legX = 0.125 * h;
+    legL.position.set(-legX, TY, 0);
+    legR.position.set(legX, TY, 0);
     this.parts.legL = legL;
     this.parts.legR = legR;
     this.group.add(legL, legR);
+    this.legSwing = arch === 'woman' ? 0.16 : arch === 'elder' ? 0.44 : 0.62;
 
-    // ---------- ظل أرضي ناعم ----------
+    // ================= ظل أرضي ناعم =================
     const shadow = new THREE.Mesh(
       new THREE.CircleGeometry(0.42 * h, 18),
       new THREE.MeshBasicMaterial({ color: '#000000', transparent: true, opacity: 0.26, depthWrite: false })
@@ -140,21 +319,9 @@ export class Character {
     this.parts.shadow = shadow;
     this.group.add(shadow);
 
-    // حدّ خارجي للاعب: قشرة خلفية رقيقة تجعله مقروءًا أمام أي خلفية
-    if (this.isPlayer) {
-      const outlineMat = new THREE.MeshBasicMaterial({ color: '#16222e', side: THREE.BackSide });
-      for (const key of ['head', 'torso', 'armL', 'armR', 'legL', 'legR']) {
-        const part = this.parts[key];
-        if (!part) continue;
-        const shell = new THREE.Mesh(part.geometry, outlineMat);
-        shell.scale.setScalar(1.055);
-        shell.renderOrder = -1;
-        part.add(shell);
-      }
-    }
-
     this.height = 1.8 * h;
     this.scaleH = h;
+    this.arch = arch;
     this._updateMouth();
   }
 
@@ -225,15 +392,15 @@ export class Character {
     const t = elapsed * (walking ? 8.4 : 1.7) + this.phase;
 
     if (walking) {
-      const sw = Math.sin(t) * 0.62;
+      const sw = Math.sin(t) * (this.legSwing || 0.62);
       p.legL.rotation.x = sw;
       p.legR.rotation.x = -sw;
       p.armL.rotation.x = -sw * 0.75;
       p.armR.rotation.x = sw * 0.75;
       p.armL.rotation.z = 0.05;
       p.armR.rotation.z = -0.05;
-      p.torso.position.y = Math.abs(Math.sin(t)) * 0.045;
-      p.head.position.y = Math.abs(Math.sin(t)) * 0.03;
+      p.torso.position.y = this.torsoBaseY + Math.abs(Math.sin(t)) * 0.045;
+      p.head.position.y = this.headBaseY + Math.abs(Math.sin(t)) * 0.03;
       p.torso.rotation.x = 0.05;
     } else {
       // تنفس ووقوف
@@ -242,9 +409,9 @@ export class Character {
       p.legR.rotation.x *= 0.82;
       p.armL.rotation.x *= 0.82;
       p.armR.rotation.x *= 0.82;
-      p.torso.position.y = breathe * 0.012;
+      p.torso.position.y = this.torsoBaseY + breathe * 0.012;
       p.torso.scale.y = 1 + breathe * 0.018;
-      p.head.position.y = breathe * 0.008;
+      p.head.position.y = this.headBaseY + breathe * 0.008;
       p.torso.rotation.x *= 0.9;
       p.armL.rotation.z = 0.06 + Math.sin(t * 0.7) * 0.02;
       p.armR.rotation.z = -0.06 - Math.sin(t * 0.7) * 0.02;
@@ -267,7 +434,7 @@ export class Character {
       p.armR.rotation.z = 0.25;
       p.legL.rotation.x = 0;
       p.legR.rotation.x = 0;
-      p.torso.position.y = Math.abs(Math.sin(t * 5)) * 0.14;
+      p.torso.position.y = this.torsoBaseY + Math.abs(Math.sin(t * 5)) * 0.14;
       p.head.rotation.x = -0.08;
     } else if (this.anim === 'sad') {
       p.head.rotation.x = 0.30;
@@ -299,7 +466,7 @@ export class Character {
         p.torso.scale.y = 1.015;
         p.armL.rotation.z = -0.10 + Math.sin(t * 0.9) * 0.05;
         p.armR.rotation.z = 0.10 - Math.sin(t * 0.9) * 0.05;
-        p.torso.position.y = (Math.sin(t * 0.5) * 0.5 + 0.5) * 0.02;
+        p.torso.position.y = this.torsoBaseY + (Math.sin(t * 0.5) * 0.5 + 0.5) * 0.02;
       } else {
         p.head.rotation.x *= 0.9;
         p.head.rotation.z *= 0.9;
