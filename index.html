@@ -18,28 +18,19 @@
 
   <!-- ===== شريط الحالة العلوي ===== -->
   <header id="hud" class="hidden">
-    <div class="hud-right">
-      <div class="hud-chip" id="hud-energy-chip" title="طاقة الخير">
-        <span class="hud-icon" aria-hidden="true">✦</span>
-        <span class="hud-label">طاقة الخير</span>
-        <strong id="hud-energy">0</strong>
-      </div>
-      <div class="hud-chip" id="hud-streak-chip" title="سلسلة الأيام">
-        <span class="hud-icon" aria-hidden="true">🔥</span>
-        <span class="hud-label">سلسلة</span>
-        <strong id="hud-streak">0</strong>
-      </div>
-      <div class="hud-chip" id="hud-quest-chip" title="المهمة اليومية">
-        <span class="hud-icon" aria-hidden="true">◎</span>
-        <span class="hud-label" id="hud-quest">اعمل خيرًا واحدًا اليوم</span>
-      </div>
+    <div class="hud-tools">
+      <button class="tool" id="btn-cityview" data-label="شوف المدينة" aria-label="شوف المدينة">◈</button>
+      <button class="tool" id="btn-projects" data-label="المشاريع" aria-label="المشاريع">▦</button>
+      <button class="tool" id="btn-achievements" data-label="الإنجازات" aria-label="الإنجازات">★</button>
+      <button class="tool" id="btn-log" data-label="سجل الأثر" aria-label="سجل الأثر">☰</button>
+      <button class="tool" id="btn-menu" data-label="القائمة" aria-label="القائمة">⚙</button>
     </div>
-    <div class="hud-left">
-      <button class="hud-btn" id="btn-cityview" aria-label="شوف المدينة">شوف المدينة</button>
-      <button class="hud-btn" id="btn-projects" aria-label="المشاريع">المشاريع</button>
-      <button class="hud-btn" id="btn-achievements" aria-label="الإنجازات">الإنجازات</button>
-      <button class="hud-btn" id="btn-log" aria-label="سجل الأثر">السجل</button>
-      <button class="hud-btn icon" id="btn-menu" aria-label="القائمة">☰</button>
+    <div class="hud-stats">
+      <span class="stat" id="hud-energy-chip"><i aria-hidden="true">✦</i><b id="hud-energy">0</b></span>
+      <span class="stat" id="hud-streak-chip"><i aria-hidden="true">◆</i><b id="hud-streak">0</b></span>
+    </div>
+    <div class="quest-card collapsed" id="quest-card">
+      <button id="quest-toggle" aria-label="المهمة اليومية"><i aria-hidden="true">◎</i><span id="hud-quest">اعمل خيرًا واحدًا اليوم</span></button>
     </div>
   </header>
 
@@ -161,7 +152,7 @@
       <p><strong>أثر الخير</strong> لعبة قرارات ثلاثية الأبعاد بأسلوب المكعبات، في مدينة واحدة مفتوحة فيها ستة أحياء.</p>
       <p>كل قرار يبدأ أثرًا صغيرًا ثم ينتقل بين الناس عبر علاقاتهم: من شخص إلى من يحبه، إلى من يجاوره، إلى الحي كله. الخير يُلوّن المدينة ويُنيرها، والغلط اليومي يُغيّمها. وفي كل لحظة بابٌ للتوبة والإصلاح، والإصلاح الصادق يعيد النور ويزيد.</p>
       <p>اللعبة بلا مراحل مقفلة، وبلا إعلانات، وبلا شراء داخل التطبيق، وبلا موسيقى. كل الأصوات تُولَّد برمجيًا من الطبيعة: خطوات، رياح، طيور، ماء، وجرس لطيف عند الإنجاز.</p>
-      <p class="muted">المطوّر: <strong>قاسم الصفدي</strong></p>
+      <p class="muted">المطوّر: <strong>قاسم الصفدي</strong> · النسخة 1.2</p>
       <p class="muted small">النصوص التوجيهية في اللعبة (آيات وأحاديث وحِكم) تحتاج مراجعة شخص مختص قبل النشر. الآيات مذكورة باسم السورة ورقم الآية، والأحاديث بمصادرها ورُواتها، وما لم يتأكد مصدره ذُكر كحكمة عامة بلا نسبة.</p>
       <button class="btn primary" id="btn-about-close">رجوع</button>
     </div>
@@ -270,18 +261,20 @@
   </section>
 
   <!-- ===== الجولة التعليمية ===== -->
-  <div id="tutorial" class="tutorial hidden">
+  <div id="tutorial" class="tutorial hidden" aria-live="polite">
+    <div id="tut-spot" class="tut-spot"></div>
     <div class="tutorial-card">
       <div class="tutorial-dots" id="tutorial-dots"></div>
       <h3 id="tutorial-title">—</h3>
       <p id="tutorial-text">—</p>
       <div class="tutorial-actions">
         <button class="btn small ghost" id="btn-tutorial-skip">تخطي</button>
-        <button class="btn primary" id="btn-tutorial-next">التالي</button>
+        <button class="btn primary" id="btn-tutorial-next" disabled>التالي</button>
       </div>
     </div>
   </div>
 
+  <div id="labels" aria-hidden="true"></div>
   <div id="toasts" aria-live="polite"></div>
   <div id="ach-pop" class="hidden" role="status">
     <span class="ach-pop-icon">★</span>

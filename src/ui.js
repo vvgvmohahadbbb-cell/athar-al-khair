@@ -17,10 +17,10 @@ export class UI {
     this.achTimer = null;
     this.tutorialIndex = 0;
     this.tutorialSteps = [
-      { t: 'امشِ في المدينة', d: 'المس النصف الأيسر من الشاشة وحرّك إصبعك للمشي. المس النصف الأيمن واسحب لتدوير الكاميرا.' },
-      { t: 'اقترب من علامة (!)', d: 'فوق بعض الشخصيات علامة (!). اقترب منها فيظهر زر «تفاعل» كبير، اضغطه ليبدأ الموقف.' },
-      { t: 'اختر طريقك', d: 'كل موقف فيه ثلاثة خيارات: خير، تجاهل، غلط. لا خيار مقفل أبدًا، والقرار لك وحدك.' },
-      { t: 'شوف الأثر', d: 'بعد كل قرار ينتقل أثره بين الناس. زر «شوف المدينة» يرفع الكاميرا لترى الأحياء وألوانها، و«السجل» يعرض كل سلسلة خطوة بخطوة.' }
+      { t: 'عصا الحركة', d: 'هذه عصا الحركة. المس النصف الأيسر من الشاشة وحرّك إصبعك لتمشي.', target: 'stick', wait: 'move' },
+      { t: 'تدوير الكاميرا', d: 'اسحب في النصف الأيمن من الشاشة لتدوير الكاميرا حول شخصيتك.', target: 'look', wait: 'rotate' },
+      { t: 'تفاعل مع الناس', d: 'اقترب من شخصية تحمل علامة (!) فيظهر زر «تفاعل». اضغطه.', target: 'interact', wait: 'interact' },
+      { t: 'اختر الخير', d: 'اختر «خير» وشاهد الأثر ينتقل في المدينة.', target: 'dialog', wait: 'choose' }
     ];
     this._cache();
     this._bindStatic();
@@ -77,6 +77,18 @@ export class UI {
     $('dialog-see-chain').addEventListener('click', () => this._emit('dialogSeeChain'));
     $('btn-interact').addEventListener('click', () => this._emit('interact'));
     $('btn-tutorial-next').addEventListener('click', () => this._nextTutorial());
+    const qt = $('quest-toggle');
+    if (qt) qt.addEventListener('click', () => $('quest-card').classList.toggle('collapsed'));
+    for (const id of ['btn-cityview', 'btn-projects', 'btn-achievements', 'btn-log', 'btn-menu']) {
+      const el = $(id);
+      if (!el) continue;
+      let timer = null;
+      el.addEventListener('pointerdown', () => { timer = setTimeout(() => this.toast(el.dataset.label || ''), 480); });
+      const stop = () => { if (timer) clearTimeout(timer); };
+      el.addEventListener('pointerup', stop);
+      el.addEventListener('pointerleave', stop);
+      el.addEventListener('pointercancel', stop);
+    }
     $('btn-tutorial-skip').addEventListener('click', () => this.endTutorial(true));
   }
 
@@ -116,7 +128,34 @@ export class UI {
     if (this.el.streak) this.el.streak.textContent = streak;
     if (this.el.quest) this.el.quest.textContent = questDone ? 'تمّ خير اليوم ✓' : 'اعمل خيرًا واحدًا اليوم';
     if (this.el.questChip) this.el.questChip.classList.toggle('done', !!questDone);
+    const qc = document.getElementById('quest-card');
+    if (qc) qc.classList.toggle('done', !!questDone);
     if (this.el.energyChip && level) this.el.energyChip.title = 'طاقة الخير — ' + level;
+  }
+
+  /** تسميات أسماء الشخصيات: عناصر HTML توضع فوق رؤوسهم. */
+  updateLabels(items) {
+    const host = document.getElementById('labels');
+    if (!host) return;
+    if (!this._labelPool) this._labelPool = [];
+    let used = 0;
+    for (const it of items) {
+      let el = this._labelPool[used];
+      if (!el) {
+        el = document.createElement('div');
+        el.className = 'namelabel';
+        host.appendChild(el);
+        this._labelPool.push(el);
+      }
+      if (el._text !== it.text) { el.textContent = it.text; el._text = it.text; }
+      el.classList.toggle('player', !!it.player);
+      el.style.display = 'block';
+      el.style.left = it.x.toFixed(1) + 'px';
+      el.style.top = it.y.toFixed(1) + 'px';
+      el.style.opacity = it.opacity != null ? String(it.opacity) : '1';
+      used++;
+    }
+    for (let i = used; i < this._labelPool.length; i++) this._labelPool[i].style.display = 'none';
   }
 
   setHudVisible(v) {
@@ -465,25 +504,76 @@ export class UI {
     this._renderTutorial();
   }
 
+  _targetRect(target) {
+    const w = window.innerWidth, h = window.innerHeight;
+    if (target === 'stick') return { left: 0, top: h * 0.44, width: w * 0.44, height: h * 0.56 };
+    if (target === 'look') return { left: w * 0.44, top: h * 0.22, width: w * 0.56, height: h * 0.5 };
+    if (target === 'interact') {
+      const r = this.el.interact.getBoundingClientRect();
+      return { left: r.left - 12, top: r.top - 12, width: r.width + 24, height: r.height + 24 };
+    }
+    if (target === 'dialog') {
+      const card = document.querySelector('#dialog .dialog-card');
+      if (card) {
+        const r = card.getBoundingClientRect();
+        return { left: r.left - 8, top: r.top - 8, width: r.width + 16, height: r.height + 16 };
+      }
+    }
+    return null;
+  }
+
+  refreshTutorialSpot() {
+    if (this.el.tutorial.classList.contains('hidden')) return;
+    const step = this.tutorialSteps[this.tutorialIndex];
+    const spot = document.getElementById('tut-spot');
+    if (!spot || !step) return;
+    const r = this._targetRect(step.target);
+    if (!r) { spot.style.display = 'none'; return; }
+    spot.style.display = 'block';
+    spot.style.left = r.left + 'px';
+    spot.style.top = r.top + 'px';
+    spot.style.width = r.width + 'px';
+    spot.style.height = r.height + 'px';
+  }
+
   _renderTutorial() {
-    const s = this.tutorialSteps[this.tutorialIndex];
-    this.el.tutTitle.textContent = s.t;
-    this.el.tutText.textContent = s.d;
+    const step = this.tutorialSteps[this.tutorialIndex];
+    this.el.tutTitle.textContent = step.t;
+    this.el.tutText.textContent = step.d;
     this.el.tutDots.innerHTML = this.tutorialSteps.map((_, i) => `<i class="${i === this.tutorialIndex ? 'on' : ''}"></i>`).join('');
-    $('btn-tutorial-next').textContent = this.tutorialIndex === this.tutorialSteps.length - 1 ? 'تمام' : 'التالي';
+    const next = document.getElementById('btn-tutorial-next');
+    next.textContent = this.tutorialIndex === this.tutorialSteps.length - 1 ? 'تمام' : 'التالي';
+    next.disabled = true;
+    this.el.tutorial.classList.toggle('step-dialog', step.target === 'dialog');
+    this.refreshTutorialSpot();
+  }
+
+  tutorialNotify(type) {
+    if (this.el.tutorial.classList.contains('hidden')) return;
+    const step = this.tutorialSteps[this.tutorialIndex];
+    if (!step || step.wait !== type) return;
+    const next = document.getElementById('btn-tutorial-next');
+    if (next.disabled) {
+      next.disabled = false;
+      if (type !== 'choose') {
+        setTimeout(() => {
+          if (!this.el.tutorial.classList.contains('hidden')) this._nextTutorial();
+        }, 1100);
+      }
+    }
+    this.refreshTutorialSpot();
   }
 
   _nextTutorial() {
-    if (this.tutorialIndex >= this.tutorialSteps.length - 1) {
-      this.endTutorial(false);
-      return;
-    }
+    if (this.tutorialIndex >= this.tutorialSteps.length - 1) { this.endTutorial(false); return; }
     this.tutorialIndex++;
     this._renderTutorial();
   }
 
   endTutorial(skipped) {
     this.el.tutorial.classList.add('hidden');
+    const spot = document.getElementById('tut-spot');
+    if (spot) spot.style.display = 'none';
     this._emit('tutorialDone', skipped);
   }
 

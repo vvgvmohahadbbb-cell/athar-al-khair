@@ -6,14 +6,15 @@ import * as THREE from 'three';
 const easeInOut = (t) => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2);
 
 export class CameraRig {
-  constructor(camera, world, { sensitivity = 1, reduceMotion = false } = {}) {
+  constructor(camera, world, { sensitivity = 1, reduceMotion = false, invert = false } = {}) {
     this.camera = camera;
     this.world = world;
     this.sensitivity = sensitivity;
     this.reduceMotion = reduceMotion;
+    this.invert = invert;
     this.yaw = Math.PI;
-    this.pitch = 0.34;
-    this.distance = 7.4;
+    this.pitch = 0.26;
+    this.distance = 5.1;
     this.mode = 'third';
     this.transition = null;
     this.shake = new THREE.Vector3();
@@ -24,12 +25,14 @@ export class CameraRig {
   }
 
   rotate(dx, dy) {
-    const s = 0.0042 * this.sensitivity;
+    const s = 0.0042 * this.sensitivity * (this.invert ? -1 : 1);
+    // السحب لليمين يدوّر المشهد يمينًا بشكل طبيعي
     this.yaw -= dx * s;
     this.pitch = Math.max(-0.15, Math.min(1.15, this.pitch + dy * s));
   }
 
   setSensitivity(v) { this.sensitivity = v; }
+  setInvert(v) { this.invert = !!v; }
   setReduceMotion(v) { this.reduceMotion = v; }
 
   /** الانتقال إلى منظور المدينة أو الرجوع. */

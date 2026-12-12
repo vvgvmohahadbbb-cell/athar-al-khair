@@ -42,7 +42,7 @@ export function defaultState() {
     week: { startDate: null, chains: 0, longest: 0, topNeighborhood: null },
     settings: {
       quality: 'auto', volume: 0.7, muted: false, buttonScale: 1,
-      cameraSensitivity: 1, reduceMotion: false, largeFont: false, highContrast: false
+      cameraSensitivity: 1, reduceMotion: false, largeFont: false, highContrast: false, invertCamera: false
     },
     playerPos: { x: 0, z: 6 },
     tutorialStep: 0,
@@ -130,6 +130,7 @@ export function migrate(raw) {
     s.settings.reduceMotion = !!st.reduceMotion;
     s.settings.largeFont = !!st.largeFont;
     s.settings.highContrast = !!st.highContrast;
+    s.settings.invertCamera = !!st.invertCamera;
   }
   if (raw.playerPos && typeof raw.playerPos === 'object') {
     s.playerPos = { x: num(raw.playerPos.x, 0), z: num(raw.playerPos.z, 6) };

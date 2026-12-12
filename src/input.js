@@ -3,13 +3,14 @@
  * يعتمد Pointer Events لدعم اللمس المتعدد.
  */
 export class Input {
-  constructor({ canvas, cameraRig, stickBase, stickKnob, onTap, onInteract }) {
+  constructor({ canvas, cameraRig, stickBase, stickKnob, onTap, onInteract, onRotate }) {
     this.canvas = canvas;
     this.cameraRig = cameraRig;
     this.stickBase = stickBase;
     this.stickKnob = stickKnob;
     this.onTap = onTap || (() => {});
     this.onInteract = onInteract || (() => {});
+    this.onRotate = onRotate || (() => {});
     this.move = { x: 0, y: 0 };
     this.pointers = new Map();
     this.stickId = null;
@@ -90,6 +91,7 @@ export class Input {
       this.stickKnob.style.transform = `translate(calc(-50% + ${ox}px), calc(-50% + ${oy}px))`;
     } else if (e.pointerId === this.lookId) {
       this.cameraRig.rotate(dx, dy);
+      if (Math.abs(dx) > 2) this.onRotate();
     }
     e.preventDefault();
   }

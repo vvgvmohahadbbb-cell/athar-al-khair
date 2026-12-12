@@ -29,33 +29,49 @@ const FACE_SHADE = { top: 1.0, px: 0.9, nx: 0.82, pz: 0.94, nz: 0.86, bottom: 0.
 
 /** يبني هندسة مكعبات مدموجة بألوان رؤوس. */
 export class VoxBuilder {
-  constructor() {
+  constructor(jitterFn = null) {
     this.pos = [];
     this.nor = [];
     this.col = [];
+    this.jitter = jitterFn;
   }
 
-  _quad(a, b, c, d, n, color, shade) {
-    const r = color.r * shade, g = color.g * shade, b2 = color.b * shade;
+  _quad(a, b, c, d, n, color, shade, ao) {
+    // AO مدمج: كل رأس يُظلَّل حسب ارتفاعه داخل المكعب (أسفل أغمق)
     const verts = [a, b, c, a, c, d];
-    for (const v of verts) {
+    const aos = ao ? [ao[0], ao[1], ao[2], ao[0], ao[2], ao[3]] : [1, 1, 1, 1, 1, 1];
+    for (let i = 0; i < 6; i++) {
+      const v = verts[i];
+      const f = shade * aos[i];
       this.pos.push(v[0], v[1], v[2]);
       this.nor.push(n[0], n[1], n[2]);
-      this.col.push(r, g, b2);
+      this.col.push(color.r * f, color.g * f, color.b * f);
     }
   }
 
   /** مكعب: المركز (x,y,z) والنصف أبعاد (sx,sy,sz). */
-  box(x, y, z, sx, sy, sz, color) {
+  box(x, y, z, sx, sy, sz, color, opts = {}) {
     const x0 = x - sx / 2, x1 = x + sx / 2;
     const y0 = y - sy / 2, y1 = y + sy / 2;
     const z0 = z - sz / 2, z1 = z + sz / 2;
-    this._quad([x0, y1, z1], [x1, y1, z1], [x1, y1, z0], [x0, y1, z0], [0, 1, 0], color, FACE_SHADE.top);
-    this._quad([x0, y0, z0], [x1, y0, z0], [x1, y0, z1], [x0, y0, z1], [0, -1, 0], color, FACE_SHADE.bottom);
-    this._quad([x1, y0, z1], [x1, y1, z1], [x1, y1, z0], [x1, y0, z0], [1, 0, 0], color, FACE_SHADE.px);
-    this._quad([x0, y0, z0], [x0, y1, z0], [x0, y1, z1], [x0, y0, z1], [-1, 0, 0], color, FACE_SHADE.nx);
-    this._quad([x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1], [0, 0, 1], color, FACE_SHADE.pz);
-    this._quad([x1, y0, z0], [x0, y0, z0], [x0, y1, z0], [x1, y1, z0], [0, 0, -1], color, FACE_SHADE.nz);
+    // تفاوت لوني خفيف لكل مكعب حتى لا يبدو السطح مصمتًا (±4%)
+    let col = color;
+    if (!opts.flat) {
+      const j = 1 + (this.jitter ? this.jitter() : 0);
+      col = color.clone().multiplyScalar(j);
+    }
+    // AO: أسفل المكعب أغمق (0.80) وأعلاه فاتح (1.02)
+    const aoT = opts.noAO ? 1.02 : 1.02;
+    const aoB = opts.noAO ? 1 : 0.80;
+    const top = [aoT, aoT, aoT, aoT];
+    const bottom = [aoB, aoB, aoB, aoB];
+    const side = (h0, h1) => [h0, h1, h1, h0];
+    this._quad([x0, y1, z1], [x1, y1, z1], [x1, y1, z0], [x0, y1, z0], [0, 1, 0], col, FACE_SHADE.top, top);
+    this._quad([x0, y0, z0], [x1, y0, z0], [x1, y0, z1], [x0, y0, z1], [0, -1, 0], col, FACE_SHADE.bottom, bottom);
+    this._quad([x1, y0, z1], [x1, y1, z1], [x1, y1, z0], [x1, y0, z0], [1, 0, 0], col, FACE_SHADE.px, side(aoB, aoT));
+    this._quad([x0, y0, z0], [x0, y1, z0], [x0, y1, z1], [x0, y0, z1], [-1, 0, 0], col, FACE_SHADE.nx, side(aoB, aoT));
+    this._quad([x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1], [0, 0, 1], col, FACE_SHADE.pz, side(aoB, aoT));
+    this._quad([x1, y0, z0], [x0, y0, z0], [x0, y1, z0], [x1, y1, z0], [0, 0, -1], col, FACE_SHADE.nz, side(aoB, aoT));
     return this;
   }
 
@@ -118,6 +134,7 @@ export class World {
     this._buildTrees();
     this._buildFlowers();
     this._buildRain();
+    this._buildClouds();
     this._buildLights();
     this.setLight = this.setLight.bind(this);
     this._applyAllLight(true);
@@ -125,21 +142,112 @@ export class World {
 
   _buildGround() {
     const b = new VoxBuilder();
-    // أرضية المدينة كاملة
-    b.box(0, -0.5, 0, 176, 1, 126, C('#5a636b'));
-    // أرصفة حول كل حي
+    // الأرض تمتد إلى الأفق: لا حافة مرئية ولا سقوط
+    b.box(0, -0.6, 0, 520, 1.2, 520, C('#54604f'));
+    b.box(0, -0.35, 0, 300, 0.7, 300, C('#5d6a55'));
+    // المدينة: رصف فاتح يغلب المشهد، والأسفلت شرائط ضيقة فقط
+    b.box(0, -0.22, 0, 196, 0.46, 146, C('#a8a294'));
+    const pave = ['#a8a294', '#ada797', '#a29c8e', '#b0aa9a', '#a49e90'];
+    // بلاط الرصف: شبكة فواصل خفيفة + مربعات بدرجات متقاربة (لا سطح مستوٍ)
+    const grout = C('#918b7e');
+    for (let x = -96; x <= 96; x += 3.4) b.box(x, 0.012, 0, 0.09, 0.02, 144, grout);
+    for (let z = -70; z <= 70; z += 3.4) b.box(0, 0.012, z, 194, 0.02, 0.09, grout);
+    for (let x = -94; x <= 94; x += 6.8) {
+      for (let z = -68; z <= 68; z += 6.8) {
+        if (Math.abs(x) < 30 || Math.abs(z) < 9) continue;
+        if (Math.random() < 0.45) continue;
+        b.box(x + 1.7, 0.014, z + 1.7, 6.4, 0.02, 6.4, C(pave[(Math.abs(x + z) / 6.8 | 0) % 5]).multiplyScalar(0.96 + Math.random() * 0.1));
+      }
+    }
+    // الشارع الأفقي الرئيسي (ضيق) والشارعان الرأسيان
+    b.box(0, -0.16, 0, 190, 0.14, 15, C('#6d7780'));
+    b.box(-23, -0.16, 0, 11, 0.14, 140, C('#6d7780'));
+    b.box(23, -0.16, 0, 11, 0.14, 140, C('#6d7780'));
+    // حواف الأرصفة (Curbs) على جانبي كل شارع
+    const curb = C('#c2bcae');
+    for (const z of [-7.6, 7.6]) b.box(0, 0.06, z, 190, 0.24, 0.55, curb);
+    for (const x of [-28.7, -17.3, 17.3, 28.7]) b.box(x, 0.06, 0, 0.55, 0.24, 140, curb);
+    // أرصفة حول كل حي بحافة بارزة
     for (const id of NEIGHBORHOODS) {
       const z = NB_INFO[id];
-      b.box(z.cx, 0.05, z.cz, ZONE_W + 6, 0.2, ZONE_D + 6, C('#9b978c'));
-      b.box(z.cx, 0.12, z.cz, ZONE_W, 0.18, ZONE_D, C(z.ground));
+      b.box(z.cx, 0.02, z.cz, ZONE_W + 7, 0.26, ZONE_D + 7, C('#8f8b80'));
+      b.box(z.cx, 0.1, z.cz, ZONE_W + 5, 0.2, ZONE_D + 5, C('#a5a094'));
+      b.box(z.cx, 0.16, z.cz, ZONE_W, 0.18, ZONE_D, C(z.ground));
+      const gbase = C(z.ground);
+      for (let gx = -ZONE_W / 2 + 3; gx < ZONE_W / 2; gx += 3.4) {
+        b.box(z.cx + gx, 0.262, z.cz, 0.1, 0.02, ZONE_D, gbase.clone().multiplyScalar(0.92));
+      }
+      for (let gz = -ZONE_D / 2 + 3; gz < ZONE_D / 2; gz += 3.4) {
+        b.box(z.cx, 0.262, z.cz + gz, ZONE_W, 0.02, 0.1, gbase.clone().multiplyScalar(0.92));
+      }
+      for (let i = 0; i < 26; i++) {
+        const px = z.cx + (Math.random() - 0.5) * (ZONE_W - 4);
+        const pz = z.cz + (Math.random() - 0.5) * (ZONE_D - 4);
+        const k = 0.94 + Math.random() * 0.12;
+        b.box(px, 0.263, pz, 2 + Math.random() * 3, 0.02, 2 + Math.random() * 3, gbase.clone().multiplyScalar(k));
+      }
     }
-    // خطوط الطريق الرئيسية
-    for (let x = -70; x <= 70; x += 8) {
-      b.box(x, 0.14, 0, 3.4, 0.08, 0.5, C('#d8cfae'));
+    // خطوط الطريق وممرات المشاة
+    for (let x = -70; x <= 70; x += 7) b.box(x, -0.06, 0, 3.2, 0.08, 0.4, C('#e8e0c4'));
+    for (let z = -50; z <= 50; z += 7) {
+      b.box(-23, -0.06, z, 0.4, 0.08, 3.2, C('#e8e0c4'));
+      b.box(23, -0.06, z, 0.4, 0.08, 3.2, C('#e8e0c4'));
     }
-    for (let z = -46; z <= 46; z += 8) {
-      b.box(-23, 0.14, z, 0.5, 0.08, 3.4, C('#d8cfae'));
-      b.box(23, 0.14, z, 0.5, 0.08, 3.4, C('#d8cfae'));
+    for (const x of [-23, 23]) {
+      for (let i = 0; i < 5; i++) b.box(x, -0.05, -3.4 + i * 1.7, 5.4, 0.09, 0.62, C('#efe8cf'));
+    }
+    // ممرات مشاة عند تقاطع الشارع الأفقي
+    for (const x of [-23, 23]) {
+      for (let i = 0; i < 6; i++) b.box(x - 3.6 + i * 1.44, -0.05, 9.2, 0.7, 0.09, 3.2, C('#efe8cf'));
+    }
+    // جزيرة وسطية وأثاث الشارع (لا طريق فارغ)
+    for (let x = -62; x <= 62; x += 11) {
+      if (Math.abs(Math.abs(x) - 23) < 6) continue;
+      b.box(x, 0.2, 0, 4.6, 0.3, 2.4, C('#93a37c'));
+      b.box(x, 0.55, 0, 3.4, 0.5, 1.5, C('#6d9a5c'));
+      if (Math.abs(x) % 22 < 11) b.box(x + 2.4, 0.75, 0, 0.9, 1.4, 0.9, C('#5f8f4f'));
+    }
+    for (let x = -58; x <= 58; x += 13) {
+      if (Math.abs(Math.abs(x) - 23) < 7) continue;
+      for (const z of [-13.2, 13.2]) {
+        b.box(x, 0.05, z, 4, 0.1, 2.2, C('#8d8878'));
+        b.box(x, 0.62, z, 3.6, 0.9, 1.8, C(pick(['#8a6f6f', '#5d7180', '#7f8b78', '#a08050', '#6f7f8f'])));
+        b.box(x - 0.1, 1.25, z, 2, 0.66, 1.62, C('#9fb3bd'));
+      }
+    }
+    for (let z = -40; z <= 40; z += 16) {
+      for (const x of [-29, 29]) {
+        b.box(x, 1.5, z, 0.16, 3, 0.16, C('#7a8288'));
+        b.box(x, 2.6, z, 1.2, 0.6, 0.12, C('#2f6f9f'));
+      }
+    }
+    // سور المدينة: يحدّ العالم بصريًا مع بوابات عند الطرق
+    const wall = C('#9a8f78');
+    const cap = C('#b6a98d');
+    const seg = (x, z, w, d) => {
+      b.box(x, 1.3, z, w, 2.6, d, wall);
+      b.box(x, 2.7, z, w + 0.3, 0.28, d + 0.3, cap);
+    };
+    for (let x = -92; x <= 92; x += 4) {
+      if (Math.abs(Math.abs(x) - 23) < 5 || Math.abs(x) < 4) continue;
+      seg(x, -66, 4, 0.9);
+      seg(x, 66, 4, 0.9);
+    }
+    for (let z = -64; z <= 64; z += 4) {
+      if (Math.abs(z) < 4) continue;
+      seg(-92, z, 0.9, 4);
+      seg(92, z, 0.9, 4);
+    }
+    // تلال وغابة بعيدة تمتد للأفق
+    for (let i = 0; i < 46; i++) {
+      const a = (i / 46) * Math.PI * 2;
+      const r = 140 + Math.random() * 90;
+      const x = Math.cos(a) * r;
+      const z = Math.sin(a) * r;
+      const h = 12 + Math.random() * 26;
+      const base = C(i % 3 === 0 ? '#6d7f5f' : i % 3 === 1 ? '#7d8a6a' : '#8a8f74');
+      b.box(x, h / 2, z, 18 + Math.random() * 26, h, 18 + Math.random() * 26, base);
+      b.box(x, h + 1, z, 12 + Math.random() * 14, 2.2, 12 + Math.random() * 14, base.clone().multiplyScalar(1.12));
     }
     const mesh = new THREE.Mesh(b.build(), new THREE.MeshLambertMaterial({ vertexColors: true }));
     mesh.receiveShadow = true;
@@ -147,33 +255,96 @@ export class World {
     this.group.add(mesh);
   }
 
-  _building(b, win, x, z, w, d, h, color, floors) {
-    b.box(x, h / 2, z, w, h, d, color);
-    // إفريز أعلى
-    b.box(x, h + 0.25, z, w + 0.6, 0.5, d + 0.6, C('#cdbf9f'));
-    // نوافذ على الوجهين الطويلين
-    const n = Math.max(1, floors);
-    const winColor = C('#2a3a46');
-    for (let f = 0; f < n; f++) {
-      const wy = 1.6 + f * (h - 1.2) / n;
-      if (wy > h - 0.8) break;
-      const cols = Math.max(1, Math.floor(w / 3));
-      for (let i = 0; i < cols; i++) {
-        const wx = x - w / 2 + (w / cols) * (i + 0.5);
-        win.box(wx, wy, z + d / 2 + 0.06, 1.1, 1.1, 0.12, winColor);
-        win.box(wx, wy, z - d / 2 - 0.06, 1.1, 1.1, 0.12, winColor);
+  _building(b, win, x, z, w, d, h, color, floors, opts = {}) {
+    const roof = opts.roof || 'flat';
+    const trim = color.clone().multiplyScalar(1.14);
+    const base = color.clone().multiplyScalar(0.68);
+    const apron = C('#8d8878');
+    // ظل تلامس مع الأرض (إيهام Ambient Occlusion)
+    b.box(x, 0.05, z, w + 0.9, 0.12, d + 0.9, apron);
+    // قاعدة أغمق
+    b.box(x, 0.28, z, w + 0.22, 0.56, d + 0.22, base);
+    // الجسم
+    b.box(x, h / 2 + 0.3, z, w, h, d, color);
+    // أعمدة الزوايا (حدود حادة تقرأ كـbevel)
+    for (const sx of [-1, 1]) {
+      for (const sz of [-1, 1]) {
+        b.box(x + sx * (w / 2 - 0.13), h / 2 + 0.3, z + sz * (d / 2 - 0.13), 0.26, h, 0.26, trim);
       }
     }
-    this.boxes.push(new THREE.Box3(new THREE.Vector3(x - w / 2, 0, z - d / 2), new THREE.Vector3(x + w / 2, h, z + d / 2)));
+    // إفريز أعلى
+    b.box(x, h + 0.42, z, w + 0.5, 0.3, d + 0.5, trim);
+
+    // السقف
+    if (roof === 'gable') {
+      const steps = 4;
+      for (let i = 0; i < steps; i++) {
+        const k = 1 - i / steps;
+        b.box(x, h + 0.62 + i * 0.42, z, w * k + 0.5, 0.42, d * k + 0.5, C('#a8694a'));
+      }
+      b.box(x, h + 0.62 + steps * 0.42, z, 0.5, 0.3, 0.5, trim);
+    } else if (roof === 'dome') {
+      b.box(x, h + 0.62, z, w * 0.62, 0.5, d * 0.62, trim);
+      b.box(x, h + 1.05, z, w * 0.48, 0.7, d * 0.48, C('#5f8f7d'));
+      b.box(x, h + 1.7, z, w * 0.3, 0.6, d * 0.3, C('#74b09a'));
+      b.box(x, h + 2.2, z, 0.35, 0.5, 0.35, C('#e9c46a'));
+    } else {
+      b.box(x, h + 0.66, z, w + 0.2, 0.22, d + 0.2, C('#8d8676'));
+      if (opts.tank) {
+        b.box(x + w * 0.28, h + 1.35, z - d * 0.22, 1.5, 1.5, 1.5, C('#8fa3ad'));
+        b.box(x + w * 0.28, h + 0.85, z - d * 0.22, 0.3, 0.5, 0.3, C('#6c7c85'));
+      }
+    }
+
+    // نوافذ بإطارات
+    const n = Math.max(1, floors);
+    for (let f = 0; f < n; f++) {
+      const wy = 1.9 + f * (h - 1.6) / n;
+      if (wy > h - 0.6) break;
+      const cols = Math.max(1, Math.floor(w / 2.6));
+      for (let i = 0; i < cols; i++) {
+        const wx = x - w / 2 + (w / cols) * (i + 0.5);
+        for (const sz of [1, -1]) {
+          const zz = z + sz * (d / 2 + 0.07);
+          b.box(wx, wy, zz, 1.25, 1.35, 0.1, trim);
+          b.box(wx, wy - 0.06, zz + sz * 0.05, 1.05, 1.2, 0.08, C('#f0e9d6'));
+          win.box(wx, wy + 0.2, zz + sz * 0.07, 0.86, 0.62, 0.08, C('#b9cdd8'));
+          win.box(wx, wy - 0.28, zz + sz * 0.07, 0.86, 0.5, 0.08, C('#8ea4b1'));
+          win.box(wx, wy - 0.02, zz + sz * 0.09, 0.06, 1.14, 0.06, C('#e8dfc8'));
+        }
+      }
+    }
+    // باب
+    b.box(x + w * 0.16, 1.15, z + d / 2 + 0.08, 1.2, 2.3, 0.12, C('#6b4a2e'));
+    b.box(x + w * 0.16, 2.36, z + d / 2 + 0.1, 1.5, 0.16, 0.16, trim);
+
+    // تفاصيل اختيارية
+    if (opts.awning) {
+      b.box(x - w * 0.14, 2.35, z + d / 2 + 0.55, w * 0.55, 0.12, 1.3, C(opts.awning));
+      b.box(x - w * 0.14, 2.1, z + d / 2 + 1.1, w * 0.55, 0.5, 0.1, C(opts.awning).multiplyScalar(0.9));
+    }
+    if (opts.balcony) {
+      b.box(x - w * 0.18, 3.1, z + d / 2 + 0.45, w * 0.42, 0.16, 1.1, C('#b5a68a'));
+      b.box(x - w * 0.18, 3.5, z + d / 2 + 0.95, w * 0.42, 0.7, 0.1, C('#8a7c62'));
+    }
+    if (opts.ac) {
+      for (let i = 0; i < 2; i++) b.box(x - w * 0.3 + i * 1.6, 3.4 + i * 1.9, z + d / 2 + 0.22, 0.8, 0.55, 0.35, C('#b9c0c4'));
+    }
+    if (opts.sign) {
+      b.box(x + w * 0.18, 3.2, z + d / 2 + 0.2, w * 0.34, 0.85, 0.14, C(opts.sign));
+    }
+    if (opts.stairs) {
+      for (let i = 0; i < 4; i++) b.box(x - w * 0.34, 0.2 + i * 0.28, z + d / 2 + 0.6 + i * 0.3, 1.4, 0.28, 0.3, C('#b0a893'));
+    }
+    this.boxes.push(new THREE.Box3(new THREE.Vector3(x - w / 2, 0, z - d / 2), new THREE.Vector3(x + w / 2, h + 1, z + d / 2)));
   }
 
   _buildZone(id) {
     const info = NB_INFO[id];
-    const b = new VoxBuilder();
+    const b = new VoxBuilder(() => (Math.random() - 0.5) * 0.08);
     const win = new VoxBuilder();
     const cx = info.cx, cz = info.cz;
 
-    // نقاط التنقل
     WP_NAMES[id].forEach((name, i) => {
       const [ox, oz] = WP_OFFSETS[i];
       this.waypoints[name] = new THREE.Vector3(cx + ox, 0, cz + oz);
@@ -201,7 +372,6 @@ export class World {
     };
     const mesh = new THREE.Mesh(geo, mat);
     mesh.userData.neighborhood = id;
-    mesh.castShadow = false;
     mesh.receiveShadow = true;
     this.group.add(mesh);
     this.zoneMeshes[id] = mesh;
@@ -214,169 +384,225 @@ export class World {
     this.windowMaterials[id] = winMat;
 
     // أعلام متحركة
-    const flagSpots = [[cx - ZONE_W / 2 + 2, cz - ZONE_D / 2 + 2], [cx + ZONE_W / 2 - 2, cz + ZONE_D / 2 - 2]];
-    for (const [fx, fz] of flagSpots) {
+    for (const [fx, fz] of [[cx - ZONE_W / 2 + 2, cz - ZONE_D / 2 + 2], [cx + ZONE_W / 2 - 2, cz + ZONE_D / 2 - 2]]) {
       const pole = new THREE.Mesh(new THREE.BoxGeometry(0.18, 5, 0.18), new THREE.MeshLambertMaterial({ color: '#9aa3a8' }));
       pole.position.set(fx, 2.7, fz);
       this.group.add(pole);
       const cloth = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.9, 0.08), new THREE.MeshLambertMaterial({ color: pick(['#d9a34a', '#6f9ec4', '#a9c48f']) }));
       cloth.position.set(fx + 0.85, 4.7, fz);
-      cloth.userData.base = cloth.position.clone();
       this.group.add(cloth);
       this.flags.push(cloth);
     }
   }
 
+  _buildMosque(b, win, cx, cz, id) {
+    const bx = cx, bz = cz - 11;
+    b.box(bx, 0.05, bz, 17, 0.1, 12, C('#3d4650'));
+    b.box(bx, 3.5, bz, 16, 6.8, 11, C('#e2d8c2'));
+    b.box(bx, 0.4, bz, 16.3, 0.8, 11.3, C('#c4b696'));
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) b.box(bx + sx * 7.7, 3.5, bz + sz * 5.2, 0.5, 6.8, 0.5, C('#efe7d3'));
+    b.box(bx, 7.05, bz, 16.8, 0.5, 11.8, C('#c8b998'));
+    b.box(bx, 7.55, bz, 6.4, 0.6, 6.4, C('#5f8f7d'));
+    b.box(bx, 8.2, bz, 5, 0.8, 5, C('#69a08b'));
+    b.box(bx, 9, bz, 3.4, 0.9, 3.4, C('#74b09a'));
+    b.box(bx, 9.8, bz, 1.6, 0.8, 1.6, C('#e9c46a'));
+    b.box(bx - 9, 6.5, bz - 4, 2.6, 13, 2.6, C('#e8dfca'));
+    b.box(bx - 9, 13.5, bz - 4, 3.4, 0.8, 3.4, C('#5f8f7d'));
+    b.box(bx - 9, 14.5, bz - 4, 1.2, 1.6, 1.2, C('#e9c46a'));
+    b.box(bx, 1.6, bz + 5.6, 2.8, 3.2, 0.4, C('#6b5230'));
+    win.box(bx, 2.4, bz + 5.85, 2, 2.2, 0.2, C('#a8bfcc'));
+    for (let i = -1; i <= 1; i += 2) win.box(bx + i * 5, 4.6, bz + 5.65, 1.6, 2.4, 0.2, C('#a8bfcc'));
+    // ساحة ونافورة صغيرة
+    b.box(cx, 0.2, cz + 4, 24, 0.14, 13, C('#d5cbb4'));
+    b.box(cx, 0.32, cz + 5, 4.6, 0.45, 4.6, C('#cfc6b0'));
+    b.box(cx, 0.5, cz + 5, 3.6, 0.24, 3.6, C('#8fb6c9'));
+    this._water(cx, cz + 5, 3.4, 0.56);
+    this._bench(b, cx - 6, cz + 8);
+    this._bench(b, cx + 6, cz + 8);
+    this._bush(b, cx - 10, cz + 3); this._bush(b, cx + 10, cz + 3);
+    this._building(b, win, cx - 13, cz + 9, 9, 6, 8, C('#d9c9a8'), 2, { roof: 'gable', balcony: true, ac: true });
+    this._building(b, win, cx + 13, cz + 9, 9, 6, 9.5, C('#e6d7b4'), 2, { roof: 'flat', tank: true, awning: '#c96f5a' });
+    this._lamp(b, cx - 8, cz + 1, id); this._lamp(b, cx + 8, cz + 1, id); this._lamp(b, cx, cz + 9, id);
+    this._bin(b, cx - 3, cz + 9); this._bin(b, cx + 3, cz + 9);
+  }
+
+  _buildMarket(b, win, cx, cz, id) {
+    const colors = ['#c96f5a', '#5a8fc9', '#c9a95a', '#6fa06f', '#b06fa0'];
+    for (let i = 0; i < 5; i++) {
+      const x = cx - 15 + i * 7.4;
+      const z = cz - 3 + (i % 2 === 0 ? 0 : 2.2);
+      b.box(x, 0.06, z, 7, 0.12, 4.2, C('#3d4650'));
+      b.box(x, 1.1, z, 6.2, 2.2, 3.2, C('#e0d3b8'));
+      b.box(x, 2.35, z, 7.4, 0.35, 4.4, C(colors[i % colors.length]));
+      b.box(x, 2.1, z + 2.1, 7.4, 0.6, 0.25, C(colors[i % colors.length]).multiplyScalar(0.85));
+      for (const dz of [-1.5, 1.5]) for (const dx of [-2.9, 2.9]) b.box(x + dx, 1.2, z + dz, 0.16, 2.4, 0.16, C('#8a7f66'));
+      win.box(x, 1.15, z + 1.65, 5.2, 1.1, 0.1, C('#9db4c2'));
+      b.box(x - 1.6, 0.75, z + 1.9, 1.2, 0.5, 0.9, C(i % 2 ? '#c96f5a' : '#e8d070'));
+      b.box(x + 1.4, 0.75, z + 1.9, 1.2, 0.5, 0.9, C('#a8c98f'));
+      this._crate(b, x + 3.2, z + 2.2);
+    }
+    this._building(b, win, cx - 14, cz + 10, 10, 7, 9, C('#d9c8a4'), 3, { awning: '#c96f5a', sign: '#e9c46a', ac: true });
+    this._building(b, win, cx + 14, cz + 10, 10, 7, 11, C('#cdb894'), 3, { roof: 'flat', tank: true, balcony: true, sign: '#5a8fc9' });
+    this._building(b, win, cx, cz + 11.5, 9, 6, 13, C('#c2ad8a'), 4, { roof: 'dome', ac: true });
+    this._building(b, win, cx - 16, cz - 9, 8, 6, 7, C('#d3c3a0'), 2, { roof: 'gable' });
+    this._building(b, win, cx + 16, cz - 9, 8, 6, 8, C('#dcc9a6'), 2, { awning: '#6fa06f' });
+    for (let i = 0; i < 4; i++) this._crate(b, cx - 12 + i * 7, cz + 6);
+    this._car(b, cx - 18, cz - 4, '#8a6f6f'); this._car(b, cx + 18, cz - 4, '#5d7180');
+    this._car(b, cx - 4, cz + 7.5, '#7d8b96');
+    this._lamp(b, cx - 17, cz + 2, id); this._lamp(b, cx + 17, cz + 2, id); this._lamp(b, cx, cz - 8, id);
+    this._bin(b, cx - 9, cz + 7); this._bin(b, cx + 9, cz + 7);
+    this._bush(b, cx - 6, cz + 8); this._bush(b, cx + 6, cz + 8);
+  }
+
+  _buildSchool(b, win, cx, cz, id) {
+    b.box(cx, 0.05, cz - 9, 25, 0.1, 11, C('#3d4650'));
+    b.box(cx, 3.7, cz - 9, 24, 7.2, 10, C('#dfd3b4'));
+    b.box(cx, 0.45, cz - 9, 24.4, 0.9, 10.4, C('#bfb494'));
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) b.box(cx + sx * 11.8, 3.7, cz - 9 + sz * 4.8, 0.5, 7.2, 0.5, C('#efe8d6'));
+    b.box(cx, 7.5, cz - 9, 24.8, 0.5, 10.8, C('#c0b494'));
+    b.box(cx, 7.9, cz - 9, 10, 0.35, 6, C('#a8b39a'));
+    for (let i = 0; i < 5; i++) {
+      for (const f of [0, 1]) {
+        win.box(cx - 9 + i * 4.5, 2.4 + f * 2.6, cz - 3.9, 2.2, 1.4, 0.12, C('#a8bfcc'));
+        b.box(cx - 9 + i * 4.5, 2.4 + f * 2.6, cz - 3.96, 2.5, 1.7, 0.08, C('#f0ead8'));
+      }
+    }
+    b.box(cx, 1.6, cz - 3.85, 3.2, 3.2, 0.4, C('#6b5230'));
+    b.box(cx, 0.18, cz + 5, 27, 0.14, 14, C('#c2bca4'));
+    // ملعب
+    b.box(cx + 6, 0.16, cz + 6, 12, 0.12, 8, C('#8f9a72'));
+    for (const dx of [-5, 5]) { b.box(cx + 6 + dx, 1.1, cz + 6, 0.2, 2.2, 0.2, C('#dcdcdc')); b.box(cx + 6 + dx, 2.2, cz + 6, 0.2, 0.2, 3.4, C('#dcdcdc')); }
+    // سارية علم
+    b.box(cx - 10, 3.4, cz + 8, 0.24, 6.8, 0.24, C('#b9bfc4'));
+    b.box(cx - 10, 6.6, cz + 8.1, 0.9, 1.6, 0.08, C('#c96f5a'));
+    // سياج
+    for (let i = -13; i <= 13; i += 2) b.box(cx + i, 0.7, cz + 12, 0.16, 1.4, 0.16, C('#8d9188'));
+    b.box(cx, 1.35, cz + 12, 27, 0.12, 0.12, C('#8d9188'));
+    this._building(b, win, cx - 15, cz + 1, 8, 6, 7, C('#d8cdb2'), 2, { roof: 'gable', ac: true });
+    this._building(b, win, cx + 16, cz - 2, 7, 6, 6, C('#cfc4a8'), 2, { awning: '#5a8fc9' });
+    this._bench(b, cx - 5, cz + 8); this._bench(b, cx + 5, cz + 8);
+    this._lamp(b, cx - 11, cz + 4, id); this._lamp(b, cx + 11, cz + 4, id);
+    this._bin(b, cx - 2, cz + 11); this._bush(b, cx - 8, cz + 10); this._bush(b, cx + 8, cz + 10);
+  }
+
+  _buildCare(b, win, cx, cz, id) {
+    b.box(cx, 0.05, cz - 9, 27, 0.1, 10, C('#3d4650'));
+    b.box(cx, 2.9, cz - 9, 26, 5.6, 9, C('#e0d4b8'));
+    b.box(cx, 0.4, cz - 9, 26.4, 0.8, 9.4, C('#c9bb98'));
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) b.box(cx + sx * 12.8, 2.9, cz - 9 + sz * 4.3, 0.45, 5.6, 0.45, C('#f2ecdb'));
+    b.box(cx, 5.75, cz - 9, 26.6, 0.45, 9.6, C('#c4b795'));
+    b.box(cx + 8, 6.4, cz - 9, 2.2, 1.6, 2.2, C('#8fa3ad'));
+    for (let i = 0; i < 6; i++) {
+      win.box(cx - 10 + i * 4, 3.4, cz - 4.45, 2.2, 1.5, 0.12, C('#a8bfcc'));
+      b.box(cx - 10 + i * 4, 3.4, cz - 4.52, 2.5, 1.8, 0.08, C('#f4eee0'));
+    }
+    b.box(cx, 1.45, cz - 4.35, 3.4, 2.9, 0.4, C('#6b5230'));
+    for (let i = 0; i < 8; i++) b.box(cx + rnd(-9, 9), 0.13, cz + 6 + rnd(-5, 5), rnd(3, 6), 0.08, rnd(3, 5), C(i % 2 ? '#8b9d6e' : '#94a677'));
+    b.box(cx, 0.16, cz + 6, 22, 0.12, 11, C('#8b9d6e'));
+    for (let i = 0; i < 4; i++) this._bench(b, cx - 7 + i * 4.6, cz + 4);
+    this._bush(b, cx - 9, cz + 8); this._bush(b, cx + 9, cz + 8); this._bush(b, cx, cz + 9);
+    this._lamp(b, cx - 12, cz + 2, id); this._lamp(b, cx + 12, cz + 2, id);
+    this._building(b, win, cx - 16, cz + 8, 7, 5, 6, C('#ded5c0'), 2, { roof: 'gable' });
+    this._building(b, win, cx + 16, cz + 9, 6, 5, 5.5, C('#d6ccb6'), 2, { awning: '#a8c98f' });
+    this._car(b, cx - 17, cz - 2, '#8a9aa8');
+  }
+
+  _buildHouses(b, win, cx, cz, id) {
+    const palette = ['#d9c4a0', '#c9a68a', '#b9c2ab', '#d6cdb4', '#b8c4cc', '#cfae8a', '#c8b48f', '#a9b49a'];
+    const roofs = ['gable', 'flat', 'gable', 'flat', 'dome', 'gable'];
+    const cols = [-13.5, -4.5, 4.5, 13.5];
+    for (let r = 0; r < 2; r++) {
+      const z = cz + (r === 0 ? -10 : 10);
+      for (let i = 0; i < cols.length; i++) {
+        const idx = (i + r * 2) % palette.length;
+        const h = 5.2 + ((i + r) % 3) * 1.7;
+        const w = 7.4 + ((i + r) % 2) * 0.9;
+        this._building(b, win, cx + cols[i], z, w, 6.4, h, C(palette[idx]), 2, {
+          roof: roofs[idx],
+          balcony: (i + r) % 3 === 0,
+          ac: (i + r) % 4 === 1,
+          tank: (i + r) % 5 === 2,
+          awning: (i + r) % 4 === 3 ? '#c96f5a' : null,
+          stairs: (i + r) % 6 === 0
+        });
+        // حديقة صغيرة أمام البيت
+        if ((i + r) % 2 === 0) {
+          b.box(cx + cols[i] + 2.6, 0.16, z + (r === 0 ? 3.6 : -3.6), 3, 0.1, 2.6, C('#7d9464'));
+          this._bush(b, cx + cols[i] + 2.2, z + (r === 0 ? 3.8 : -3.8));
+        }
+        // سور منخفض بين البيوت
+        if (i < cols.length - 1) {
+          b.box(cx + (cols[i] + cols[i + 1]) / 2, 0.55, z + (r === 0 ? 3.2 : -3.2), 1.4, 1.1, 0.3, C('#b3a68a'));
+        }
+      }
+    }
+    this._lamp(b, cx - 9, cz, id); this._lamp(b, cx + 9, cz, id); this._lamp(b, cx, cz + 4, id);
+    this._car(b, cx - 16.5, cz + 1, '#7f8b78'); this._car(b, cx + 16.5, cz - 1, '#8a6f6f');
+    this._bench(b, cx, cz + 6);
+    this._bin(b, cx - 5, cz + 6); this._bin(b, cx + 5, cz + 6);
+    this._bush(b, cx - 12, cz + 5); this._bush(b, cx + 12, cz + 5);
+  }
+
   _buildPark(b, win, cx, cz, id) {
+    const greens = ['#7d9464', '#849b6a', '#76905e', '#8aa06f'];
+    for (let i = 0; i < 16; i++) {
+      b.box(cx + rnd(-16, 16), 0.15, cz + rnd(-13, 13), rnd(4, 9), 0.08, rnd(3, 7), C(greens[i % 4]));
+    }
     b.box(cx, 0.19, cz, 34, 0.1, 4.2, C('#c9c2a8'));
     b.box(cx, 0.19, cz, 4.2, 0.1, 26, C('#c9c2a8'));
-    b.box(cx, 0.35, cz, 8, 0.7, 8, C('#cfc6b0'));
-    b.box(cx, 0.6, cz, 6.6, 0.35, 6.6, C('#8fb6c9'));
-    b.box(cx, 1.25, cz, 1.1, 1.6, 1.1, C('#d8cfb8'));
-    b.box(cx, 2.1, cz, 1.8, 0.3, 1.8, C('#e0d7c0'));
-    const water = new THREE.Mesh(
-      new THREE.BoxGeometry(6.2, 0.18, 6.2),
-      new THREE.MeshLambertMaterial({ color: '#7fb2d6', transparent: true, opacity: 0.66 })
-    );
-    water.position.set(cx, 0.72, cz);
-    water.userData.baseY = 0.72;
-    water.userData.phase = 0.4;
-    this.waterMeshes.push(water);
-    this.group.add(water);
-    for (const d of [[-6, -6], [6, -6], [-6, 6], [6, 6]]) this._bench(b, cx + d[0], cz + d[1]);
+    b.box(cx, 0.35, cz, 6.6, 0.7, 6.6, C('#cfc6b0'));
+    b.box(cx, 0.62, cz, 5.4, 0.3, 5.4, C('#8fb6c9'));
+    b.box(cx, 1.2, cz, 0.9, 1.4, 0.9, C('#d8cfb8'));
+    b.box(cx, 2, cz, 1.6, 0.3, 1.6, C('#e0d7c0'));
+    this._water(cx, cz, 4.6, 0.66);
+    for (const d of [[-5.6, -5.6], [5.6, -5.6], [-5.6, 5.6], [5.6, 5.6]]) this._bench(b, cx + d[0], cz + d[1]);
     for (const d of [[-13, 8], [13, 8], [-13, -8], [13, -8]]) {
       b.box(cx + d[0], 0.28, cz + d[1], 3.6, 0.45, 1.6, C('#8a6f4e'));
       for (let i = 0; i < 4; i++) b.box(cx + d[0] - 1.2 + i * 0.8, 0.55, cz + d[1], 0.34, 0.34, 0.34, C(i % 2 ? '#e8a0c0' : '#e8d070'));
     }
-    b.box(cx + 14, 1.4, cz - 9, 5, 2.8, 4, C('#d8c9a8'));
-    b.box(cx + 14, 3.0, cz - 9, 5.8, 0.3, 4.8, C('#c96f5a'));
-    win.box(cx + 14, 1.5, cz - 6.95, 3.4, 1.2, 0.12, C('#33404a'));
+    b.box(cx + 14, 1.4, cz - 9, 5, 2.8, 4, C('#e3d3b0'));
+    b.box(cx + 14, 3.05, cz - 9, 5.8, 0.3, 4.8, C('#c96f5a'));
+    win.box(cx + 14, 1.5, cz - 6.95, 3.4, 1.2, 0.12, C('#9db4c2'));
+    b.box(cx + 14, 0.75, cz - 6.6, 3.8, 0.5, 0.7, C('#b08a52'));
     b.box(cx - 12, 0.16, cz - 7, 9, 0.1, 7, C('#c2b48f'));
     b.box(cx - 15, 1.2, cz - 9, 0.2, 2.4, 0.2, C('#8a8a8a'));
     b.box(cx - 9, 1.2, cz - 9, 0.2, 2.4, 0.2, C('#8a8a8a'));
     b.box(cx - 12, 2.4, cz - 9, 6, 0.18, 0.18, C('#8a8a8a'));
     b.box(cx - 12, 1.4, cz - 9, 0.12, 1.8, 0.12, C('#6b5230'));
-    this._lamp(b, cx - 9, cz + 3, id);
-    this._lamp(b, cx + 9, cz + 3, id);
-    this._lamp(b, cx, cz - 11, id);
+    this._bush(b, cx - 15, cz + 6); this._bush(b, cx + 15, cz + 6); this._bush(b, cx - 8, cz - 11);
+    this._bin(b, cx - 4, cz + 7); this._bin(b, cx + 4, cz + 7);
+    this._lamp(b, cx - 9, cz + 3, id); this._lamp(b, cx + 9, cz + 3, id); this._lamp(b, cx, cz - 11, id);
     this._car(b, cx - 17, cz + 11, '#7f8b78');
+    this._building(b, win, cx - 17, cz - 11, 6, 5, 5.5, C('#d8c9a8'), 2, { roof: 'gable' });
   }
 
-  _buildMosque(b, win, cx, cz, id) {
-    // المسجد في الوسط الشمالي مع قبة ومئذنة
-    const bx = cx, bz = cz - 11;
-    b.box(bx, 3.4, bz, 16, 6.8, 11, C('#ddd3bd'));
-    b.box(bx, 6.9, bz, 16.6, 0.5, 11.6, C('#c8b998'));
-    // قبة
-    b.box(bx, 7.4, bz, 6, 0.6, 6, C('#5f8f7d'));
-    b.box(bx, 8.1, bz, 4.6, 0.8, 4.6, C('#69a08b'));
-    b.box(bx, 8.9, bz, 3, 0.9, 3, C('#74b09a'));
-    b.box(bx, 9.7, bz, 1.4, 0.8, 1.4, C('#e9c46a'));
-    // مئذنة
-    b.box(bx - 9, 6.5, bz - 4, 2.4, 13, 2.4, C('#e3d9c4'));
-    b.box(bx - 9, 13.4, bz - 4, 3.2, 0.8, 3.2, C('#5f8f7d'));
-    b.box(bx - 9, 14.4, bz - 4, 1.2, 1.6, 1.2, C('#e9c46a'));
-    // باب
-    b.box(bx, 1.5, bz + 5.6, 2.6, 3, 0.4, C('#6b5230'));
-    win.box(bx, 2.2, bz + 5.8, 1.8, 2.2, 0.2, C('#2a3a46'));
-    // ساحة
-    b.box(cx, 0.2, cz + 3, 22, 0.12, 12, C('#cfc6b0'));
-    this._building(b, win, cx - 12, cz + 9, 9, 6, 8, C('#d6cbb4'), 2);
-    this._building(b, win, cx + 12, cz + 9, 9, 6, 9, C('#d9cfba'), 2);
-    this._bench(b, cx - 4, cz + 6);
-    this._bench(b, cx + 4, cz + 6);
-    this._lamp(b, cx - 7, cz + 1, id);
-    this._lamp(b, cx + 7, cz + 1, id);
-    this._lamp(b, cx, cz + 8, id);
-  }
-
-  _buildMarket(b, win, cx, cz, id) {
-    // مظلات السوق
-    const colors = ['#c96f5a', '#5a8fc9', '#c9a95a', '#6fa06f'];
-    for (let i = 0; i < 4; i++) {
-      const x = cx - 13 + i * 8.6;
-      const z = cz - 2 + (i % 2 === 0 ? 0 : 2);
-      b.box(x, 1.1, z, 6.4, 2.2, 3.4, C('#d8cbb0'));
-      b.box(x, 2.5, z, 7.2, 0.4, 4.2, C(colors[i % colors.length]));
-      for (const dz of [-1.6, 1.6]) {
-        for (const dx of [-3.1, 3.1]) b.box(x + dx, 1.2, z + dz, 0.18, 2.4, 0.18, C('#8a7f66'));
-      }
-      win.box(x, 1.2, z + 1.75, 5.4, 1.2, 0.1, C('#33404a'));
-    }
-    this._building(b, win, cx - 13, cz + 10, 10, 7, 9, C('#d3c5a9'), 3);
-    this._building(b, win, cx + 13, cz + 10, 10, 7, 10, C('#cdbfa3'), 3);
-    this._building(b, win, cx, cz + 11, 9, 6, 12, C('#c9b998'), 3);
-    for (let i = 0; i < 3; i++) this._crate(b, cx - 8 + i * 7, cz + 6);
-    this._lamp(b, cx - 16, cz + 3, id);
-    this._lamp(b, cx + 16, cz + 3, id);
-    this._car(b, cx - 17, cz - 6, '#7d8b96');
-    this._car(b, cx + 17, cz - 6, '#8a6f6f');
-  }
-
-  _buildSchool(b, win, cx, cz, id) {
-    // مبنى المدرسة + ساحة + سياج
-    b.box(cx, 3.6, cz - 9, 24, 7.2, 10, C('#d9d2be'));
-    b.box(cx, 7.4, cz - 9, 24.6, 0.5, 10.6, C('#b9ae92'));
-    for (let i = 0; i < 5; i++) {
-      win.box(cx - 9 + i * 4.5, 4.4, cz - 3.95, 2.4, 1.6, 0.12, C('#2f4351'));
-      win.box(cx - 9 + i * 4.5, 2.0, cz - 3.95, 2.4, 1.4, 0.12, C('#2f4351'));
-    }
-    b.box(cx, 1.6, cz - 3.9, 3, 3.2, 0.4, C('#6b5230'));
-    // ساحة
-    b.box(cx, 0.2, cz + 5, 26, 0.12, 13, C('#b9b39c'));
-    // سياج
-    for (let i = -13; i <= 13; i += 2) b.box(cx + i, 0.7, cz + 12, 0.16, 1.4, 0.16, C('#8d9188'));
-    b.box(cx, 1.35, cz + 12, 26, 0.12, 0.12, C('#8d9188'));
-    this._building(b, win, cx - 14, cz + 2, 8, 6, 7, C('#d5ccb6'), 2);
-    this._bench(b, cx - 5, cz + 8);
-    this._bench(b, cx + 5, cz + 8);
-    this._lamp(b, cx - 10, cz + 4, id);
-    this._lamp(b, cx + 10, cz + 4, id);
-  }
-
-  _buildCare(b, win, cx, cz, id) {
-    // دار رعاية: مبنى منخفض واسع + حديقة صغيرة
-    b.box(cx, 2.8, cz - 9, 26, 5.6, 9, C('#e0d8c4'));
-    b.box(cx, 5.7, cz - 9, 26.6, 0.5, 9.6, C('#c4b795'));
-    for (let i = 0; i < 6; i++) {
-      win.box(cx - 10 + i * 4, 3.4, cz - 4.45, 2.2, 1.5, 0.12, C('#2f4351'));
-    }
-    b.box(cx, 1.4, cz - 4.4, 3.2, 2.8, 0.4, C('#6b5230'));
-    // حديقة صغيرة
-    b.box(cx, 0.16, cz + 6, 20, 0.1, 10, C('#86996a'));
-    for (let i = 0; i < 4; i++) this._bench(b, cx - 6 + i * 4, cz + 4);
-    this._lamp(b, cx - 12, cz + 2, id);
-    this._lamp(b, cx + 12, cz + 2, id);
-    this._building(b, win, cx - 15, cz + 8, 7, 5, 6, C('#d9d1bc'), 2);
-  }
-
-  _buildHouses(b, win, cx, cz, id) {
-    // بيوت سكنية صغيرة متلاصقة
-    const cols = [-13, -4.5, 4.5, 13];
-    for (let r = 0; r < 2; r++) {
-      const z = cz + (r === 0 ? -10 : 10);
-      for (let i = 0; i < cols.length; i++) {
-        const h = 5 + ((i + r) % 3) * 1.6;
-        const col = ['#d9cdb4', '#cfc2a8', '#d5c9b0', '#c9bda4'][(i + r) % 4];
-        this._building(b, win, cx + cols[i], z, 8, 6.5, h, C(col), 2);
-        b.box(cx + cols[i], h + 0.7, z, 8.6, 0.4, 7.1, C('#9d8f74'));
-        if ((i + r) % 2 === 0) {
-          // شرفة
-          b.box(cx + cols[i] + 1.6, 2.4, z + 3.6, 3.2, 0.3, 1.2, C('#b5a68a'));
-        }
-      }
-    }
-    this._lamp(b, cx - 9, cz, id);
-    this._lamp(b, cx + 9, cz, id);
-    this._car(b, cx - 16, cz + 1, '#7f8b78');
-    this._bench(b, cx, cz + 6);
+  _water(x, z, size, y) {
+    const water = new THREE.Mesh(
+      new THREE.BoxGeometry(size, 0.16, size),
+      new THREE.MeshLambertMaterial({ color: '#7fb2d6', transparent: true, opacity: 0.62 })
+    );
+    water.position.set(x, y, z);
+    water.userData.baseY = y;
+    water.userData.phase = Math.random() * 6;
+    this.waterMeshes.push(water);
+    this.group.add(water);
   }
 
   _bench(b, x, z) {
-    b.box(x, 0.45, z, 2.2, 0.16, 0.7, C('#9a7c50'));
+    b.box(x, 0.45, z, 2.2, 0.16, 0.7, C('#a98a5c'));
     b.box(x, 0.2, z - 0.25, 0.16, 0.4, 0.16, C('#7a6440'));
     b.box(x, 0.2, z + 0.25, 0.16, 0.4, 0.16, C('#7a6440'));
-    b.box(x, 0.85, z - 0.3, 2.2, 0.5, 0.14, C('#9a7c50'));
+    b.box(x, 0.85, z - 0.3, 2.2, 0.5, 0.14, C('#a98a5c'));
+  }
+
+  _bush(b, x, z) {
+    b.box(x, 0.45, z, 1.3, 0.9, 1.3, C('#5f8f4f'));
+    b.box(x + 0.2, 0.95, z - 0.1, 0.8, 0.5, 0.8, C('#6da05a'));
+  }
+
+  _bin(b, x, z) {
+    b.box(x, 0.55, z, 0.7, 1.1, 0.7, C('#5f6a72'));
+    b.box(x, 1.15, z, 0.8, 0.12, 0.8, C('#465058'));
   }
 
   _lamp(b, x, z, id) {
@@ -396,11 +622,11 @@ export class World {
   }
 
   _car(b, x, z, color) {
-    b.box(x, 0.55, z, 3.6, 0.9, 1.8, C(color));
-    b.box(x, 1.2, z, 2, 0.7, 1.6, C('#9fb3bd'));
-    for (const dx of [-1.1, 1.1]) {
-      for (const dz of [-0.85, 0.85]) b.box(x + dx, 0.25, z + dz, 0.5, 0.5, 0.3, C('#2b2f33'));
-    }
+    b.box(x, 0.05, z, 4, 0.1, 2.2, C('#8d8878'));
+    b.box(x, 0.62, z, 3.6, 0.9, 1.8, C(color));
+    b.box(x - 0.1, 1.25, z, 2, 0.66, 1.62, C('#9fb3bd'));
+    b.box(x - 0.1, 1.62, z, 1.7, 0.1, 1.5, C(color).multiplyScalar(0.85));
+    for (const dx of [-1.1, 1.1]) for (const dz of [-0.85, 0.85]) b.box(x + dx, 0.28, z + dz, 0.5, 0.5, 0.3, C('#2b2f33'));
   }
 
   _buildTrees() {
@@ -409,6 +635,12 @@ export class World {
     const trunkMat = new THREE.MeshLambertMaterial({ color: '#6d5138' });
     const canopyMat = new THREE.MeshLambertMaterial({ color: '#5f8f4f' });
     const spots = [];
+    for (let x = -74; x <= 74; x += 9) {
+      for (const z of [-17.5, 17.5]) {
+        if (Math.abs(Math.abs(x) - 23) < 5) continue;
+        spots.push({ x: x + rnd(-1.2, 1.2), z: z + rnd(-1, 1), nb: 'street', s: rnd(0.85, 1.2) });
+      }
+    }
     const zoneCenters = NEIGHBORHOODS.map((id) => ({ id, ...NB_INFO[id] }));
     for (const z of zoneCenters) {
       const count = z.id === 'park' ? 14 : z.id === 'care' ? 8 : 5;
@@ -463,6 +695,24 @@ export class World {
     }
   }
 
+  _buildClouds() {
+    const geo = new THREE.BoxGeometry(1, 1, 1);
+    const mat = new THREE.MeshLambertMaterial({ color: '#f2f4f0', transparent: true, opacity: 0.92 });
+    const clouds = new THREE.InstancedMesh(geo, mat, 26);
+    clouds.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+    this.cloudData = [];
+    const m = new THREE.Matrix4();
+    for (let i = 0; i < 26; i++) {
+      const d = { x: -170 + Math.random() * 340, y: 58 + Math.random() * 26, z: -150 + Math.random() * 300, s: 6 + Math.random() * 14, sp: 0.5 + Math.random() * 0.8 };
+      this.cloudData.push(d);
+      m.makeScale(d.s, d.s * 0.45, d.s * 0.8);
+      m.setPosition(d.x, d.y, d.z);
+      clouds.setMatrixAt(i, m);
+    }
+    this.group.add(clouds);
+    this.cloudMesh = clouds;
+  }
+
   _buildRain() {
     const count = 220;
     const pos = new Float32Array(count * 3);
@@ -481,14 +731,33 @@ export class World {
   }
 
   _buildLights() {
-    this.hemi = new THREE.HemisphereLight(0x9fb8d0, 0x3a3630, 0.85);
+    this.hemi = new THREE.HemisphereLight(0xbcd2e8, 0x4a4234, 0.9);
     this.scene.add(this.hemi);
-    this.sun = new THREE.DirectionalLight(0xfff0d0, 1.1);
-    this.sun.position.set(40, 70, 30);
+    this.sun = new THREE.DirectionalLight(0xffe0b0, 1.15);
+    this.sun.position.set(38, 62, 26);
     this.sun.castShadow = false;
     this.scene.add(this.sun);
-    this.ambient = new THREE.AmbientLight(0x40506a, 0.5);
+    // ضوء تعبئة بارد من الجهة المقابلة (ثلاثي النقاط)
+    this.fill = new THREE.DirectionalLight(0x8fa8c8, 0.35);
+    this.fill.position.set(-40, 30, -30);
+    this.scene.add(this.fill);
+    this.ambient = new THREE.AmbientLight(0x4a5a70, 0.45);
     this.scene.add(this.ambient);
+  }
+
+  /** ظل ناعم يتبع اللاعب فقط (Shadow Camera صغيرة حوله) */
+  followShadow(pos, shadowsOn) {
+    if (!this.sun) return;
+    this.sun.castShadow = !!shadowsOn;
+    if (!shadowsOn) return;
+    this.sun.position.set(pos.x + 26, pos.y + 44, pos.z + 18);
+    this.sun.target.position.set(pos.x, 0, pos.z);
+    if (!this.sun.target.parent) this.scene.add(this.sun.target);
+    const c = this.sun.shadow.camera;
+    if (c) {
+      c.left = -22; c.right = 22; c.top = 22; c.bottom = -22; c.near = 1; c.far = 120;
+      c.updateProjectionMatrix();
+    }
   }
 
   // ============ النور ============
@@ -516,12 +785,12 @@ export class World {
     const t = v / 100;
     const mat = this.zoneMaterials[id];
     if (mat) {
-      mat.userData.uSat.value = 0.4 + 0.6 * t;
+      mat.userData.uSat.value = 0.52 + 0.48 * t;
       mat.emissive = mat.emissive || new THREE.Color();
       mat.emissive.setRGB(0.07 * t, 0.06 * t, 0.04 * t);
     }
     const wm = this.windowMaterials[id];
-    if (wm) wm.color.setScalar(0.35 + 0.95 * t);
+    if (wm) wm.color.setRGB(0.34 + 1.24 * t, 0.36 + 0.94 * t, 0.42 + 0.48 * t);
     const fl = this.flowerData[id];
     if (fl) {
       const s = 0.25 + 0.95 * t;
@@ -547,8 +816,8 @@ export class World {
     this.avgLight = sum / NEIGHBORHOODS.length;
     const t = this.avgLight / 100;
     const day = this.dayFactor;
-    const top = C('#39618a').lerp(C('#79b0da'), t * 0.9).lerp(C('#24405f'), (1 - day) * 0.4);
-    const bottom = C('#6d7d85').lerp(C('#f0f2de'), t * 0.95).lerp(C('#42505c'), (1 - day) * 0.35);
+    const top = C('#4a6f95').lerp(C('#84b6dd'), t * 0.85).lerp(C('#33506e'), (1 - day) * 0.35);
+    const bottom = C('#b9b39c').lerp(C('#f4f0d8'), t * 0.7).lerp(C('#8a8b7e'), (1 - day) * 0.35);
     if (!this.skyMat) {
       const geo = new THREE.SphereGeometry(320, 16, 12);
       const colors = new Float32Array(geo.attributes.position.count * 3);
@@ -571,14 +840,15 @@ export class World {
     this.scene.fog = new THREE.Fog(fogColor, this.fogNear || 60, this.viewDistance || 160);
     this.scene.background = null;
     if (this.hemi) {
-      this.hemi.intensity = 0.85 + 0.30 * t + 0.10 * day;
-      this.hemi.color = C('#9fb8d0').lerp(C('#ffe6b8'), t * 0.6);
+      this.hemi.intensity = 0.55 + 0.42 * t + 0.10 * day;
+      this.hemi.color = C('#a9bccd').lerp(C('#ffdfae'), t * 0.6);
     }
     if (this.sun) {
-      this.sun.intensity = 0.7 + 0.45 * t + 0.25 * day;
+      this.sun.intensity = 1.05 + 0.45 * t + 0.2 * day;
       this.sun.color = C('#ffd9a0').lerp(C('#fff4e0'), day);
     }
-    if (this.ambient) this.ambient.intensity = 0.62 + 0.15 * t;
+    if (this.ambient) this.ambient.intensity = 0.30 + 0.16 * t;
+    if (this.fill) this.fill.intensity = 0.18 + 0.3 * (1 - t) + 0.1 * day;
   }
 
   // ============ الجودة ============
@@ -673,6 +943,18 @@ export class World {
       }
     }
 
+    if (this.cloudMesh) {
+      const m = new THREE.Matrix4();
+      for (let i = 0; i < this.cloudData.length; i++) {
+        const d = this.cloudData[i];
+        d.x += d.sp * dt;
+        if (d.x > 180) d.x = -180;
+        m.makeScale(d.s, d.s * 0.45, d.s * 0.8);
+        m.setPosition(d.x, d.y, d.z);
+        this.cloudMesh.setMatrixAt(i, m);
+      }
+      this.cloudMesh.instanceMatrix.needsUpdate = true;
+    }
     this._updateRain(dt);
   }
 
@@ -803,8 +1085,8 @@ export class World {
   }
 
   clampToCity(v) {
-    v.x = Math.max(-74, Math.min(74, v.x));
-    v.z = Math.max(-52, Math.min(52, v.z));
+    v.x = Math.max(-88, Math.min(88, v.x));
+    v.z = Math.max(-62, Math.min(62, v.z));
     return v;
   }
 

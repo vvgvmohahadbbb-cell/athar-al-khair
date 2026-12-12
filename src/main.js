@@ -57,6 +57,7 @@ let qualityChecks = 0;
 let saveTimer = 0;
 let dirty = false;
 let endingShown = false;
+let camIntro = null;
 
 function setMode(m) {
   mode = m;
@@ -125,14 +126,15 @@ async function boot() {
   const canvas = document.getElementById('scene');
   renderer = new THREE.WebGLRenderer({
     canvas,
-    antialias: false,
+    antialias: true,
     powerPreference: 'high-performance',
-    alpha: false
+    alpha: false,
+    preserveDrawingBuffer: false
   });
   renderer.setSize(window.innerWidth, window.innerHeight, false);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.26;
+  renderer.toneMappingExposure = 1.12;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
   scene = new THREE.Scene();
@@ -153,7 +155,7 @@ async function boot() {
 
   effects = new Effects(scene, { reduceMotion: state.settings.reduceMotion, particleScale: 1 });
   audio = new AudioEngine({ volume: state.settings.volume, muted: state.settings.muted });
-  rig = new CameraRig(camera, world, { sensitivity: state.settings.cameraSensitivity, reduceMotion: state.settings.reduceMotion });
+  rig = new CameraRig(camera, world, { sensitivity: state.settings.cameraSensitivity, reduceMotion: state.settings.reduceMotion, invert: state.settings.invertCamera });
   sitMgr = new SituationManager({ scene, world, characters: chars, data, quotes, state });
   chainRunner = new ChainRunner({ onHop: onChainHop, onDone: onChainDone });
 
@@ -163,7 +165,8 @@ async function boot() {
     stickBase: document.getElementById('stick-base'),
     stickKnob: document.getElementById('stick-knob'),
     onTap: handleTap,
-    onInteract: () => {}
+    onInteract: () => {},
+    onRotate: () => { if (ui.tutorialNotify) ui.tutorialNotify('rotate'); }
   });
 
   wireUi();
@@ -252,6 +255,7 @@ function wireUi() {
   });
 
   ui.on('tutorialDone', (skipped) => {
+    ui.el.hud.classList.remove('tutorial-locked');
     state.tutorialDone = true;
     state.tutorialStep = 4;
     if (!skipped) ui.toast('بالتوفيق. المدينة بين يديك.');
@@ -387,12 +391,33 @@ function startGame(isNew) {
   ui.showScreen('game');
   setMode('game');
   input.setEnabled(true);
-  if (!state.tutorialDone) ui.startTutorial();
+  if (!state.tutorialDone) startTutorialFlow();
+  bringFirstSituationNear();
   if (isNew) {
+    camIntro = { t: 0, dur: 1.9, fromD: 10.5, fromP: 0.52 };
     ui.toast('مرحبًا ' + state.player.name + '. المدينة كلها أمامك، والقرار لك.');
     save(true);
   }
   checkEnding();
+}
+
+function startTutorialFlow() {
+  ui.el.hud.classList.add('tutorial-locked');
+  ui.startTutorial();
+}
+
+/** يضع أول شخصية لها موقف قريبة من نقطة البداية. */
+function bringFirstSituationNear() {
+  if (!chars.player) return;
+  const ids = [...sitMgr.available.keys()];
+  if (!ids.length) return;
+  const id = ids[0];
+  const ch = chars.get(id);
+  if (!ch) return;
+  const p = chars.player.position;
+  ch.position.set(p.x + 1.5, 0, p.z - 4.2);
+  ch.target = null;
+  ch.facing = Math.atan2(p.x - ch.position.x, p.z - ch.position.z);
 }
 
 function openSituation(it) {
@@ -401,6 +426,8 @@ function openSituation(it) {
   const payload = sitMgr.payload(it.situation, NPC_MAP.get(it.npcId), it.isRepair);
   ui.openDialog(payload);
   setMode('dialog');
+  if (ui.tutorialNotify) ui.tutorialNotify('interact');
+  setTimeout(() => ui.refreshTutorialSpot && ui.refreshTutorialSpot(), 60);
   const ch = chars.get(it.npcId);
   if (ch) { ch.faceTo(chars.player.position.x, chars.player.position.z); ch.playAnim('talk', 2.4); }
   audio.tap();
@@ -432,6 +459,7 @@ function resolveChoice(situation, choice) {
       ? `غلط. ${res.lightDelta} نور في ${NB_NAME(situation.neighborhood)}. باب الإصلاح مفتوح.`
       : 'تجاهلت. لم يتغير شيء بعد، والموقف يعود إن أردت.';
   ui.showResult({ line, quote: q.text, source: q.source, type: choice.type });
+  if (ui.tutorialNotify) ui.tutorialNotify('choose');
 
   // سلسلة الأثر
   const seed = hashSeed(situation.id + '|' + choice.type + '|' + (state.completed[situation.id] || 0) + '|' + state.seed);
@@ -624,7 +652,7 @@ function loop(now) {
     fpsFrames = 0;
     qualityChecks++;
     if (state.settings.quality === 'auto') {
-      if (fps < 26 && autoQuality !== 'low') {
+      if (fps < 25 && autoQuality !== 'low') {
         autoQuality = 'low';
         applyQuality();
         ui.toast('خفّضنا جودة الرسم لتبقى اللعبة سلسة على جهازك.');
@@ -641,7 +669,8 @@ function loop(now) {
       const mag = Math.hypot(mv.x, mv.y);
       if (mag > 0.08 && mode === 'game') {
         const yaw = rig.yaw;
-        const fwd = new THREE.Vector3(Math.sin(yaw), 0, Math.cos(yaw));
+        // الكاميرا تقف في اتجاه (sin yaw, cos yaw) من اللاعب، فنظرها إلى الأمام هو عكسه
+        const fwd = new THREE.Vector3(-Math.sin(yaw), 0, -Math.cos(yaw));
         const right = new THREE.Vector3(Math.cos(yaw), 0, -Math.sin(yaw));
         const dir = new THREE.Vector3()
           .addScaledVector(fwd, -mv.y)
@@ -655,6 +684,7 @@ function loop(now) {
           chars.player.facing = Math.atan2(dir.x, dir.z);
           chars.player.moving = true;
           audio.step();
+          if (ui.tutorialNotify) ui.tutorialNotify('move');
         }
       } else {
         chars.player.moving = false;
@@ -662,6 +692,7 @@ function loop(now) {
     }
     const hour = new Date().getHours();
     chars.update(dt, elapsed, chars.player ? chars.player.position : null, hour);
+    world.followShadow(chars.player ? chars.player.position : new THREE.Vector3(), resolveQuality(state.settings, autoQuality).shadows);
     world.update(dt, elapsed, chars.player ? chars.player.position : null);
     sitMgr.update(dt, elapsed, chars.player ? chars.player.position : null);
     effects.update(dt);
@@ -691,6 +722,15 @@ function loop(now) {
     if (chars && chars.player) chars.update(dt, elapsed, chars.player.position, new Date().getHours());
   }
 
+  if (camIntro) {
+    camIntro.t += dt / camIntro.dur;
+    const k = Math.min(1, camIntro.t);
+    const e = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+    rig.distance = camIntro.fromD + (5.1 - camIntro.fromD) * e;
+    rig.pitch = camIntro.fromP + (0.26 - camIntro.fromP) * e;
+    if (k >= 1) camIntro = null;
+  }
+  updateNameLabels();
   chainRunner.update(dt);
   if (rig) {
     const shakeOff = effects.shakeOffset(dt);
@@ -699,6 +739,42 @@ function loop(now) {
   }
   if (world.sky) world.sky.position.copy(camera.position);
   renderer.render(scene, camera);
+}
+
+const _v3 = new THREE.Vector3();
+/** يضع اسم كل شخصية فوق رأسها كعنصر HTML. */
+function updateNameLabels() {
+  if (!ui || !chars || !camera) return;
+  const show = mode === 'game';
+  const list = [];
+  if (show && chars.player) {
+    const p = chars.player.position;
+    _v3.set(p.x, p.y + 2.05, p.z).project(camera);
+    if (_v3.z < 1) {
+      list.push({
+        text: state.player.name,
+        player: true,
+        x: (_v3.x * 0.5 + 0.5) * window.innerWidth,
+        y: (-_v3.y * 0.5 + 0.5) * window.innerHeight
+      });
+    }
+  }
+  if (show) {
+    for (const ch of chars.chars.values()) {
+      if (!ch.group.visible || !ch.npc) continue;
+      const d = ch.position.distanceTo(chars.player.position);
+      if (d > 26) continue;
+      _v3.set(ch.position.x, ch.position.y + 2.0, ch.position.z).project(camera);
+      if (_v3.z > 1) continue;
+      list.push({
+        text: ch.npc.name,
+        x: (_v3.x * 0.5 + 0.5) * window.innerWidth,
+        y: (-_v3.y * 0.5 + 0.5) * window.innerHeight,
+        opacity: d > 18 ? Math.max(0, 1 - (d - 18) / 8) : 1
+      });
+    }
+  }
+  ui.updateLabels(list);
 }
 
 function hashSeed(str) {
@@ -770,7 +846,7 @@ window.__ATHAR__ = {
   enterCity() { enterCityView(); },
   exitCity() { exitCityView(); },
   teleport(id) { teleportTo(id); },
-  place(x, z) { if (chars.player) chars.player.position.set(x, 0, z); },
+  place(x, z) { if (chars.player) { chars.player.position.set(x, 0, z); world.clampToCity(chars.player.position); world.resolveCollision(chars.player.position); } },
   setCamera(yaw, pitch, dist) { rig.yaw = yaw; rig.pitch = pitch; rig.distance = dist; },
   hidePlayer(v) { if (chars.player) chars.player.group.visible = !v; },
   placeNpc(id, x, z) { const c = chars.get(id); if (c) { c.position.set(x, 0, z); c.target = null; } },
