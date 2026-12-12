@@ -49,6 +49,60 @@ export class VoxBuilder {
     }
   }
 
+  /** رباعية باتجاه مضمون: تُصحَّح اللفّة آليًا حسب العمود */
+  _quadV(a, b, c, d, n, color, shade) {
+    const ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2];
+    const vx = c[0] - a[0], vy = c[1] - a[1], vz = c[2] - a[2];
+    const cx = uy * vz - uz * vy, cy = uz * vx - ux * vz, cz = ux * vy - uy * vx;
+    if (cx * n[0] + cy * n[1] + cz * n[2] < 0) { const t = b; b = d; d = t; }
+    this._quad(a, b, c, d, n, color, shade, [1, 1, 1, 1]);
+  }
+
+  /** مكعب بحواف مشطوفة (Chamfer) وظلال ناعمة: شكل أنعم من المكعب الحاد */
+  sbox(x, y, z, sx, sy, sz, color, chamfer = 0.09, opts = {}) {
+    const hx = sx / 2, hy = sy / 2, hz = sz / 2;
+    const c = Math.max(0.02, Math.min(chamfer, Math.min(hx, hy, hz) * 0.42));
+    const ix = hx - c, iy = hy - c, iz = hz - c;
+    let col = color;
+    if (!opts.flat) col = color.clone().multiplyScalar(1 + (this.jitter ? this.jitter() : 0) * 0.6);
+    const sh = (n) => 0.74 + 0.26 * (n[1] * 0.5 + 0.5) + Math.abs(n[0]) * 0.05 + Math.abs(n[2]) * 0.03;
+    const V = (ax, ay, az) => [x + ax, y + ay, z + az];
+    const top = [V(-ix, hy, iz), V(ix, hy, iz), V(ix, hy, -iz), V(-ix, hy, -iz)];
+    const bot = [V(-ix, -hy, -iz), V(ix, -hy, -iz), V(ix, -hy, iz), V(-ix, -hy, iz)];
+    const px = [V(hx, -iy, iz), V(hx, iy, iz), V(hx, iy, -iz), V(hx, -iy, -iz)];
+    const nx = [V(-hx, -iy, -iz), V(-hx, iy, -iz), V(-hx, iy, iz), V(-hx, -iy, iz)];
+    const pz = [V(-ix, -iy, hz), V(ix, -iy, hz), V(ix, iy, hz), V(-ix, iy, hz)];
+    const nz = [V(ix, -iy, -hz), V(-ix, -iy, -hz), V(-ix, iy, -hz), V(ix, iy, -hz)];
+    for (const pair of [[top, [0, 1, 0]], [bot, [0, -1, 0]], [px, [1, 0, 0]], [nx, [-1, 0, 0]], [pz, [0, 0, 1]], [nz, [0, 0, -1]]]) {
+      const q = pair[0]; const n = pair[1];
+      this._quadV(q[0], q[1], q[2], q[3], n, col, sh(n));
+    }
+    const L = Math.SQRT1_2;
+    const edge = (a, b, c2, d2, n) => this._quadV(a, b, c2, d2, n, col, sh(n));
+    for (const sxx of [-1, 1]) {
+      for (const szz of [-1, 1]) {
+        edge(V(sxx * hx, iy, szz * iz), V(sxx * hx, -iy, szz * iz), V(sxx * ix, -hy, szz * iz), V(sxx * ix, hy, szz * iz), [sxx * L, L, 0]);
+        edge(V(sxx * ix, hy, szz * iz), V(sxx * ix, hy, -szz * iz), V(sxx * hx, iy, -szz * iz), V(sxx * hx, iy, szz * iz), [sxx * L, L, 0]);
+        edge(V(sxx * ix, -hy, szz * iz), V(sxx * ix, -hy, -szz * iz), V(sxx * hx, -iy, -szz * iz), V(sxx * hx, -iy, szz * iz), [sxx * L, -L, 0]);
+      }
+      for (const syy of [-1, 1]) {
+        edge(V(sxx * hx, syy * iy, iz), V(sxx * hx, syy * iy, -iz), V(sxx * ix, syy * iy, -hz), V(sxx * ix, syy * iy, hz), [sxx * L, 0, L]);
+        edge(V(sxx * hx, syy * iy, -iz), V(sxx * hx, syy * iy, iz), V(sxx * ix, syy * hy, iz), V(sxx * ix, syy * hy, -iz), [sxx * L, syy * L, 0]);
+      }
+    }
+    for (const szz of [-1, 1]) {
+      for (const syy of [-1, 1]) {
+        edge(V(ix, syy * iy, szz * hz), V(-ix, syy * iy, szz * hz), V(-ix, syy * hy, szz * iz), V(ix, syy * hy, szz * iz), [0, syy * L, szz * L]);
+      }
+    }
+    const K = 1 / Math.sqrt(3);
+    const tri = (a, b, c2, n) => this._quadV(a, b, c2, c2, n, col, sh(n));
+    for (const sxx of [-1, 1]) for (const syy of [-1, 1]) for (const szz of [-1, 1]) {
+      tri(V(sxx * hx, syy * iy, szz * iz), V(sxx * ix, syy * hy, szz * iz), V(sxx * ix, syy * iy, szz * hz), [sxx * K, syy * K, szz * K]);
+    }
+    return this;
+  }
+
   /** مكعب: المركز (x,y,z) والنصف أبعاد (sx,sy,sz). */
   box(x, y, z, sx, sy, sz, color, opts = {}) {
     const x0 = x - sx / 2, x1 = x + sx / 2;
@@ -279,7 +333,7 @@ export class World {
       b.box(gx - 2.4, 1.5, gz + 1.6, 0.3, 3, 0.3, C('#7a6446'));
       for (let k = 0; k < 3; k++) b.box(gx - 2.4, 3.0 - k * 0.12, gz + 1.6, 2.8 - k * 0.6, 0.28, 2.8 - k * 0.6, C('#5f8f4f'));
       // مقعد
-      b.box(gx + 2.2, 0.55, gz - 1.4, 2.2, 0.16, 0.7, C('#8a6a44'));
+      b.sbox(gx + 2.2, 0.55, gz - 1.4, 2.2, 0.16, 0.7, C('#8a6a44'), 0.05);
       b.box(gx + 2.2, 0.3, gz - 1.4, 0.24, 0.5, 0.6, C('#6b5133'));
       // عربة صغيرة
       if (ci % 2 === 0) {
@@ -300,7 +354,7 @@ export class World {
           b.box(x, 0.55, z, 0.9, 0.9, 0.9, C('#a8834f'));
           b.box(x + 0.95, 0.4, z + 0.2, 0.7, 0.6, 0.7, C('#93713f'));
         } else if (seed % 3 === 1) {
-          b.box(x, 0.62, z, 0.8, 1.1, 0.8, C('#6f8a92'));
+          b.sbox(x, 0.62, z, 0.8, 1.1, 0.8, C('#6f8a92'), 0.1);
           b.box(x, 1.2, z, 0.9, 0.14, 0.9, C('#5a727a'));
           b.box(x + 1.0, 0.6, z, 0.7, 1.0, 0.7, C('#7d949c'));
         } else {
@@ -311,7 +365,7 @@ export class World {
     }
     // أكشاك صغيرة ومزروعات في الساحة بين الأحياء
     for (const [kx, kz] of [[-8, 20], [8, -20], [-36, 12], [36, -12], [-8, -22], [8, 22]]) {
-      b.box(kx, 0.9, kz, 2.6, 1.8, 2.0, C('#c9b48c'));
+      b.sbox(kx, 0.9, kz, 2.6, 1.8, 2.0, C('#c9b48c'), 0.12);
       b.box(kx, 1.95, kz + 0.1, 3.1, 0.2, 2.4, C('#c96f5a'));
       b.box(kx, 2.15, kz + 1.2, 3.1, 0.7, 0.12, C('#e9c46a'));
       b.box(kx, 1.15, kz + 1.05, 1.8, 0.8, 0.14, C('#6b4a2e'));
@@ -319,7 +373,7 @@ export class World {
       b.box(kx + 1.9, 0.4, kz + 1.3, 0.7, 0.8, 0.7, C('#8fb4d6'));
     }
     for (const [px, pz] of [[-13, 22], [13, -22], [-13, -22], [13, 22], [-42, -12], [42, 12], [-42, 12], [42, -12]]) {
-      b.box(px, 0.35, pz, 3.4, 0.6, 1.6, C('#b0a894'));
+      b.sbox(px, 0.35, pz, 3.4, 0.6, 1.6, C('#b0a894'), 0.1);
       b.box(px, 0.72, pz, 3.0, 0.3, 1.2, C('#7f6a4a'));
       for (let k = 0; k < 3; k++) b.box(px - 1.1 + k * 1.1, 1.0, pz, 0.7, 0.6, 0.7, C('#5f8f4f'));
     }
@@ -344,7 +398,8 @@ export class World {
       b.box(x, h / 2, z, 18 + Math.random() * 26, h, 18 + Math.random() * 26, base);
       b.box(x, h + 1, z, 12 + Math.random() * 14, 2.2, 12 + Math.random() * 14, base.clone().multiplyScalar(1.12));
     }
-    const mesh = new THREE.Mesh(b.build(), new THREE.MeshLambertMaterial({ vertexColors: true }));
+    this.groundMat = new THREE.MeshLambertMaterial({ vertexColors: true });
+    const mesh = new THREE.Mesh(b.build(), this.groundMat);
     mesh.receiveShadow = true;
     mesh.name = 'ground';
     this.group.add(mesh);
@@ -357,34 +412,28 @@ export class World {
     const apron = C('#8d8878');
     // ظل تلامس مع الأرض (إيهام Ambient Occlusion)
     b.box(x, 0.05, z, w + 0.9, 0.12, d + 0.9, apron);
-    // قاعدة أغمق
-    b.box(x, 0.28, z, w + 0.22, 0.56, d + 0.22, base);
-    // الجسم
-    b.box(x, h / 2 + 0.3, z, w, h, d, color);
-    // أعمدة الزوايا (حدود حادة تقرأ كـbevel)
-    for (const sx of [-1, 1]) {
-      for (const sz of [-1, 1]) {
-        b.box(x + sx * (w / 2 - 0.13), h / 2 + 0.3, z + sz * (d / 2 - 0.13), 0.26, h, 0.26, trim);
-      }
-    }
+    // قاعدة أغمق بحواف ناعمة
+    b.sbox(x, 0.28, z, w + 0.24, 0.56, d + 0.24, base, 0.1);
+    // الجسم: حواف مشطوفة بدل الزوايا الحادة
+    b.sbox(x, h / 2 + 0.3, z, w, h, d, color, 0.22);
     // إفريز أعلى
-    b.box(x, h + 0.42, z, w + 0.5, 0.3, d + 0.5, trim);
+    b.sbox(x, h + 0.42, z, w + 0.5, 0.3, d + 0.5, trim, 0.08);
 
     // السقف
     if (roof === 'gable') {
       const steps = 4;
       for (let i = 0; i < steps; i++) {
         const k = 1 - i / steps;
-        b.box(x, h + 0.62 + i * 0.42, z, w * k + 0.5, 0.42, d * k + 0.5, C('#a8694a'));
+        b.sbox(x, h + 0.62 + i * 0.42, z, w * k + 0.5, 0.42, d * k + 0.5, C('#a8694a'), 0.07);
       }
       b.box(x, h + 0.62 + steps * 0.42, z, 0.5, 0.3, 0.5, trim);
     } else if (roof === 'dome') {
-      b.box(x, h + 0.62, z, w * 0.62, 0.5, d * 0.62, trim);
-      b.box(x, h + 1.05, z, w * 0.48, 0.7, d * 0.48, C('#5f8f7d'));
-      b.box(x, h + 1.7, z, w * 0.3, 0.6, d * 0.3, C('#74b09a'));
+      b.sbox(x, h + 0.62, z, w * 0.62, 0.5, d * 0.62, trim, 0.1);
+      b.sbox(x, h + 1.05, z, w * 0.52, 0.7, d * 0.52, C('#5f8f7d'), 0.16);
+      b.sbox(x, h + 1.62, z, w * 0.34, 0.6, d * 0.34, C('#74b09a'), 0.14);
       b.box(x, h + 2.2, z, 0.35, 0.5, 0.35, C('#e9c46a'));
     } else {
-      b.box(x, h + 0.66, z, w + 0.2, 0.22, d + 0.2, C('#8d8676'));
+      b.sbox(x, h + 0.66, z, w + 0.2, 0.22, d + 0.2, C('#8d8676'), 0.06);
       if (opts.tank) {
         b.box(x + w * 0.28, h + 1.35, z - d * 0.22, 1.5, 1.5, 1.5, C('#8fa3ad'));
         b.box(x + w * 0.28, h + 0.85, z - d * 0.22, 0.3, 0.5, 0.3, C('#6c7c85'));
@@ -718,15 +767,15 @@ export class World {
 
   _car(b, x, z, color) {
     b.box(x, 0.05, z, 4, 0.1, 2.2, C('#8d8878'));
-    b.box(x, 0.62, z, 3.6, 0.9, 1.8, C(color));
-    b.box(x - 0.1, 1.25, z, 2, 0.66, 1.62, C('#9fb3bd'));
+    b.sbox(x, 0.62, z, 3.6, 0.9, 1.8, C(color), 0.14);
+    b.sbox(x - 0.1, 1.25, z, 2, 0.66, 1.62, C('#9fb3bd'), 0.12);
     b.box(x - 0.1, 1.62, z, 1.7, 0.1, 1.5, C(color).multiplyScalar(0.85));
     for (const dx of [-1.1, 1.1]) for (const dz of [-0.85, 0.85]) b.box(x + dx, 0.28, z + dz, 0.5, 0.5, 0.3, C('#2b2f33'));
   }
 
   _buildTrees() {
-    const trunkGeo = new THREE.BoxGeometry(0.4, 2.2, 0.4);
-    const canopyGeo = new THREE.BoxGeometry(2.6, 2.2, 2.6);
+    const trunkGeo = new THREE.CylinderGeometry(0.17, 0.26, 2.2, 6, 1);
+    const canopyGeo = new THREE.IcosahedronGeometry(1.45, 1);
     const trunkMat = new THREE.MeshLambertMaterial({ color: '#6d5138' });
     const canopyMat = new THREE.MeshLambertMaterial({ color: '#5f8f4f' });
     const spots = [];
@@ -911,8 +960,26 @@ export class World {
     this.avgLight = sum / NEIGHBORHOODS.length;
     const t = this.avgLight / 100;
     const day = this.dayFactor;
+    // الساحة العامة تتبع متوسط نور المدينة: لا تبقى فاتحة في حي مظلم
+    if (this.groundMat) this.groundMat.color.setScalar(0.58 + 0.42 * t);
     const top = C('#4a6f95').lerp(C('#84b6dd'), t * 0.85).lerp(C('#33506e'), (1 - day) * 0.35);
     const bottom = C('#b9b39c').lerp(C('#f4f0d8'), t * 0.7).lerp(C('#8a8b7e'), (1 - day) * 0.35);
+    if (!this.sunGlow) {
+      const glowMat = new THREE.SpriteMaterial({
+        color: '#ffe9b0', transparent: true, opacity: 0.55,
+        blending: THREE.AdditiveBlending, depthWrite: false, depthTest: false
+      });
+      this.sunGlow = new THREE.Sprite(glowMat);
+      this.sunGlow.scale.set(120, 120, 1);
+      this.sunGlow.renderOrder = -1;
+      this.scene.add(this.sunGlow);
+    }
+    if (this.sunGlow) {
+      const t2 = t;
+      this.sunGlow.position.set(-160 + 60 * t2, 130 + 30 * t2, -190);
+      this.sunGlow.material.opacity = 0.18 + 0.42 * t2;
+      this.sunGlow.scale.setScalar(110 + 60 * t2);
+    }
     if (!this.skyMat) {
       const geo = new THREE.SphereGeometry(320, 16, 12);
       const colors = new Float32Array(geo.attributes.position.count * 3);

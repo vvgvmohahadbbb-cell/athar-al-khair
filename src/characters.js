@@ -140,6 +140,19 @@ export class Character {
     this.parts.shadow = shadow;
     this.group.add(shadow);
 
+    // حدّ خارجي للاعب: قشرة خلفية رقيقة تجعله مقروءًا أمام أي خلفية
+    if (this.isPlayer) {
+      const outlineMat = new THREE.MeshBasicMaterial({ color: '#16222e', side: THREE.BackSide });
+      for (const key of ['head', 'torso', 'armL', 'armR', 'legL', 'legR']) {
+        const part = this.parts[key];
+        if (!part) continue;
+        const shell = new THREE.Mesh(part.geometry, outlineMat);
+        shell.scale.setScalar(1.055);
+        shell.renderOrder = -1;
+        part.add(shell);
+      }
+    }
+
     this.height = 1.8 * h;
     this.scaleH = h;
     this._updateMouth();

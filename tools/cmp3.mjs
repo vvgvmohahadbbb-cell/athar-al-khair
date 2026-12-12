@@ -1,0 +1,21 @@
+import { chromium } from 'playwright';
+import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path';
+const root='/downloads/build/athar-al-khair/dist';
+const MIME={'.html':'text/html','.js':'text/javascript','.css':'text/css','.ttf':'font/ttf','.svg':'image/svg+xml'};
+const server=http.createServer((q,r)=>{let p=decodeURIComponent(q.url.split('?')[0]);if(p==='/')p='/index.html';const f=path.join(root,p);if(!fs.existsSync(f)||fs.statSync(f).isDirectory()){r.writeHead(404);r.end();return;}r.writeHead(200,{'Content-Type':MIME[path.extname(f)]||'application/octet-stream'});fs.createReadStream(f).pipe(r);});
+await new Promise(r=>server.listen(0,'127.0.0.1',r));
+const base=`http://127.0.0.1:${server.address().port}/`;
+const browser=await chromium.launch({args:['--enable-unsafe-swiftshader','--use-gl=angle','--use-angle=swiftshader','--no-sandbox']});
+const page=await browser.newPage({viewport:{width:844,height:390}});
+await page.goto(base,{waitUntil:'load'});
+await page.waitForSelector('#screen-menu:not(.hidden)',{timeout:60000});
+await page.click('#btn-new'); await page.waitForSelector('#screen-create:not(.hidden)');
+await page.click('#btn-create-start'); await page.waitForSelector('#hud:not(.hidden)');
+await page.waitForTimeout(1200); await page.click('#btn-tutorial-skip').catch(()=>{});
+await page.evaluate(()=>window.__ATHAR__.enterCity());
+await page.waitForTimeout(3200);
+console.log(JSON.stringify(await page.evaluate(()=>{
+  const cv=document.getElementById('scene');
+  return { canvas:{css:[cv.clientWidth,cv.clientHeight], buf:[cv.width,cv.height]}, info: window.__ATHAR__.debugInfo ? window.__ATHAR__.debugInfo() : 'none' };
+})));
+await browser.close(); server.close();

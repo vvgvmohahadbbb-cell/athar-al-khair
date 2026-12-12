@@ -437,3 +437,10 @@ body.reduce-motion * { animation: none !important; transition: none !important; 
 #viewer-canvas:active { cursor: grabbing; }
 .viewer-angles { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; margin: 8px 0 4px; }
 .btn.sm { padding: 6px 12px; font-size: 13px; }
+
+/* حجاب تظليل خفيف على الأطراف */
+#vignette {
+  position: absolute; inset: 0; z-index: 11; pointer-events: none;
+  background: radial-gradient(ellipse 78% 68% at 50% 44%, rgba(0,0,0,0) 55%, rgba(4,8,14,0.30) 100%);
+}
+body.reduce-motion #vignette { background: radial-gradient(ellipse 80% 70% at 50% 44%, rgba(0,0,0,0) 60%, rgba(4,8,14,0.22) 100%); }

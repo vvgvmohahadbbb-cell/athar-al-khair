@@ -1,0 +1,36 @@
+import { chromium } from 'playwright';
+import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path';
+const root='/downloads/build/athar-al-khair/dist'; const OUT='/downloads/final';
+const MIME={'.html':'text/html','.js':'text/javascript','.css':'text/css','.ttf':'font/ttf','.svg':'image/svg+xml'};
+const server=http.createServer((q,r)=>{let p=decodeURIComponent(q.url.split('?')[0]);if(p==='/')p='/index.html';const f=path.join(root,p);if(!fs.existsSync(f)||fs.statSync(f).isDirectory()){r.writeHead(404);r.end();return;}r.writeHead(200,{'Content-Type':MIME[path.extname(f)]||'application/octet-stream'});fs.createReadStream(f).pipe(r);});
+await new Promise(r=>server.listen(0,'127.0.0.1',r));
+const base=`http://127.0.0.1:${server.address().port}/`;
+const browser=await chromium.launch({args:['--enable-unsafe-swiftshader','--use-gl=angle','--use-angle=swiftshader','--no-sandbox']});
+const errs=[];
+async function run(w,h,tag,wait){
+  const page=await browser.newPage({viewport:{width:w,height:h}});
+  page.on('pageerror',e=>errs.push(tag+': '+e.message));
+  page.on('console',m=>{if(m.type()==='error')errs.push(tag+': '+m.text())});
+  await page.goto(base,{waitUntil:'load'});
+  await page.waitForSelector('#screen-menu:not(.hidden)',{timeout:60000});
+  await page.click('#btn-new'); await page.waitForSelector('#screen-create:not(.hidden)');
+  await page.click('#btn-create-start'); await page.waitForSelector('#hud:not(.hidden)');
+  await page.waitForTimeout(1300); await page.click('#btn-tutorial-skip').catch(()=>{});
+  await page.evaluate(()=>window.__ATHAR__.setLights({mosque:94,park:90,school:78,market:16,residential:6,care:24}));
+  await page.waitForTimeout(wait);
+  await page.evaluate(()=>{ window.__ATHAR__.teleport('market'); window.__ATHAR__.place(-23,4); window.__ATHAR__.setCamera(0.1,0.05,2.9); });
+  await page.waitForTimeout(1200); await page.evaluate(()=>window.__ATHAR__.faceCamera());
+  await page.waitForTimeout(wait);
+  await page.screenshot({path:`${OUT}/${tag}-soft-player.png`});
+  await page.evaluate(()=>{ window.__ATHAR__.teleport('mosque'); window.__ATHAR__.setCamera(2.4,0.17,6.2); });
+  await page.waitForTimeout(wait+1500);
+  await page.screenshot({path:`${OUT}/${tag}-soft-street.png`});
+  await page.evaluate(()=>window.__ATHAR__.enterCity());
+  await page.waitForTimeout(wait*3);
+  await page.screenshot({path:`${OUT}/${tag}-soft-city.png`});
+  await page.close();
+}
+await run(844,390,'p390',4500);
+await run(568,320,'p320',3000);
+await browser.close(); server.close();
+console.log(errs.length?'ERR '+errs.slice(0,3).join(' | '):'no console errors');

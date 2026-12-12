@@ -23,6 +23,10 @@ import {
   weeklySummary, allAbove, levelInfo, dailyStatus, countStories, syncDaily, dateKey
 } from './progress.js';
 import { buildChain, ChainRunner } from './chains.js';
+import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 
 const data = situationsData;
 const quotes = quotesData;
@@ -54,6 +58,8 @@ let autoQuality = 'medium';
 let fpsAcc = 0;
 let fpsFrames = 0;
 let qualityChecks = 0;
+let composer = null;
+let bloomPass = null;
 let saveTimer = 0;
 let dirty = false;
 let endingShown = false;
@@ -65,9 +71,21 @@ function setMode(m) {
   if (ui) ui.setInteract(false);
 }
 
+function setPostFX(on) {
+  if (!on) { composer = null; bloomPass = null; return; }
+  if (composer || !renderer || !scene || !camera) return;
+  composer = new EffectComposer(renderer);
+  composer.addPass(new RenderPass(scene, camera));
+  bloomPass = new UnrealBloomPass(new THREE.Vector2(window.innerWidth, window.innerHeight), 0.22, 0.45, 0.97);
+  composer.addPass(bloomPass);
+  composer.addPass(new OutputPass());
+  composer.setSize(window.innerWidth, window.innerHeight);
+}
+
 function applyQuality() {
   const preset = resolveQuality(state.settings, autoQuality);
   const q = state.settings.quality === 'auto' ? autoQuality : state.settings.quality;
+  setPostFX(q === 'high');
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, preset.pixelRatio));
   renderer.shadowMap.enabled = !!preset.shadows;
   world.qualityPreset = preset;
@@ -738,7 +756,7 @@ function loop(now) {
     rig.update(dt, chars && chars.player ? chars.player.position : new THREE.Vector3(0, 0, 6), { elapsed });
   }
   if (world.sky) world.sky.position.copy(camera.position);
-  renderer.render(scene, camera);
+  if (composer) composer.render(); else renderer.render(scene, camera);
 }
 
 const _v3 = new THREE.Vector3();
@@ -808,6 +826,7 @@ function onResize() {
   camera.aspect = w / h;
   camera.updateProjectionMatrix();
   renderer.setSize(w, h, false);
+  if (composer) composer.setSize(w, h);
 }
 
 document.addEventListener('visibilitychange', onVisibility);
@@ -849,6 +868,7 @@ window.__ATHAR__ = {
   place(x, z) { if (chars.player) { chars.player.position.set(x, 0, z); world.clampToCity(chars.player.position); world.resolveCollision(chars.player.position); } },
   setCamera(yaw, pitch, dist) { rig.yaw = yaw; rig.pitch = pitch; rig.distance = dist; },
   hidePlayer(v) { if (chars.player) chars.player.group.visible = !v; },
+  setQuality(q) { state.settings.quality = q; applyQuality(); },
   renderInfo() {
     const i = renderer.info;
     return { calls: i.render.calls, triangles: i.render.triangles, geometries: i.memory.geometries, textures: i.memory.textures, programs: i.programs ? i.programs.length : -1 };

@@ -1,7 +1,7 @@
 {
   "name": "athar-al-khair",
   "private": true,
-  "version": "1.3.0",
+  "version": "1.4.0",
   "description": "أثر الخير - لعبة قرارات ثلاثية الأبعاد بأسلوب المكعبات في مدينة مفتوحة",
   "type": "module",
   "scripts": {
