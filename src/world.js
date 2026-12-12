@@ -290,6 +290,15 @@ export class World {
     }
     // سور المدينة وبابها
     this._buildCityWall(b);
+    // طريق ترابي خارج الباب
+    b.box(0, 0.03, 71, 10, 0.1, 24, C('#bfae8c'));
+    for (let z = 62; z <= 82; z += 3.4) b.box(0, 0.1, z, 9.4, 0.03, 0.14, C('#a2926f'));
+    for (const sx of [-1, 1]) {
+      b.box(sx * 5.6, 1.9, 68, 0.2, 3.8, 0.2, C('#5d666d'));
+      b.box(sx * 5.6, 3.9, 68, 0.7, 0.28, 0.7, C('#3f474d'));
+    }
+    b.box(4.6, 0.7, 66, 0.5, 1.4, 0.5, C('#cfc3a6'));
+    b.box(4.6, 1.5, 66, 0.7, 0.3, 0.7, C('#b8ab8c'));
     // ===== حقول وبساتين خارج السور: تملأ الفراغ بين السور والتلال =====
     const soil = C('#9c8560');
     for (let i = 0; i < 30; i++) {
@@ -308,9 +317,11 @@ export class World {
         b.box(fx, 0.2, fz - d / 2 + 1 + r * (d / 7), w - 1.8, 0.28, 0.6, cropC);
       }
       if (i % 3 === 0) {
-        b.box(fx + w * 0.3, 1.05, fz + d * 0.34, 3.2, 2.1, 3, C('#cbb894'));
-        b.box(fx + w * 0.3, 2.35, fz + d * 0.34, 3.8, 0.45, 3.6, C('#a8694a'));
-        b.box(fx + w * 0.3, 0.9, fz + d * 0.34 + 1.6, 1.0, 1.8, 0.12, C('#6b4a2e'));
+        b.box(fx + w * 0.3, 0.2, fz + d * 0.34, 3.9, 0.4, 3.7, C('#cfc3a6'));
+        b.box(fx + w * 0.3, 1.15, fz + d * 0.34, 3.2, 2.1, 3, C('#ded0ab'));
+        b.box(fx + w * 0.3, 2.45, fz + d * 0.34, 3.9, 0.45, 3.7, C('#c07a54'));
+        b.box(fx + w * 0.3, 2.75, fz + d * 0.34, 2.2, 0.2, 2.0, C('#d89a70'));
+        b.box(fx + w * 0.3, 0.95, fz + d * 0.34 + 1.55, 1.0, 1.8, 0.12, C('#8a5f3a'));
       } else if (i % 3 === 1) {
         b.box(fx - w * 0.32, 2.3, fz, 0.42, 4.6, 0.42, C('#7a6446'));
         for (let k = 0; k < 4; k++) {
@@ -387,13 +398,13 @@ export class World {
     // تلال وغابة بعيدة تمتد للأفق
     for (let i = 0; i < 46; i++) {
       const a = (i / 46) * Math.PI * 2;
-      const r = 140 + Math.random() * 90;
+      const r = 168 + Math.random() * 80;
       const x = Math.cos(a) * r;
       const z = Math.sin(a) * r;
-      const h = 12 + Math.random() * 26;
-      const base = C(i % 3 === 0 ? '#6d7f5f' : i % 3 === 1 ? '#7d8a6a' : '#8a8f74');
-      b.box(x, h / 2, z, 18 + Math.random() * 26, h, 18 + Math.random() * 26, base);
-      b.box(x, h + 1, z, 12 + Math.random() * 14, 2.2, 12 + Math.random() * 14, base.clone().multiplyScalar(1.12));
+      const h = 6 + Math.random() * 10;
+      const base = C(i % 3 === 0 ? '#9dab8d' : i % 3 === 1 ? '#a7b296' : '#b0b89f');
+      b.box(x, h / 2, z, 20 + Math.random() * 28, h, 20 + Math.random() * 28, base);
+      b.box(x, h + 0.6, z, 13 + Math.random() * 15, 1.2, 13 + Math.random() * 15, base.clone().multiplyScalar(1.06));
     }
     this.groundMat = new THREE.MeshLambertMaterial({ vertexColors: true });
     const mesh = new THREE.Mesh(b.build(), this.groundMat);
@@ -692,13 +703,24 @@ export class World {
     b.box(0, H + 0.9, Z + T / 2, gate * 2 + 0.8, 1.1, T + 0.5, stone2);
     b.box(0, H - 0.5, Z + T / 2, gate * 2 + 1.6, 0.5, T + 0.6, stone);
     b.box(0, 0.14, Z + T / 2, gate * 2, 0.28, T + 1.4, stone2);
-    // لوحا الباب مفتوحان إلى الداخل
+    // لوحا الباب: يفتحان تلقائيًا عند الاقتراب
+    this.gateInfo = { x: 0, z: Z + T / 2, halfW: gate + 2.5 };
+    this.gateOpen = 0;
+    this.gateLeaves = [];
     for (const sx of [-1, 1]) {
-      const lx = sx * (gate - 0.3);
-      const lz = Z - (gate - 1.0) / 2 + 0.3;
-      b.box(lx, 2.9, lz, 0.22, 5.8, gate - 1.0, wood2);
-      for (const ly of [1.7, 3.2, 4.6]) b.box(lx, ly, lz, 0.28, 0.2, gate - 1.2, wood);
-      b.box(lx - sx * 0.12, 2.9, lz, 0.1, 5.6, 0.1, C('#4a3a28'));
+      const pivot = new THREE.Group();
+      pivot.position.set(sx * gate, 0, Z + T / 2);
+      const lb = new VoxBuilder();
+      const leafW = gate - 0.5;
+      lb.box(-sx * leafW / 2, 2.9, 0, leafW, 5.8, 0.26, C(MUD.wood2));
+      for (const ly of [1.5, 2.9, 4.3]) lb.box(-sx * leafW / 2, ly, 0, leafW - 0.3, 0.22, 0.34, C(MUD.wood));
+      lb.box(-sx * (leafW - 0.25), 2.9, 0, 0.18, 5.6, 0.34, C('#4a3a28'));
+      lb.box(-sx * 0.2, 2.9, 0, 0.16, 5.6, 0.32, C('#4a3a28'));
+      const leafMesh = new THREE.Mesh(lb.build(), new THREE.MeshLambertMaterial({ vertexColors: true }));
+      pivot.add(leafMesh);
+      pivot.userData.dir = sx;
+      this.group.add(pivot);
+      this.gateLeaves.push(pivot);
     }
     // أعمدة إنارة عند الباب
     this._lamp(b, -gate - 3.2, Z - 2.4, 'residential');
@@ -761,9 +783,10 @@ export class World {
     // حصائر مفروشة باتجاه واحد
     for (let i = 0; i < 4; i++) {
       const rz = ibz - 3.4 + i * 1.9;
-      b.box(ibx, 0.14, rz, 12.4, 0.08, 1.6, C(i % 2 ? '#8a6444' : '#7d5a3c'));
-      b.box(ibx, 0.19, rz + 0.76, 12.4, 0.04, 0.14, C('#5b422c'));
-      b.box(ibx, 0.19, rz - 0.76, 12.4, 0.04, 0.14, C('#5b422c'));
+      b.box(ibx, 0.27, rz, 12.4, 0.14, 1.6, C(i % 2 ? '#5f4229' : '#53381f'));
+      b.box(ibx, 0.35, rz, 11.0, 0.03, 0.9, C(i % 2 ? '#7a5636' : '#6d4a2c'));
+      for (const ez of [0.74, -0.74]) b.box(ibx, 0.355, rz + ez, 12.4, 0.05, 0.16, C('#e2d6ba'));
+      for (const ex of [6.12, -6.12]) b.box(ibx + ex, 0.355, rz, 0.16, 0.05, 1.6, C('#e2d6ba'));
     }
     // أعمدة خشبية تحمل السقف
     for (const px of [-4.6, 4.6]) for (const pz of [-2.6, 2.6]) {
@@ -1443,6 +1466,16 @@ export class World {
   // ============ التحديث ============
   update(dt, elapsed, playerPos) {
     let changed = false;
+    if (this.gateLeaves && playerPos) {
+      const gi = this.gateInfo;
+      const near = Math.abs(playerPos.x - gi.x) < gi.halfW && playerPos.z > gi.z - 9 && playerPos.z < gi.z + 11;
+      const want = this.gateForce ? 1 : (near ? 1 : 0);
+      if (Math.abs(want - this.gateOpen) > 0.002) {
+        this.gateOpen += (want - this.gateOpen) * Math.min(1, dt * 3.2);
+        if (Math.abs(want - this.gateOpen) < 0.004) this.gateOpen = want;
+        for (const leaf of this.gateLeaves) leaf.rotation.y = -leaf.userData.dir * 1.62 * this.gateOpen;
+      }
+    }
     for (const id of NEIGHBORHOODS) {
       const cur = this.lights[id] ?? 0;
       const tgt = this.targets[id] ?? cur;
@@ -1647,8 +1680,11 @@ export class World {
   }
 
   clampToCity(v) {
+    const inGate = Math.abs(v.x) <= 3.9;
+    const maxZ = inGate ? 80 : 61.1;
     v.x = Math.max(-87.1, Math.min(87.1, v.x));
-    v.z = Math.max(-61.1, Math.min(61.1, v.z));
+    v.z = Math.max(-61.1, Math.min(maxZ, v.z));
+    if (v.z > 61.1) v.x = Math.max(-3.9, Math.min(3.9, v.x));
     return v;
   }
 

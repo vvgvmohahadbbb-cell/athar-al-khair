@@ -875,6 +875,7 @@ window.__ATHAR__ = {
   lookFrom(px, py, pz, tx, ty, tz) { rig.freeLook = { p: new THREE.Vector3(px, py, pz), t: new THREE.Vector3(tx, ty, tz) }; },
   clearLook() { rig.freeLook = null; },
   hideClouds(v) { if (world.cloudMesh) world.cloudMesh.visible = !v; },
+  openGate(v) { world.gateForce = !!v; },
   renderInfo() {
     const i = renderer.info;
     return { calls: i.render.calls, triangles: i.render.triangles, geometries: i.memory.geometries, textures: i.memory.textures, programs: i.programs ? i.programs.length : -1 };
